@@ -49,3 +49,8 @@ next-env.d.ts
 # supabase cli scratch
 supabase/.temp
 .env.production.backup*
+
+# Personal Claude Code settings: permission rules for this machine only.
+# Never committed - these grant an agent capabilities (pushing credentials
+# to Vercel, among others) that are one person's decision, not the team's.
+.claude/settings.local.json
