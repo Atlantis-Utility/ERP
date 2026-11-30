@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { callerHasPageOption } from "@/lib/page-options-server";
 import { CUSTOMER_BILLING } from "@/lib/page-options";
+import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
 import type { PortalCustomer } from "@/lib/ringlogix-portal";
 
 // The balance and the credit limit are a separate grant from the page
@@ -16,6 +17,12 @@ function withoutBilling(customers: PortalCustomer[]): PortalCustomer[] {
 }
 
 export async function GET() {
+  // This one was missed when the rest of the RingLogix API was closed: with
+  // no check at all it served all 207 customers - company, contact name,
+  // email and phone - to anyone who could reach the app, signed in or not.
+  const denied = await denyUnlessEmployee();
+  if (denied) return denied;
+
   const billing = await callerHasPageOption(CUSTOMER_BILLING);
   const serve = (customers: PortalCustomer[]) =>
     NextResponse.json(billing ? customers : withoutBilling(customers));
