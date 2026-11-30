@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   if (!isConfigured()) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   const domain = req.nextUrl.searchParams.get("domain") ?? undefined;
   try {
-    const data = await runFresh(wantsFresh(req), () => getDeviceInventory(domain));
+    const data = await runFresh(wantsFresh(req), () => getDeviceInventory(domain, req.nextUrl.searchParams.get("limit") ?? undefined));
     return NextResponse.json(data);
   } catch (err) {
     return ringlogixFailure(err);

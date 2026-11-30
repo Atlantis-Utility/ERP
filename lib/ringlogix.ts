@@ -518,8 +518,24 @@ export async function getSubscribers(domain?: string) {
  * The object is called "mac" because that's its key. Each row carries the
  * model and device1..deviceN, the lines programmed onto that phone.
  */
-export async function getDeviceInventory(domain?: string) {
-  const params: Record<string, string> = {};
+/**
+ * The reseller's whole device fleet, or one domain's.
+ *
+ * `mac/read` defaults to 100 rows and says nothing about it - no total, no
+ * next page, no warning. Reseller-wide that returned 100 devices across 36
+ * domains and looked like a complete answer; the real figure is 1,144
+ * across 141, so nine devices in ten were missing from anything built on
+ * it. Asked with an explicit limit it returns everything: 2000 and 5000
+ * both answer 1,144, which is how we know that is the true count and not
+ * another cap.
+ *
+ * Same family as CDR_DETAIL_LIMIT and the 1000-row PostgREST ceiling: a
+ * round number is the cap, never the count.
+ */
+const DEVICE_INVENTORY_LIMIT = "5000";
+
+export async function getDeviceInventory(domain?: string, limit?: string) {
+  const params: Record<string, string> = { limit: limit || DEVICE_INVENTORY_LIMIT };
   if (domain) params.domain = domain;
   return pbxApi("mac", "read", params);
 }
