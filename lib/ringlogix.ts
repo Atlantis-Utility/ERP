@@ -1,4 +1,5 @@
 import { withCache, invalidate } from "./server-cache";
+import { isFreshRequest } from "./ringlogix-fresh";
 export { invalidate as invalidateRinglogixCache };
 
 const RINGLOGIX_API_BASE = "https://api.ringlogix.com/pbx/v1";
@@ -218,7 +219,7 @@ function pbxApi(
   // Stable cache key from sorted params
   const paramStr = Object.keys(params).sort().map((k) => `${k}=${params[k]}`).join("&");
   const ttl = LIVE_OBJECTS.has(object) ? RL_MESSAGE_TTL : RL_TTL;
-  return withCache(`rl:${object}:${action}:${paramStr}`, ttl, doFetch);
+  return withCache(`rl:${object}:${action}:${paramStr}`, ttl, doFetch, isFreshRequest());
 }
 
 // Domains = customer accounts in reseller context

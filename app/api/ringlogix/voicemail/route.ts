@@ -4,6 +4,7 @@ import {
 } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
+import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
 import { voicemailsOf, type Voicemail } from "@/lib/ringlogix-voicemail";
 
 export const runtime = "nodejs";
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const domain = searchParams.get("domain")?.trim() || ourDomain();
   const only = searchParams.get("user")?.trim() ?? "";
+  const fresh = wantsFresh(req);
 
   try {
     let mailboxes: Array<{ user: string; name: string }>;
@@ -61,7 +63,9 @@ export async function GET(req: NextRequest) {
     if (only) {
       mailboxes = [{ user: only, name: "" }];
     } else {
-      const subscribers = ((await getSubscribers(domain)) ?? []) as Array<Record<string, string>>;
+      const subscribers = ((await runFresh(fresh, () => getSubscribers(domain))) ?? []) as Array<
+        Record<string, string>
+      >;
       mailboxes = subscribers
         .filter(isPersonExtension)
         .map((s) => ({
@@ -74,7 +78,7 @@ export async function GET(req: NextRequest) {
     const names = new Map(mailboxes.map((m) => [m.user, m.name]));
 
     const found = await pooled(mailboxes, async (box) => {
-      const payload = await getConversations(domain, box.user);
+      const payload = await runFresh(fresh, () => getConversations(domain, box.user));
       return voicemailsOf(payload, box.user);
     });
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCDRsPaged, getRecording, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
+import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
 import { normalizeCdrs, type RawCdr, type CallRecord } from "@/lib/ringlogix-cdr";
 import { normalizeRecordings } from "@/lib/ringlogix-recordings";
 
@@ -61,12 +62,15 @@ export async function GET(req: NextRequest) {
     // Paged, not a single big read: asking for more than a hundred at once
     // drops the nested CdrR from every row, and CdrR is the only place the
     // call-ids a recording lookup needs are carried. See CDR_DETAIL_LIMIT.
-    const rows = (await getCDRsPaged({
-      domain,
-      startDate: new Date(Date.now() - days * 86_400_000),
-      endDate: new Date(),
-      max: scan,
-    })) as unknown as RawCdr[];
+    const fresh = wantsFresh(req);
+    const rows = (await runFresh(fresh, () =>
+      getCDRsPaged({
+        domain,
+        startDate: new Date(Date.now() - days * 86_400_000),
+        endDate: new Date(),
+        max: scan,
+      }),
+    )) as unknown as RawCdr[];
 
     const calls = normalizeCdrs(rows);
 
@@ -83,7 +87,9 @@ export async function GET(req: NextRequest) {
 
     const found = await pooled(worth, async (call: CallRecord) => {
       const recordings = normalizeRecordings(
-        await getRecording({ domain, origCallid: call.origCallid, termCallid: call.termCallid }),
+        await runFresh(fresh, () =>
+          getRecording({ domain, origCallid: call.origCallid, termCallid: call.termCallid }),
+        ),
       );
       return recordings.map((r, i) => ({
         call,

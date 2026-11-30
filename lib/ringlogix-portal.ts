@@ -1,4 +1,5 @@
 import { withCache } from "./server-cache";
+import { isFreshRequest } from "./ringlogix-fresh";
 
 // RingLogix's reseller "Customer Dashboard" (the one showing multiple customer
 // accounts with balances) lives on a separate ASP.NET portal from the documented
@@ -244,7 +245,7 @@ async function fetchPortalCustomersRaw(): Promise<PortalCustomer[]> {
 const PORTAL_TTL = 10 * 60_000;
 
 export function getPortalCustomers(): Promise<PortalCustomer[]> {
-  return withCache("rl:portal:customers", PORTAL_TTL, fetchPortalCustomersRaw);
+  return withCache("rl:portal:customers", PORTAL_TTL, fetchPortalCustomersRaw, isFreshRequest());
 }
 
 // Bypasses the in-memory cache entirely — used by the cron sync route so

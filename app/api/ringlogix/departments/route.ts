@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDepartments, isConfigured } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
+import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
 
 export async function GET(req: NextRequest) {
   const denied = await denyUnlessEmployee();
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
   if (!isConfigured()) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   const domain = req.nextUrl.searchParams.get("domain") ?? "";
   try {
-    const data = await getDepartments(domain);
+    const data = await runFresh(wantsFresh(req), () => getDepartments(domain));
     return NextResponse.json(data);
   } catch (err) {
     return ringlogixFailure(err);

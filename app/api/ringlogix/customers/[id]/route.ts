@@ -1,15 +1,20 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { getPortalCustomers, isPortalConfigured } from "@/lib/ringlogix-portal";
 import { callerHasPageOption } from "@/lib/page-options-server";
 import { CUSTOMER_BILLING } from "@/lib/page-options";
+import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
+import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
 
 // Devices/subscribers/DIDs/queues are fetched by the frontend directly from
 // their own endpoints (each tab loads independently) — this route only needs
 // to resolve the fast, cached portal customer record.
 export async function GET(
-  _req: Request,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const denied = await denyUnlessEmployee();
+  if (denied) return denied;
+
   const { id } = await params;
 
   if (!isPortalConfigured()) {
@@ -17,7 +22,7 @@ export async function GET(
   }
 
   try {
-    const customers = await getPortalCustomers();
+    const customers = await runFresh(wantsFresh(req), () => getPortalCustomers());
     const customer = customers.find((c) => c.id === id);
     if (!customer) {
       return NextResponse.json({ error: "customer_not_found" }, { status: 404 });

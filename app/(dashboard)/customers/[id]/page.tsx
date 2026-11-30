@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, use, useEffect, useState } from "react";
+import { Fragment, use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import ExportMenu from "@/components/ui/ExportMenu";
@@ -30,7 +30,13 @@ import {
   ArrowLeft, RefreshCw, AlertCircle, Building2, Phone, User,
   Smartphone, ListOrdered, Wifi, Router, Pencil, FolderKanban, ArrowUpRight,
   ChevronLeft, ChevronRight, Mail, Network, Images,
+  PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, ArrowLeftRight,
+  Mic, Voicemail, DollarSign, Pause, Play,
 } from "lucide-react";
+import {
+  normalizeCdrs, formatDuration, counterparty,
+  type RawCdr, type CallRecord,
+} from "@/lib/ringlogix-cdr";
 
 interface PortalCustomer {
   id: string;
@@ -160,7 +166,16 @@ function emptyResource<T>(): ResourceState<T> {
   return { status: "loading", items: [] };
 }
 
-async function fetchResource<T>(url: string): Promise<ResourceState<T>> {
+/**
+ * `pick` is for the routes that answer with an envelope rather than a bare
+ * list - recordings and voicemail both carry counts alongside their rows,
+ * because "none of the 183 calls we looked at were recorded" is a different
+ * thing to say than "no recordings".
+ */
+async function fetchResource<T>(
+  url: string,
+  pick?: (json: unknown) => T[],
+): Promise<ResourceState<T>> {
   try {
     const res = await fetch(url);
     // Not configured — same as the old server-side fallback, treat as empty rather than an error.
@@ -174,6 +189,7 @@ async function fetchResource<T>(url: string): Promise<ResourceState<T>> {
     }
     if (!res.ok) return { status: "error", items: [] };
     const json = await res.json();
+    if (pick) return { status: "ok", items: pick(json) };
     // NetSapiens returns bare `null` (not `[]`) for some list actions when
     // there are zero results, so a non-array response still needs the fallback.
     const items: T[] = Array.isArray(json) ? json : (json?.data ?? []);
@@ -181,6 +197,35 @@ async function fetchResource<T>(url: string): Promise<ResourceState<T>> {
   } catch {
     return { status: "error", items: [] };
   }
+}
+
+/**
+ * How often the open page asks RingLogix whether anything changed.
+ *
+ * Thirty seconds, not three: the refresh is per-customer and only touches
+ * the tab somebody is actually looking at, so it is five or six requests,
+ * and a PBX change a person makes in the RingLogix portal shows up here
+ * within half a minute of them saving it. There is no push to subscribe
+ * to - the API has no webhooks and no event stream, so polling is the only
+ * mechanism available and this is the honest version of "live".
+ */
+const POLL_MS = 30_000;
+
+/** Adds the cache-bypass the poll needs; see lib/ringlogix-fresh.ts. */
+function liveUrl(url: string, fresh: boolean): string {
+  return fresh ? `${url}${url.includes("?") ? "&" : "?"}fresh=1` : url;
+}
+
+/**
+ * A failed poll must not wipe a table that is already on screen.
+ *
+ * Without this, one timed-out refresh replaces a good list of extensions
+ * with "Couldn't load" until the next tick - the page looked broken every
+ * time RingLogix was briefly slow, on data that was still perfectly good.
+ */
+function keepGood<T>(prev: ResourceState<T>, next: ResourceState<T>): ResourceState<T> {
+  if (next.status === "ok") return next;
+  return prev.status === "ok" ? prev : next;
 }
 
 function Field({
@@ -490,17 +535,158 @@ function ContactCarousel({ contacts, mainContactId }: { contacts: ContactCardDat
   );
 }
 
+/**
+ * Says out loud what the page is doing, because "live" is a promise and a
+ * silent one is worth nothing: if RingLogix is unreachable the label stops
+ * counting from a recent time and the staleness becomes visible instead of
+ * the table quietly ageing.
+ *
+ * The pause is here for the same reason - somebody reading a long call list
+ * does not want it reordering underneath them mid-scroll.
+ */
+function LiveIndicator({
+  live, refreshing, agoSec, onToggle, onRefresh,
+}: {
+  live: boolean;
+  refreshing: boolean;
+  agoSec: number;
+  onToggle: () => void;
+  onRefresh: () => void;
+}) {
+  const ago =
+    agoSec < 5 ? "just now" :
+    agoSec < 60 ? `${agoSec}s ago` :
+    agoSec < 3600 ? `${Math.floor(agoSec / 60)}m ago` :
+    `${Math.floor(agoSec / 3600)}h ago`;
+  // Over two minutes behind means at least four missed ticks: something is
+  // wrong, and the label should stop looking reassuring.
+  const stale = live && agoSec > 120;
+  return (
+    <div className="flex items-center gap-1 border border-[#eaeaea] rounded-lg pl-2.5 pr-1 py-1">
+      <span
+        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+          refreshing ? "bg-[#0070f3] animate-pulse" : live ? "bg-[#0070f3]" : "bg-[#ccc]"
+        }`}
+      />
+      <span className={`text-xs whitespace-nowrap ${stale ? "text-[#b91c1c]" : "text-[#666]"}`}>
+        {live ? (stale ? `Last update ${ago}` : `Live · ${ago}`) : `Paused · ${ago}`}
+      </span>
+      <button
+        onClick={onRefresh}
+        title="Refresh now"
+        className="p-1.5 rounded-md text-[#666] hover:bg-[#fafafa] hover:text-[#0a0a0a] transition-colors"
+      >
+        <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
+      </button>
+      <button
+        onClick={onToggle}
+        title={live ? "Pause live updates" : "Resume live updates"}
+        className="p-1.5 rounded-md text-[#666] hover:bg-[#fafafa] hover:text-[#0a0a0a] transition-colors"
+      >
+        {live ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+      </button>
+    </div>
+  );
+}
+
+/** The arrow that says what kind of call a row was. */
+function DirectionIcon({ call }: { call: CallRecord }) {
+  if (call.missed) return <PhoneMissed className="w-3.5 h-3.5 text-[#b91c1c]" />;
+  if (call.voicemail) return <Voicemail className="w-3.5 h-3.5 text-[#92400e]" />;
+  if (call.direction === "inbound") return <PhoneIncoming className="w-3.5 h-3.5 text-[#15803d]" />;
+  if (call.direction === "outbound") return <PhoneOutgoing className="w-3.5 h-3.5 text-[#0070f3]" />;
+  return <ArrowLeftRight className="w-3.5 h-3.5 text-[#999]" />;
+}
+
+function callWhen(ms: number): string {
+  if (!ms) return "-";
+  return new Date(ms).toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+  });
+}
+
 type ViewState = "loading" | "unconfigured" | "error" | "notfound" | "ok";
 
 const TABS = [
   { key: "numbers", label: "Numbers", icon: Phone },
   { key: "extensions", label: "Extensions", icon: User },
   { key: "queues", label: "Call Queues", icon: ListOrdered },
+  { key: "calls", label: "Call History", icon: PhoneCall },
+  { key: "recordings", label: "Recordings", icon: Mic },
+  { key: "voicemail", label: "Voicemail", icon: Voicemail },
+  { key: "billing", label: "Billing", icon: DollarSign },
   { key: "devices", label: "Devices", icon: Smartphone },
   { key: "unifi", label: "Network", icon: Wifi },
   { key: "files", label: "Documentation", icon: Images },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
+
+/**
+ * Tabs that cost real money to open, so they are not loaded until somebody
+ * asks for them.
+ *
+ * Call history is one request. Recordings is a hundred-odd: there is no
+ * endpoint that lists a domain's recordings, so the route walks recent
+ * calls and asks about each one. Voicemail is one request per extension,
+ * because the UC Inbox refuses the `user=*` wildcard. Firing all of that
+ * on every customer page view would make opening a customer take half a
+ * minute and hammer the PBX for tabs nobody opened.
+ */
+const HEAVY: Partial<Record<TabKey, "calls" | "recordings" | "voicemail">> = {
+  calls: "calls",
+  recordings: "recordings",
+  voicemail: "voicemail",
+  // Billing shows usage totals worked out from the call records, so it
+  // needs the same fetch the Call History tab does.
+  billing: "calls",
+};
+
+/**
+ * How often each expensive tab may be re-polled, measured.
+ *
+ * Call history is a single request and keeps the thirty-second beat.
+ * Voicemail is one request per extension - twelve for a mid-size customer -
+ * so it goes on a slower beat. Recordings is the outlier: there is no
+ * endpoint that lists a domain's recordings, so the route walks a week of
+ * calls and asks about each one, which took 42 seconds and 194 lookups for
+ * a busy customer on this account. Polled on the normal beat it would
+ * overlap itself and keep that customer's PBX permanently busy for a table
+ * nobody is watching change second to second.
+ */
+const HEAVY_MIN_MS: Record<string, number> = {
+  calls: 0,
+  voicemail: 120_000,
+  recordings: 600_000,
+};
+
+/** One recorded call, as /api/ringlogix/recordings/recent returns it. */
+interface RecordingRow {
+  call: CallRecord;
+  recording: {
+    callId: string;
+    status: string;
+    seconds: number;
+    startedAt: string;
+    endedAt: string;
+    playUrl: string;
+  };
+}
+
+/** One message, as /api/ringlogix/voicemail returns it. */
+interface VoicemailRow {
+  id: string;
+  mailbox: string;
+  mailboxName: string;
+  fromName: string;
+  fromNumber: string;
+  seconds: number;
+  recordedAt: string;
+  timeZone: string;
+  bytesLabel: string;
+  transcription: string;
+  forwarded: boolean;
+  playUrl: string;
+}
 
 function isOpenStatus(status: string) {
   return status.toLowerCase() === "open";
@@ -612,6 +798,29 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   const [subscribersRes, setSubscribersRes] = useState<ResourceState<Subscriber>>(emptyResource);
   const [phoneNumbersRes, setPhoneNumbersRes] = useState<ResourceState<DIDNumber>>(emptyResource);
   const [queuesRes, setQueuesRes] = useState<ResourceState<GenericRow>>(emptyResource);
+  const [callsRes, setCallsRes] = useState<ResourceState<RawCdr>>(emptyResource);
+  const [recordingsRes, setRecordingsRes] = useState<ResourceState<RecordingRow>>(emptyResource);
+  const [recordingScan, setRecordingScan] = useState<{ scanned: number; asked: number } | null>(null);
+  const [voicemailRes, setVoicemailRes] = useState<ResourceState<VoicemailRow>>(emptyResource);
+
+  // --- live refresh ---
+  // `live` is the switch, `pollNonce` is the heartbeat and `refreshedAt` is
+  // what the "updated Ns ago" label counts from. `clock` exists only to make
+  // that label tick without re-fetching anything.
+  const [live, setLive] = useState(true);
+  const [pollNonce, setPollNonce] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState<number>(() => Date.now());
+  const [clock, setClock] = useState<number>(() => Date.now());
+  // Which expensive tabs have been asked for. A ref, not state: two renders
+  // in the same tick would both see a stale `false` and fire the fetch twice.
+  const heavyAsked = useRef<Partial<Record<string, boolean>>>({});
+  // When each one last answered, for HEAVY_MIN_MS.
+  const heavyAt = useRef<Record<string, number>>({});
+  // A tick that arrives while the previous one is still running is dropped
+  // rather than queued. Recordings can run longer than the poll interval,
+  // and stacking those would turn a slow tab into a self-inflicted flood.
+  const inFlight = useRef(false);
 
   async function load() {
     setState("loading");
@@ -659,6 +868,64 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
     fetchResource<GenericRow>(`/api/ringlogix/queues?domain=${id}`).then(setQueuesRes);
   }
 
+  /**
+   * The cheap per-domain lists, re-fetched in place.
+   *
+   * Deliberately not `loadSections`: that flips every table to "Loading"
+   * first, which is right when you arrive on the page and wrong every
+   * thirty seconds afterwards - the tables would blink on each tick.
+   */
+  const refreshCheap = useCallback(async (fresh: boolean) => {
+    const [dev, inv, subs, dids, qs] = await Promise.all([
+      fetchResource<Device>(liveUrl(`/api/ringlogix/devices?domain=${id}`, fresh)),
+      fetchResource<InventoryDevice>(liveUrl(`/api/ringlogix/device-inventory?domain=${id}`, fresh)),
+      fetchResource<Subscriber>(liveUrl(`/api/ringlogix/subscribers?domain=${id}`, fresh)),
+      fetchResource<DIDNumber>(liveUrl(`/api/ringlogix/dids?domain=${id}`, fresh)),
+      fetchResource<GenericRow>(liveUrl(`/api/ringlogix/queues?domain=${id}`, fresh)),
+    ]);
+    setDevicesRes((p) => keepGood(p, dev));
+    setInventoryRes((p) => keepGood(p, inv));
+    setSubscribersRes((p) => keepGood(p, subs));
+    setPhoneNumbersRes((p) => keepGood(p, dids));
+    setQueuesRes((p) => keepGood(p, qs));
+  }, [id]);
+
+  /** One of the three expensive tabs. `blank` is for a first load or a retry. */
+  const refreshHeavy = useCallback(
+    async (which: "calls" | "recordings" | "voicemail", fresh: boolean, blank: boolean) => {
+      if (which === "calls") {
+        if (blank) setCallsRes({ status: "loading", items: [] });
+        const got = await fetchResource<RawCdr>(
+          liveUrl(`/api/ringlogix/cdr?domain=${id}&limit=300`, fresh),
+        );
+        setCallsRes((p) => keepGood(p, got));
+        return;
+      }
+      if (which === "recordings") {
+        if (blank) setRecordingsRes({ status: "loading", items: [] });
+        let scan: { scanned: number; asked: number } | null = null;
+        const got = await fetchResource<RecordingRow>(
+          liveUrl(`/api/ringlogix/recordings/recent?domain=${id}&days=7`, fresh),
+          (json) => {
+            const j = json as { items?: RecordingRow[]; callsScanned?: number; callsAsked?: number };
+            scan = { scanned: j.callsScanned ?? 0, asked: j.callsAsked ?? 0 };
+            return j.items ?? [];
+          },
+        );
+        setRecordingsRes((p) => keepGood(p, got));
+        if (scan) setRecordingScan(scan);
+        return;
+      }
+      if (blank) setVoicemailRes({ status: "loading", items: [] });
+      const got = await fetchResource<VoicemailRow>(
+        liveUrl(`/api/ringlogix/voicemail?domain=${id}`, fresh),
+        (json) => (json as { voicemails?: VoicemailRow[] }).voicemails ?? [],
+      );
+      setVoicemailRes((p) => keepGood(p, got));
+    },
+    [id],
+  );
+
   useEffect(() => {
     // The customers list page caches its full fetch to localStorage — reuse it so
     // the overview renders instantly instead of blocking on devices/subscribers/etc.
@@ -668,6 +935,9 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
     } catch {}
     load();
     loadSections();
+    // A different customer: nothing expensive has been asked for yet.
+    heavyAsked.current = {};
+    heavyAt.current = {};
     getCustomerProfile(id).then(setOverlay).catch((err) => {
       const message = err instanceof Error ? err.message : (err?.message ?? String(err));
       console.error(`[CustomerDetailPage] Failed to load profile overlay: ${message}`);
@@ -678,6 +948,93 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   useEffect(() => {
     return subscribeProjects(setProjects);
   }, []);
+
+  // --- live refresh ---------------------------------------------------
+  //
+  // RingLogix has no webhooks and no event stream: there is nothing to
+  // subscribe to, so staying current means asking again. These four
+  // effects are the whole mechanism - a heartbeat, a wake-up when the tab
+  // comes back to the front, a lazy first load for the expensive tabs,
+  // and the fetch itself.
+
+  useEffect(() => {
+    if (!live) return;
+    const timer = setInterval(() => setPollNonce((n) => n + 1), POLL_MS);
+    return () => clearInterval(timer);
+  }, [live]);
+
+  // Just the "updated 12s ago" label. Separate from the poll on purpose:
+  // a second hand must not cost a request.
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // A laptop that was asleep, or a tab left in the background, can be many
+  // minutes behind. Catch up the moment somebody looks at it again rather
+  // than showing stale numbers until the next tick.
+  useEffect(() => {
+    function wake() {
+      if (document.visibilityState === "visible") setPollNonce((n) => n + 1);
+    }
+    document.addEventListener("visibilitychange", wake);
+    window.addEventListener("focus", wake);
+    return () => {
+      document.removeEventListener("visibilitychange", wake);
+      window.removeEventListener("focus", wake);
+    };
+  }, []);
+
+  // First visit to an expensive tab.
+  useEffect(() => {
+    const which = HEAVY[activeTab];
+    if (!which || heavyAsked.current[which]) return;
+    heavyAsked.current[which] = true;
+    let cancelled = false;
+    (async () => {
+      await refreshHeavy(which, false, true);
+      heavyAt.current[which] = Date.now();
+      if (!cancelled) setRefreshedAt(Date.now());
+    })();
+    return () => { cancelled = true; };
+  }, [activeTab, refreshHeavy]);
+
+  // The poll. Skips tick zero, because the mount load has just fetched all
+  // of this and doing it twice on arrival would double the cost of opening
+  // a customer. Only the tab in front of somebody is refreshed - polling a
+  // recordings walk nobody is looking at is a hundred requests a minute
+  // spent on an invisible table.
+  useEffect(() => {
+    if (pollNonce === 0) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
+    let cancelled = false;
+    (async () => {
+      setRefreshing(true);
+      const which = HEAVY[activeTab];
+      // Loaded already, and not refreshed more recently than its own beat
+      // allows. An untouched tab is never polled at all.
+      const due =
+        which !== undefined &&
+        heavyAsked.current[which] === true &&
+        Date.now() - (heavyAt.current[which] ?? 0) >= (HEAVY_MIN_MS[which] ?? 0);
+      try {
+        await Promise.all([
+          refreshCheap(true),
+          due && which ? refreshHeavy(which, true, false) : Promise.resolve(),
+        ]);
+        if (due && which) heavyAt.current[which] = Date.now();
+        if (!cancelled) setRefreshedAt(Date.now());
+      } finally {
+        inFlight.current = false;
+        if (!cancelled) setRefreshing(false);
+      }
+    })();
+    return () => { cancelled = true; };
+    // Driven by the heartbeat alone: adding activeTab here would turn every
+    // tab click into an extra round of requests.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pollNonce]);
 
   // WAN addresses off the linked UniFi site, offered as prefill for the static
   // IP editor. Read from the sites payload DataPreloader already caches, so
@@ -702,6 +1059,14 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
       .catch(() => {}); // prefill is a convenience — never block the page on it
     return () => { cancelled = true; };
   }, [id]);
+
+  /** Retry for the expensive tabs; always bypasses the cache. */
+  function retryHeavy(which: "calls" | "recordings" | "voicemail") {
+    heavyAsked.current[which] = true;
+    void refreshHeavy(which, true, true).then(() => {
+      heavyAt.current[which] = Date.now();
+    });
+  }
 
   /**
    * Whatever tab is open: that's the table somebody is looking at, and the
@@ -739,6 +1104,61 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         title: `${customer?.company ?? "Customer"} — Call Queues`,
         headers: keys,
         rows: queues.map((q) => keys.map((k) => String(q[k] ?? ""))),
+      };
+    }
+    if (activeTab === "calls") {
+      return {
+        filename: base,
+        title: `${customer?.company ?? "Customer"} — Call History`,
+        headers: ["When", "Direction", "From", "To", "Extension", "Duration", "Talk time", "Result"],
+        rows: calls.map((c) => [
+          c.startedAt ? new Date(c.startedAt).toISOString() : "",
+          c.direction,
+          c.fromName ? `${formatPhone(c.fromNumber)} (${c.fromName})` : formatPhone(c.fromNumber),
+          formatPhone(c.toNumber), c.extension,
+          formatDuration(c.durationSec), formatDuration(c.talkSec),
+          c.missed ? "Missed" : c.voicemail ? "Voicemail" : c.answered ? "Answered" : "Not answered",
+        ]),
+      };
+    }
+    if (activeTab === "recordings") {
+      return {
+        filename: base,
+        title: `${customer?.company ?? "Customer"} — Call Recordings`,
+        headers: ["Recorded", "From", "To", "Extension", "Length", "Status"],
+        rows: recordings.map(({ call, recording }) => [
+          recording.startedAt, formatPhone(call.fromNumber), formatPhone(call.toNumber),
+          call.extension, formatDuration(recording.seconds), recording.status,
+        ]),
+      };
+    }
+    if (activeTab === "voicemail") {
+      return {
+        filename: base,
+        title: `${customer?.company ?? "Customer"} — Voicemail`,
+        headers: ["Received", "Mailbox", "For", "From", "Caller", "Length", "Size", "Transcription"],
+        rows: voicemails.map((v) => [
+          v.recordedAt, v.mailbox, v.mailboxName, formatPhone(v.fromNumber), v.fromName,
+          formatDuration(v.seconds), v.bytesLabel, v.transcription,
+        ]),
+      };
+    }
+    if (activeTab === "billing") {
+      return {
+        filename: base,
+        title: `${customer?.company ?? "Customer"} — Billing`,
+        headers: ["Field", "Value"],
+        rows: canSeeBilling
+          ? [
+              ["Account status", customer?.status ?? ""],
+              ["Balance", customer?.balance ?? ""],
+              ["Credit limit", customer?.creditLimit ?? ""],
+              ["Calls (records held)", String(usage.total)],
+              ["Answered", String(usage.answered)],
+              ["Missed", String(usage.missed)],
+              ["Talk time", formatDuration(usage.talk)],
+            ]
+          : [],
       };
     }
     if (activeTab === "devices") {
@@ -868,6 +1288,40 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   const hardwareDenied = hardwareSources.find((r) => r.status === "denied")?.detail;
   const subscribers = subscribersRes.items;
   const queues = queuesRes.items;
+  const recordings = recordingsRes.items;
+  const voicemails = voicemailRes.items;
+
+  // cdr2 answers in the PBX's own vocabulary - SIP URIs, unix seconds, a
+  // `type` that decides the row's whole meaning. normalizeCdrs is that
+  // mapping; see lib/ringlogix-cdr.ts.
+  const calls = normalizeCdrs(callsRes.items as RawCdr[]);
+
+  /**
+   * What the Billing tab can say about usage.
+   *
+   * Worked out from the call records, which is the only usage RingLogix
+   * will hand over: there are no rated minutes and no line items on the
+   * API. Labelled as such on the tab - these are call records added up,
+   * not a bill.
+   */
+  const usage = (() => {
+    let talk = 0, answered = 0, inbound = 0, outbound = 0, missed = 0;
+    let first = Infinity, last = 0;
+    for (const c of calls) {
+      talk += c.talkSec;
+      if (c.answered) answered += 1;
+      if (c.missed) missed += 1;
+      if (c.direction === "inbound") inbound += 1;
+      else if (c.direction === "outbound") outbound += 1;
+      if (c.startedAt < first) first = c.startedAt;
+      if (c.startedAt > last) last = c.startedAt;
+    }
+    return {
+      total: calls.length, talk, answered, inbound, outbound, missed,
+      from: Number.isFinite(first) ? first : 0,
+      to: last,
+    };
+  })();
 
   // Every row is a dial-plan rule, not necessarily an owned DID — skip rows
   // whose matchrule doesn't resolve to a real number, and dedupe by that
@@ -913,6 +1367,13 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         subtitle={`Domain ${customer.id}`}
         actions={
           <>
+            <LiveIndicator
+              live={live}
+              refreshing={refreshing}
+              agoSec={Math.max(0, Math.round((clock - refreshedAt) / 1000))}
+              onToggle={() => setLive((v) => !v)}
+              onRefresh={() => setPollNonce((n) => n + 1)}
+            />
             <ExportMenu data={exportData} disabled={exportData().rows.length === 0} label="Export tab" />
             {backAction}
           </>
@@ -1092,6 +1553,9 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               tab.key === "numbers" ? (phoneNumbersRes.status === "ok" ? phoneNumbers.length : null) :
               tab.key === "extensions" ? (subscribersRes.status === "ok" ? subscribers.length : null) :
               tab.key === "queues" ? (queuesRes.status === "ok" ? queues.length : null) :
+              tab.key === "calls" ? (callsRes.status === "ok" ? calls.length : null) :
+              tab.key === "recordings" ? (recordingsRes.status === "ok" ? recordings.length : null) :
+              tab.key === "voicemail" ? (voicemailRes.status === "ok" ? voicemails.length : null) :
               // Counted once anything has settled, since the count is three
               // sources added up and one of them can fail on its own.
               tab.key === "devices" ? (hardwareLoading ? null : hardwareCount) :
@@ -1440,6 +1904,251 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 </p>
               )}
             </>
+          )
+        )}
+
+        {activeTab === "calls" && (
+          callsRes.status !== "ok" ? (
+            <SectionPending
+              status={callsRes.status}
+              detail={callsRes.detail}
+              onRetry={() => retryHeavy("calls")}
+            />
+          ) : calls.length === 0 ? (
+            <p className="text-sm text-[#999] px-5 py-6 text-center">
+              No calls on record for this customer.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-140">
+                <thead>
+                  <tr className="border-b border-[#eaeaea]">
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">When</th>
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Call</th>
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Ext</th>
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Duration</th>
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Talk</th>
+                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {calls.map((c) => {
+                    const other = counterparty(c);
+                    return (
+                      <tr key={c.id} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors">
+                        <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{callWhen(c.startedAt)}</td>
+                        <td className="px-5 py-3 text-sm text-[#0a0a0a]">
+                          <div className="flex items-center gap-2">
+                            <DirectionIcon call={c} />
+                            <div className="min-w-0">
+                              <div className="font-medium truncate">
+                                {other.number ? formatPhone(other.number) : "Unknown"}
+                              </div>
+                              {other.name && (
+                                <div className="text-xs text-[#999] truncate">{other.name}</div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3 text-sm text-[#666]">{c.extension || "-"}</td>
+                        <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{formatDuration(c.durationSec)}</td>
+                        <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{formatDuration(c.talkSec)}</td>
+                        <td className="px-5 py-3 text-sm">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${
+                              c.missed ? "bg-[#fef2f2] text-[#b91c1c]"
+                                : c.voicemail ? "bg-[#fff7e6] text-[#92400e]"
+                                : c.answered ? "bg-[#f0fdf4] text-[#15803d]"
+                                : "bg-[#f5f5f5] text-[#666]"
+                            }`}
+                          >
+                            {c.missed ? "Missed" : c.voicemail ? "Voicemail" : c.answered ? "Answered" : "No answer"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )
+        )}
+
+        {activeTab === "recordings" && (
+          recordingsRes.status !== "ok" ? (
+            <SectionPending
+              status={recordingsRes.status}
+              detail={recordingsRes.detail}
+              onRetry={() => retryHeavy("recordings")}
+            />
+          ) : (
+            <>
+              <div className="px-5 py-3 border-b border-[#f7f7f7] text-xs text-[#999]">
+                {/* Said plainly: "none of the 183 calls we looked at were
+                    recorded" is a different answer to "no recordings", and
+                    the old wording gave the second for both. */}
+                Last 7 days
+                {recordingScan
+                  ? ` · ${recordingScan.asked} of ${recordingScan.scanned} calls checked for audio`
+                  : ""}
+. RingLogix has no endpoint that lists a domain&apos;s recordings, so this walks
+                recent calls and asks about each one - which is why this tab refreshes every
+                ten minutes rather than on the page&apos;s normal beat. Use Refresh for sooner.
+              </div>
+              {recordings.length === 0 ? (
+                <p className="text-sm text-[#999] px-5 py-6 text-center">
+                  No recorded calls in this window.
+                </p>
+              ) : (
+                <div className="divide-y divide-[#f7f7f7]">
+                  {recordings.map(({ call, recording }) => {
+                    const other = counterparty(call);
+                    return (
+                      <div key={recording.playUrl} className="px-5 py-3 flex items-center gap-4 flex-wrap hover:bg-[#fafafa] transition-colors">
+                        <div className="flex items-center gap-2 min-w-50 flex-1">
+                          <DirectionIcon call={call} />
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium text-[#0a0a0a] truncate">
+                              {other.number ? formatPhone(other.number) : "Unknown"}
+                              {other.name ? ` · ${other.name}` : ""}
+                            </div>
+                            <div className="text-xs text-[#999]">
+                              {callWhen(call.startedAt)}
+                              {call.extension ? ` · ext ${call.extension}` : ""}
+                              {` · ${formatDuration(recording.seconds)}`}
+                            </div>
+                          </div>
+                        </div>
+                        {/* preload="none" deliberately: a page of twenty
+                            recordings would otherwise pull twenty WAVs
+                            through the proxy before anyone pressed play. */}
+                        <audio
+                          controls
+                          preload="none"
+                          src={recording.playUrl}
+                          className="h-9 max-w-full"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )
+        )}
+
+        {activeTab === "voicemail" && (
+          voicemailRes.status !== "ok" ? (
+            <SectionPending
+              status={voicemailRes.status}
+              detail={voicemailRes.detail}
+              onRetry={() => retryHeavy("voicemail")}
+            />
+          ) : voicemails.length === 0 ? (
+            <p className="text-sm text-[#999] px-5 py-6 text-center">
+              No voicemail in any mailbox on this domain.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#f7f7f7]">
+              {voicemails.map((v) => (
+                <div key={v.id} className="px-5 py-3 hover:bg-[#fafafa] transition-colors">
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <div className="flex items-center gap-2 min-w-50 flex-1">
+                      <Voicemail className="w-3.5 h-3.5 text-[#92400e] shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#0a0a0a] truncate">
+                          {v.fromNumber ? formatPhone(v.fromNumber) : "Unknown caller"}
+                          {v.fromName ? ` · ${v.fromName}` : ""}
+                        </div>
+                        <div className="text-xs text-[#999] truncate">
+                          {v.recordedAt}
+                          {` · ${v.mailboxName || "ext"} ${v.mailbox}`}
+                          {` · ${formatDuration(v.seconds)}`}
+                          {v.forwarded ? " · forwarded" : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <audio controls preload="none" src={v.playUrl} className="h-9 max-w-full" />
+                  </div>
+                  {v.transcription && (
+                    <p className="text-xs text-[#666] mt-2 bg-[#fafafa] rounded-md px-3 py-2">
+                      {v.transcription}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        {activeTab === "billing" && (
+          !canSeeBilling ? (
+            <p className="text-sm text-[#999] px-5 py-6 text-center">
+              Balances are a separate permission. Ask an administrator for the billing option.
+            </p>
+          ) : (
+            <div className="p-5 space-y-5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  { label: "Balance", value: customer.balance || "-" },
+                  { label: "Credit limit", value: customer.creditLimit || "-" },
+                  { label: "Account status", value: customer.status || "-" },
+                  { label: "Domain", value: customer.id },
+                ].map((f) => (
+                  <div key={f.label} className="bg-[#fafafa] rounded-lg px-4 py-3">
+                    <div className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{f.label}</div>
+                    <div className="text-sm font-medium text-[#0a0a0a] mt-1 truncate">{f.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Usage, not a bill. Said in those words on the page, because
+                  a table of minutes next to a balance reads like an invoice
+                  and this is nothing of the kind. */}
+              <div>
+                <h3 className="text-sm font-semibold text-[#0a0a0a] mb-1">Usage on record</h3>
+                <p className="text-xs text-[#999] mb-3">
+                  Added up from this customer&apos;s call records
+                  {usage.from ? ` (${callWhen(usage.from)} to ${callWhen(usage.to)})` : ""}.
+                  These are calls that happened, not rated charges.
+                </p>
+                {callsRes.status === "loading" ? (
+                  <p className="text-sm text-[#999]">Loading call records...</p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    {[
+                      { label: "Calls", value: String(usage.total) },
+                      { label: "Talk time", value: formatDuration(usage.talk) },
+                      { label: "Inbound", value: String(usage.inbound) },
+                      { label: "Outbound", value: String(usage.outbound) },
+                      { label: "Missed", value: String(usage.missed) },
+                    ].map((f) => (
+                      <div key={f.label} className="bg-[#eff6ff] rounded-lg px-4 py-3">
+                        <div className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{f.label}</div>
+                        <div className="text-sm font-medium text-[#0a0a0a] mt-1">{f.value}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* The honest part. Without it somebody keeps looking for an
+                  invoice tab that cannot exist. */}
+              <div className="bg-[#fff7e6] rounded-lg px-4 py-3">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 text-[#92400e] mt-0.5 shrink-0" />
+                  <div className="text-xs text-[#92400e]">
+                    <span className="font-semibold">No invoices over the API.</span>{" "}
+                    The balance and credit limit above come from the reseller portal&apos;s own
+                    customer list. RingLogix keeps invoices, line items and rated minutes in its
+                    RingOS billing API, which it publishes as unavailable, and the
+                    <code className="font-mono"> reseller_client </code>
+                    object the app used to call does not exist. There is nothing further to pull
+                    in until RingLogix opens that up.
+                  </div>
+                </div>
+              </div>
+            </div>
           )
         )}
 
