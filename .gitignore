@@ -14,7 +14,13 @@
 /coverage
 
 # next.js
-/.next/
+# The alternate dist dirs NEXT_DIST_DIR points at, used to dodge OneDrive
+# file locks on .next. Untracked is not enough: Tailwind v4 scans every
+# source file git does not ignore, so while this was unignored it walked
+# the compiled chunks, pulled a candidate class out of binary data and
+# generated CSS containing a literal ESC byte - which failed to parse and
+# took down every page with a 500.
+/.next*/
 /out/
 
 # production

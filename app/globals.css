@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Keep the scanner out of build output.
+ *
+ * Tailwind v4 discovers utilities by reading every source file git does not
+ * ignore. NEXT_DIST_DIR points the build at .next-build (OneDrive holds
+ * locks on .next), and while that directory was unignored Tailwind walked
+ * the compiled chunks, pulled a "class name" out of binary data and emitted
+ * a rule containing a literal ESC byte. The stylesheet then failed to parse
+ * and every page answered 500. .gitignore covers it now; this says it twice,
+ * because the failure is silent, total, and a long way from its cause. */
+@source not "../.next-build";
+@source not "../.next";
+
 /* Class-based dark mode for Tailwind v4 */
 @variant dark (&:where(.dark.dark *));
 
