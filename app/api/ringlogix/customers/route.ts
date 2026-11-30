@@ -1,12 +1,15 @@
-import { NextResponse } from "next/server";
-import { getPortalCustomers, isPortalConfigured } from "@/lib/ringlogix-portal";
-import { listCachedCustomers } from "@/lib/db/ringlogix-customers";
+import { NextResponse, type NextRequest } from "next/server";
+import type { PortalCustomer } from "@/lib/ringlogix-portal";
+import { isPortalConfigured } from "@/lib/ringlogix-portal";
 import { createClient } from "@/lib/supabase/server";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { callerHasPageOption } from "@/lib/page-options-server";
 import { CUSTOMER_BILLING } from "@/lib/page-options";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
-import type { PortalCustomer } from "@/lib/ringlogix-portal";
+import { wantsFresh } from "@/lib/ringlogix-fresh";
+import { currentPortalCustomers } from "@/lib/ringlogix-customer-source";
+
+export const dynamic = "force-dynamic";
 
 // The balance and the credit limit are a separate grant from the page
 // (lib/page-options.ts), and withholding a column in the browser leaves
@@ -16,7 +19,7 @@ function withoutBilling(customers: PortalCustomer[]): PortalCustomer[] {
   return customers.map((c) => ({ ...c, balance: "", creditLimit: "" }));
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   // This one was missed when the rest of the RingLogix API was closed: with
   // no check at all it served all 207 customers - company, contact name,
   // email and phone - to anyone who could reach the app, signed in or not.
@@ -24,25 +27,31 @@ export async function GET() {
   if (denied) return denied;
 
   const billing = await callerHasPageOption(CUSTOMER_BILLING);
-  const serve = (customers: PortalCustomer[]) =>
-    NextResponse.json(billing ? customers : withoutBilling(customers));
 
-  // Primary source: the DB cache kept fresh by the cron sync every 3 hours —
-  // avoids a live portal login/scrape on every page load.
+  let supabase = null;
   try {
-    const supabase = await createClient();
-    const cached = await listCachedCustomers(supabase);
-    if (cached.length > 0) return serve(cached);
+    supabase = await createClient();
   } catch {
-    // fall through to a live scrape below
+    // No mirror available; the portal is then the only source.
   }
 
-  if (!isPortalConfigured()) {
-    return NextResponse.json({ error: "not_configured" }, { status: 503 });
-  }
   try {
-    const data = await getPortalCustomers();
-    return serve(data);
+    // Freshness policy lives in lib/ringlogix-customer-source.ts, shared with
+    // the billing route so the two cannot drift into disagreeing about how
+    // old a balance is allowed to be.
+    const got = await currentPortalCustomers(supabase, wantsFresh(req));
+
+    if (got.customers.length === 0 && !isPortalConfigured()) {
+      return NextResponse.json({ error: "not_configured" }, { status: 503 });
+    }
+
+    // Said in the response, not just the logs: a page that is showing an old
+    // list because the portal is refusing should be able to say so rather
+    // than present it as current.
+    const res = NextResponse.json(billing ? got.customers : withoutBilling(got.customers));
+    res.headers.set("X-Customer-Source", got.source);
+    if (got.syncedAt) res.headers.set("X-Customer-Synced-At", got.syncedAt);
+    return res;
   } catch (err) {
     return ringlogixFailure(err);
   }

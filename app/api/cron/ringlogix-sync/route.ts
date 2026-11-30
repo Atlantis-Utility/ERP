@@ -5,7 +5,14 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 
 export const maxDuration = 60;
 
-// Triggered by the Vercel cron in vercel.json every 3 hours. Vercel attaches
+// Triggered by the Vercel cron in vercel.json - ONCE A DAY at 07:00 UTC,
+// not every three hours as this comment used to claim. The gap mattered:
+// readers treated the mirror this writes as current, and on 2026-11-30 it
+// was found to be 181 hours old, the cron having last succeeded on 11-23
+// despite being enabled and bound to a healthy deployment. The read path
+// no longer trusts it (lib/ringlogix-customer-source.ts).
+//
+// Vercel attaches
 // `Authorization: Bearer $CRON_SECRET` automatically when that env var is set
 // on the project — set it there (and here) so this can't be triggered by
 // anyone who finds the URL.

@@ -1,12 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { BILLING_UNAVAILABLE } from "@/lib/ringlogix";
-import { getPortalCustomers, isPortalConfigured } from "@/lib/ringlogix-portal";
-import { listCachedCustomers } from "@/lib/db/ringlogix-customers";
+import { isPortalConfigured } from "@/lib/ringlogix-portal";
 import { createClient } from "@/lib/supabase/server";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
 import { callerHasPageOption } from "@/lib/page-options-server";
 import { CUSTOMER_BILLING } from "@/lib/page-options";
+import { wantsFresh } from "@/lib/ringlogix-fresh";
+import { currentPortalCustomers } from "@/lib/ringlogix-customer-source";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,12 +22,13 @@ export const dynamic = "force-dynamic";
  * be had over the wire.
  *
  * What does exist is the balance and credit limit on the reseller portal's
- * own customer list, which lib/ringlogix-portal.ts already scrapes and the
- * cron sync already caches. That is served here, with `apiBilling` saying
- * plainly that the richer thing is not available - so the page can explain
- * itself rather than show an empty table.
+ * own customer list. Those come through the same freshness policy the
+ * customers route uses (lib/ringlogix-customer-source.ts) - deliberately
+ * shared, because this page and that one were reading the same Supabase
+ * mirror with no staleness check and would both have gone on quietly
+ * serving week-old balances.
  */
-export async function GET() {
+export async function GET(req: NextRequest) {
   const denied = await denyUnlessEmployee();
   if (denied) return denied;
 
@@ -40,27 +42,28 @@ export async function GET() {
     );
   }
 
+  let supabase = null;
   try {
-    let customers = [] as Awaited<ReturnType<typeof getPortalCustomers>>;
-    try {
-      const supabase = await createClient();
-      customers = await listCachedCustomers(supabase);
-    } catch {
-      // fall through to a live scrape
-    }
-    if (customers.length === 0) {
-      if (!isPortalConfigured()) {
-        return NextResponse.json({ error: "not_configured" }, { status: 503 });
-      }
-      customers = await getPortalCustomers();
+    supabase = await createClient();
+  } catch {
+    // No mirror available; the portal is then the only source.
+  }
+
+  try {
+    const got = await currentPortalCustomers(supabase, wantsFresh(req));
+
+    if (got.customers.length === 0 && !isPortalConfigured()) {
+      return NextResponse.json({ error: "not_configured" }, { status: 503 });
     }
 
     const money = (v: string) => Number(String(v ?? "").replace(/[^0-9.-]/g, "")) || 0;
 
     return NextResponse.json({
-      source: "portal",
+      source: got.source,
+      // So the page can say "as of 14:05" rather than implying this second.
+      syncedAt: got.syncedAt,
       apiBilling: { available: false, reason: BILLING_UNAVAILABLE },
-      clients: customers.map((c) => ({
+      clients: got.customers.map((c) => ({
         id: c.id,
         company: c.company,
         contact: c.contact,

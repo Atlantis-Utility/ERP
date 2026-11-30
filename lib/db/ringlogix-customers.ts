@@ -26,6 +26,27 @@ export async function listCachedCustomers(supabase: SupabaseClient): Promise<Por
   return (data ?? []).map(fromRow);
 }
 
+/**
+ * The mirror plus the age of it.
+ *
+ * listCachedCustomers drops synced_at on the way through fromRow, which is
+ * why the staleness of this table went unnoticed for a week - no caller
+ * could see it even in principle.
+ */
+export async function readCachedCustomers(
+  supabase: SupabaseClient,
+): Promise<{ customers: PortalCustomer[]; syncedAt: string | null }> {
+  const { data, error } = await supabase.from(TABLE).select("*").order("company");
+  if (error) throw error;
+  const rows = (data ?? []) as Array<Record<string, unknown>>;
+  let syncedAt: string | null = null;
+  for (const r of rows) {
+    const v = typeof r.synced_at === "string" ? r.synced_at : null;
+    if (v && (syncedAt === null || v > syncedAt)) syncedAt = v;
+  }
+  return { customers: rows.map(fromRow), syncedAt };
+}
+
 // Upserts the given customers as one sync run, then prunes any row not part
 // of this run (i.e. a customer that disappeared from the portal).
 export async function replaceCachedCustomers(
