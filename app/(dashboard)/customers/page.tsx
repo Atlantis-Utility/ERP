@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/layout/Header";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import CopyButton from "@/components/ui/CopyButton";
 import Select from "@/components/ui/Select";
 import ExportMenu from "@/components/ui/ExportMenu";
@@ -68,10 +70,10 @@ export default function CustomersPage() {
   const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("all");
   const [linkedIds, setLinkedIds] = useState<Set<string>>(new Set());
 
-  async function load(silent = false) {
+  async function load(silent = false, fresh = false) {
     if (!silent) setState("loading");
     try {
-      const res = await fetch("/api/ringlogix/customers");
+      const res = await fetch(`/api/ringlogix/customers${fresh ? "?fresh=1" : ""}`);
       if (res.status === 503) { if (!silent) setState("unconfigured"); return; }
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       const data = await res.json();
@@ -84,6 +86,18 @@ export default function CustomersPage() {
     }
   }
 
+
+  // Polled without the cache bypass on purpose: this list comes from the
+  // reseller portal, which is a scraped human web session costing ~6.6s per
+  // login. Forcing one every minute per open tab is how an account gets
+  // locked. The server decides what is stale enough to re-scrape
+  // (lib/ringlogix-customer-source.ts, 15 minutes); the Refresh button
+  // still forces a live one.
+  const liveState = useLiveRefresh({
+    intervalMs: 60_000,
+    freshOnPoll: false,
+    onRefresh: (fresh) => load(true, fresh),
+  });
   useEffect(() => {
     try {
       const c = localStorage.getItem("sc:customers");
@@ -159,7 +173,10 @@ export default function CustomersPage() {
       <Header
         title="Customers"
         actions={
-          <ExportMenu data={exportData} disabled={state !== "ok" || sorted.length === 0} />
+          <>
+            <LiveIndicator state={liveState} />
+            <ExportMenu data={exportData} disabled={state !== "ok" || sorted.length === 0} />
+          </>
         }
       />
 

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import ExportMenu from "@/components/ui/ExportMenu";
 import { Phone, PhoneIncoming, PhoneOff, RefreshCw, AlertCircle } from "lucide-react";
 
@@ -39,10 +41,10 @@ export default function PhoneNumbersPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
 
-  async function load(silent = false) {
+  async function load(silent = false, fresh = false) {
     if (!silent) setState("loading");
     try {
-      const res = await fetch("/api/ringlogix/dids");
+      const res = await fetch(`/api/ringlogix/dids${fresh ? "?fresh=1" : ""}`);
       if (res.status === 503) { if (!silent) setState("unconfigured"); return; }
       if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
       const data = await res.json();
@@ -65,6 +67,13 @@ export default function PhoneNumbersPage() {
     }
   }
 
+
+  // One API call for the whole 776-row DID table, so a minute is cheap.
+  const liveState = useLiveRefresh({
+    intervalMs: 60_000,
+    freshOnPoll: true,
+    onRefresh: (fresh) => load(true, fresh),
+  });
   useEffect(() => {
     try {
       const c = localStorage.getItem("sc:dids");
@@ -120,14 +129,7 @@ export default function PhoneNumbersPage() {
         actions={
           <>
             <ExportMenu data={exportData} disabled={state !== "ok" || filtered.length === 0} />
-            <button
-              onClick={() => load()}
-              disabled={state === "loading"}
-              className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
-              Sync
-            </button>
+            <LiveIndicator state={liveState} />
           </>
         }
       />

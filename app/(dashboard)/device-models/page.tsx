@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import ExportMenu from "@/components/ui/ExportMenu";
 import Select from "@/components/ui/Select";
 import { Cpu, Tag, RefreshCw, AlertCircle } from "lucide-react";
@@ -22,10 +24,10 @@ export default function DeviceModelsPage() {
   const [search, setSearch] = useState("");
   const [brandFilter, setBrandFilter] = useState("");
 
-  async function load(silent = false) {
+  async function load(silent = false, fresh = false) {
     if (!silent) setState("loading");
     try {
-      const res = await fetch("/api/ringlogix/device-models");
+      const res = await fetch(`/api/ringlogix/device-models${fresh ? "?fresh=1" : ""}`);
       if (res.status === 503) { if (!silent) setState("unconfigured"); return; }
       const data = await res.json();
       if (data?.error === "not_configured") { if (!silent) setState("unconfigured"); return; }
@@ -39,6 +41,15 @@ export default function DeviceModelsPage() {
     }
   }
 
+
+  // Ten minutes, not one: this is RingLogix's hardware catalogue. It changes
+  // when they add a phone model, which is not something worth a request a
+  // minute from every open tab.
+  const liveState = useLiveRefresh({
+    intervalMs: 600_000,
+    freshOnPoll: true,
+    onRefresh: (fresh) => load(true, fresh),
+  });
   useEffect(() => {
     try {
       const c = localStorage.getItem("sc:device-models");
@@ -72,14 +83,7 @@ export default function DeviceModelsPage() {
         actions={
           <>
             <ExportMenu data={exportData} disabled={state !== "ok" || filtered.length === 0} />
-            <button
-              onClick={() => load()}
-              disabled={state === "loading"}
-              className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
+            <LiveIndicator state={liveState} />
           </>
         }
       />

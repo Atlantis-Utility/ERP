@@ -8,6 +8,8 @@ import CopyButton from "@/components/ui/CopyButton";
 import CustomerUnifiPanel from "@/components/customers/CustomerUnifiPanel";
 import EditCustomerDetailsDrawer from "@/components/customers/EditCustomerDetailsDrawer";
 import CustomerFiles from "@/components/customers/CustomerFiles";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 import IspLookupLink from "@/components/customers/IspLookupLink";
 import OfficeHours from "@/components/customers/OfficeHours";
 import { emptyHours } from "@/lib/customer-hours";
@@ -31,7 +33,7 @@ import {
   Smartphone, ListOrdered, Wifi, Router, Pencil, FolderKanban, ArrowUpRight,
   ChevronLeft, ChevronRight, Mail, Network, Images,
   PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, ArrowLeftRight,
-  Mic, Voicemail, DollarSign, Pause, Play,
+  Mic, Voicemail, DollarSign,
 } from "lucide-react";
 import {
   normalizeCdrs, formatDuration, counterparty,
@@ -535,60 +537,6 @@ function ContactCarousel({ contacts, mainContactId }: { contacts: ContactCardDat
   );
 }
 
-/**
- * Says out loud what the page is doing, because "live" is a promise and a
- * silent one is worth nothing: if RingLogix is unreachable the label stops
- * counting from a recent time and the staleness becomes visible instead of
- * the table quietly ageing.
- *
- * The pause is here for the same reason - somebody reading a long call list
- * does not want it reordering underneath them mid-scroll.
- */
-function LiveIndicator({
-  live, refreshing, agoSec, onToggle, onRefresh,
-}: {
-  live: boolean;
-  refreshing: boolean;
-  agoSec: number;
-  onToggle: () => void;
-  onRefresh: () => void;
-}) {
-  const ago =
-    agoSec < 5 ? "just now" :
-    agoSec < 60 ? `${agoSec}s ago` :
-    agoSec < 3600 ? `${Math.floor(agoSec / 60)}m ago` :
-    `${Math.floor(agoSec / 3600)}h ago`;
-  // Over two minutes behind means at least four missed ticks: something is
-  // wrong, and the label should stop looking reassuring.
-  const stale = live && agoSec > 120;
-  return (
-    <div className="flex items-center gap-1 border border-[#eaeaea] rounded-lg pl-2.5 pr-1 py-1">
-      <span
-        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-          refreshing ? "bg-[#0070f3] animate-pulse" : live ? "bg-[#0070f3]" : "bg-[#ccc]"
-        }`}
-      />
-      <span className={`text-xs whitespace-nowrap ${stale ? "text-[#b91c1c]" : "text-[#666]"}`}>
-        {live ? (stale ? `Last update ${ago}` : `Live · ${ago}`) : `Paused · ${ago}`}
-      </span>
-      <button
-        onClick={onRefresh}
-        title="Refresh now"
-        className="p-1.5 rounded-md text-[#666] hover:bg-[#fafafa] hover:text-[#0a0a0a] transition-colors"
-      >
-        <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? "animate-spin" : ""}`} />
-      </button>
-      <button
-        onClick={onToggle}
-        title={live ? "Pause live updates" : "Resume live updates"}
-        className="p-1.5 rounded-md text-[#666] hover:bg-[#fafafa] hover:text-[#0a0a0a] transition-colors"
-      >
-        {live ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-      </button>
-    </div>
-  );
-}
-
 /** The arrow that says what kind of call a row was. */
 function DirectionIcon({ call }: { call: CallRecord }) {
   if (call.missed) return <PhoneMissed className="w-3.5 h-3.5 text-[#b91c1c]" />;
@@ -803,24 +751,11 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   const [recordingScan, setRecordingScan] = useState<{ scanned: number; asked: number } | null>(null);
   const [voicemailRes, setVoicemailRes] = useState<ResourceState<VoicemailRow>>(emptyResource);
 
-  // --- live refresh ---
-  // `live` is the switch, `pollNonce` is the heartbeat and `refreshedAt` is
-  // what the "updated Ns ago" label counts from. `clock` exists only to make
-  // that label tick without re-fetching anything.
-  const [live, setLive] = useState(true);
-  const [pollNonce, setPollNonce] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshedAt, setRefreshedAt] = useState<number>(() => Date.now());
-  const [clock, setClock] = useState<number>(() => Date.now());
   // Which expensive tabs have been asked for. A ref, not state: two renders
   // in the same tick would both see a stale `false` and fire the fetch twice.
   const heavyAsked = useRef<Partial<Record<string, boolean>>>({});
   // When each one last answered, for HEAVY_MIN_MS.
   const heavyAt = useRef<Record<string, number>>({});
-  // A tick that arrives while the previous one is still running is dropped
-  // rather than queued. Recordings can run longer than the poll interval,
-  // and stacking those would turn a slow tab into a self-inflicted flood.
-  const inFlight = useRef(false);
 
   async function load() {
     setState("loading");
@@ -949,41 +884,32 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
     return subscribeProjects(setProjects);
   }, []);
 
-  // --- live refresh ---------------------------------------------------
-  //
-  // RingLogix has no webhooks and no event stream: there is nothing to
-  // subscribe to, so staying current means asking again. These four
-  // effects are the whole mechanism - a heartbeat, a wake-up when the tab
-  // comes back to the front, a lazy first load for the expensive tabs,
-  // and the fetch itself.
-
-  useEffect(() => {
-    if (!live) return;
-    const timer = setInterval(() => setPollNonce((n) => n + 1), POLL_MS);
-    return () => clearInterval(timer);
-  }, [live]);
-
-  // Just the "updated 12s ago" label. Separate from the poll on purpose:
-  // a second hand must not cost a request.
-  useEffect(() => {
-    const timer = setInterval(() => setClock(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // A laptop that was asleep, or a tab left in the background, can be many
-  // minutes behind. Catch up the moment somebody looks at it again rather
-  // than showing stale numbers until the next tick.
-  useEffect(() => {
-    function wake() {
-      if (document.visibilityState === "visible") setPollNonce((n) => n + 1);
-    }
-    document.addEventListener("visibilitychange", wake);
-    window.addEventListener("focus", wake);
-    return () => {
-      document.removeEventListener("visibilitychange", wake);
-      window.removeEventListener("focus", wake);
-    };
-  }, []);
+  /**
+   * Live refresh. The heartbeat, the wake-on-focus, the in-flight guard and
+   * the age label all live in lib/use-live-refresh.ts now - six other pages
+   * needed the same thing, and six copies of a poll loop is how cadences
+   * quietly drift apart.
+   *
+   * What stays here is the part specific to this page: only the tab somebody
+   * is actually looking at gets refreshed, and only if its own beat allows.
+   * Polling a recordings walk nobody is watching is a hundred requests a
+   * minute spent on an invisible table.
+   */
+  const liveState = useLiveRefresh({
+    intervalMs: POLL_MS,
+    onRefresh: async (fresh) => {
+      const which = HEAVY[activeTab];
+      const due =
+        which !== undefined &&
+        heavyAsked.current[which] === true &&
+        Date.now() - (heavyAt.current[which] ?? 0) >= (HEAVY_MIN_MS[which] ?? 0);
+      await Promise.all([
+        refreshCheap(fresh),
+        due && which ? refreshHeavy(which, fresh, false) : Promise.resolve(),
+      ]);
+      if (due && which) heavyAt.current[which] = Date.now();
+    },
+  });
 
   // First visit to an expensive tab.
   useEffect(() => {
@@ -993,48 +919,10 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
     let cancelled = false;
     (async () => {
       await refreshHeavy(which, false, true);
-      heavyAt.current[which] = Date.now();
-      if (!cancelled) setRefreshedAt(Date.now());
+      if (!cancelled) heavyAt.current[which] = Date.now();
     })();
     return () => { cancelled = true; };
   }, [activeTab, refreshHeavy]);
-
-  // The poll. Skips tick zero, because the mount load has just fetched all
-  // of this and doing it twice on arrival would double the cost of opening
-  // a customer. Only the tab in front of somebody is refreshed - polling a
-  // recordings walk nobody is looking at is a hundred requests a minute
-  // spent on an invisible table.
-  useEffect(() => {
-    if (pollNonce === 0) return;
-    if (inFlight.current) return;
-    inFlight.current = true;
-    let cancelled = false;
-    (async () => {
-      setRefreshing(true);
-      const which = HEAVY[activeTab];
-      // Loaded already, and not refreshed more recently than its own beat
-      // allows. An untouched tab is never polled at all.
-      const due =
-        which !== undefined &&
-        heavyAsked.current[which] === true &&
-        Date.now() - (heavyAt.current[which] ?? 0) >= (HEAVY_MIN_MS[which] ?? 0);
-      try {
-        await Promise.all([
-          refreshCheap(true),
-          due && which ? refreshHeavy(which, true, false) : Promise.resolve(),
-        ]);
-        if (due && which) heavyAt.current[which] = Date.now();
-        if (!cancelled) setRefreshedAt(Date.now());
-      } finally {
-        inFlight.current = false;
-        if (!cancelled) setRefreshing(false);
-      }
-    })();
-    return () => { cancelled = true; };
-    // Driven by the heartbeat alone: adding activeTab here would turn every
-    // tab click into an extra round of requests.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pollNonce]);
 
   // WAN addresses off the linked UniFi site, offered as prefill for the static
   // IP editor. Read from the sites payload DataPreloader already caches, so
@@ -1367,13 +1255,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
         subtitle={`Domain ${customer.id}`}
         actions={
           <>
-            <LiveIndicator
-              live={live}
-              refreshing={refreshing}
-              agoSec={Math.max(0, Math.round((clock - refreshedAt) / 1000))}
-              onToggle={() => setLive((v) => !v)}
-              onRefresh={() => setPollNonce((n) => n + 1)}
-            />
+            <LiveIndicator state={liveState} />
             <ExportMenu data={exportData} disabled={exportData().rows.length === 0} label="Export tab" />
             {backAction}
           </>
