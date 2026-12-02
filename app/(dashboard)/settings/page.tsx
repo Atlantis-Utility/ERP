@@ -7,12 +7,14 @@ import { logActivity } from "@/lib/activity-log";
 import { useAuth } from "@/lib/auth-context";
 import { subscribeUserProfiles, setUserAdmin, type UserProfile } from "@/lib/db/user-profiles";
 import { useTheme } from "@/lib/theme-context";
+import WebsiteFormsTab from "@/components/settings/WebsiteFormsTab";
 
-type Tab = "appearance" | "team";
+type Tab = "appearance" | "team" | "website-forms";
 
-const TABS: { key: Tab; label: string }[] = [
-  { key: "appearance", label: "Appearance" },
-  { key: "team",       label: "Team"       },
+const TABS: { key: Tab; label: string; adminOnly?: boolean }[] = [
+  { key: "appearance",    label: "Appearance"                       },
+  { key: "team",          label: "Team",          adminOnly: true   },
+  { key: "website-forms", label: "Website forms", adminOnly: true   },
 ];
 
 // ── Sub-components ─────────────────────────────────────────────────────────
@@ -272,11 +274,11 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tabs. Team is an administrator's, so it isn't offered to anyone
-          else: a tab that only ever says "you can't see this" is worse
-          than no tab. */}
+      {/* Tabs. Team and Website forms are an administrator's, so they
+          aren't offered to anyone else: a tab that only ever says "you
+          can't see this" is worse than no tab. */}
       <div className="border-b border-[#eaeaea] mb-6 flex gap-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
-        {TABS.filter((tab) => tab.key !== "team" || isAdministrator).map((tab) => (
+        {TABS.filter((tab) => !tab.adminOnly || isAdministrator).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
@@ -293,6 +295,7 @@ export default function SettingsPage() {
 
       {activeTab === "appearance" && <AppearanceTab onSave={showToast} />}
       {activeTab === "team" && isAdministrator && <TeamTab onSave={showToast} />}
+      {activeTab === "website-forms" && isAdministrator && <WebsiteFormsTab onSave={showToast} />}
 
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
     </div>
