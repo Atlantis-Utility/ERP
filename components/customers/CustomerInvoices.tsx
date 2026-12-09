@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, FileText } from "lucide-react";
+import { AlertCircle, FileText, Search } from "lucide-react";
 
 /**
  * One customer's invoice history.
@@ -34,10 +34,20 @@ function statusTone(status: string): string {
   return "bg-[#fafafa] text-[#666]";
 }
 
+/** The year an invoice was raised, from the portal's mm/dd/yyyy. */
+const yearOf = (date: string) => String(date ?? "").slice(6, 10);
+
+type Money = "all" | "outstanding" | "settled";
+
 export default function CustomerInvoices({ customerId }: { customerId: string }) {
   const [state, setState] = useState<"loading" | "ok" | "error" | "forbidden">("loading");
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [error, setError] = useState("");
+
+  const [money, setMoney] = useState<Money>("all");
+  const [year, setYear] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -78,15 +88,45 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
     return <p className="text-sm text-[#999]">No invoices on file for this customer in the last 13 months.</p>;
   }
 
-  const owed = invoices.reduce((s, i) => s + i.open, 0);
-  const billed = invoices.reduce((s, i) => s + i.net, 0);
+  // The years and statuses actually present, so the dropdowns never offer a
+  // filter that would empty the table.
+  const years = [...new Set(invoices.map((i) => yearOf(i.date)).filter(Boolean))].sort().reverse();
+  const statuses = [...new Set(invoices.map((i) => i.status).filter(Boolean))].sort();
+
+  const q = search.trim().toLowerCase();
+  const shown = invoices.filter((i) => {
+    if (money === "outstanding" && i.open <= 0) return false;
+    if (money === "settled" && i.open > 0) return false;
+    if (year !== "all" && yearOf(i.date) !== year) return false;
+    if (status !== "all" && i.status !== status) return false;
+    if (q && !String(i.number).includes(q) && !i.status.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const filtered = money !== "all" || year !== "all" || status !== "all" || q !== "";
+
+  // The totals follow the filter. A heading that said "still outstanding"
+  // while the table showed one year would be answering a question nobody
+  // asked.
+  const owed = shown.reduce((s, i) => s + i.open, 0);
+  const billed = shown.reduce((s, i) => s + i.net, 0);
+
+  const chip = (active: boolean) =>
+    `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+      active
+        ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
+        : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+    }`;
+
+  const field =
+    "text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors bg-white text-[#0a0a0a]";
 
   return (
     <div>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
         {[
-          { label: "Invoices", value: String(invoices.length) },
-          { label: "Billed (13 months)", value: usd(billed) },
+          { label: filtered ? "Invoices shown" : "Invoices", value: String(shown.length) },
+          { label: filtered ? "Billed (shown)" : "Billed (13 months)", value: usd(billed) },
           { label: "Still outstanding", value: usd(owed) },
         ].map((f) => (
           <div key={f.label} className="bg-[#fafafa] rounded-lg px-4 py-3">
@@ -94,6 +134,61 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
             <div className="text-sm font-medium text-[#0a0a0a] mt-1">{f.value}</div>
           </div>
         ))}
+      </div>
+
+      {/* Filters. An account that has been with us a few years builds up
+          enough invoices that "did they ever not pay" stops being a
+          question you can answer by looking. */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <div className="flex items-center gap-1">
+          {([
+            ["all", "All"],
+            ["outstanding", "Outstanding"],
+            ["settled", "Settled"],
+          ] as Array<[Money, string]>).map(([key, label]) => (
+            <button key={key} onClick={() => setMoney(key)} className={chip(money === key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {years.length > 1 && (
+          <select value={year} onChange={(e) => setYear(e.target.value)} className={field}>
+            <option value="all">All years</option>
+            {years.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+        )}
+
+        {statuses.length > 1 && (
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className={field}>
+            <option value="all">Any status</option>
+            {statuses.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        )}
+
+        <div className="relative w-full sm:w-48 sm:ml-auto">
+          <Search className="w-3.5 h-3.5 text-[#999] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Invoice number…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className={`${field} w-full pl-8`}
+          />
+        </div>
+
+        {filtered && (
+          <button
+            onClick={() => { setMoney("all"); setYear("all"); setStatus("all"); setSearch(""); }}
+            className="text-xs text-[#0070f3] hover:underline px-1"
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       <div className="overflow-x-auto border border-[#eaeaea] rounded-lg">
@@ -111,7 +206,14 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
             </tr>
           </thead>
           <tbody>
-            {invoices.map((inv) => (
+            {shown.length === 0 && (
+              <tr>
+                <td colSpan={7} className="px-3 py-6 text-center text-sm text-[#999]">
+                  No invoices match these filters.
+                </td>
+              </tr>
+            )}
+            {shown.map((inv) => (
               <tr key={inv.number} className="border-b border-[#eaeaea] last:border-0">
                 <td className="px-3 py-2 font-mono text-xs text-[#0a0a0a]">#{inv.number}</td>
                 <td className="px-3 py-2 text-[#666]">{inv.date}</td>
