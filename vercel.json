@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/ringlogix-sync",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/invoice-report",
+      "schedule": "0 15 * * *"
     }
   ]
 }

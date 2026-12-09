@@ -8,6 +8,7 @@ import CopyButton from "@/components/ui/CopyButton";
 import CustomerUnifiPanel from "@/components/customers/CustomerUnifiPanel";
 import EditCustomerDetailsDrawer from "@/components/customers/EditCustomerDetailsDrawer";
 import CustomerFiles from "@/components/customers/CustomerFiles";
+import CustomerInvoices from "@/components/customers/CustomerInvoices";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import IspLookupLink from "@/components/customers/IspLookupLink";
@@ -2014,19 +2015,30 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 )}
               </div>
 
-              {/* The honest part. Without it somebody keeps looking for an
-                  invoice tab that cannot exist. */}
+              {/* Invoices. This page said for a long time that these did
+                  not exist, which was true of everywhere it had looked:
+                  the API has no such object, and every /Billing/ route the
+                  portal's own screen calls is 404 for our login. They are
+                  under /Reports/ instead. */}
+              <div>
+                <h3 className="text-sm font-semibold text-[#0a0a0a] mb-1">Invoices</h3>
+                <p className="text-xs text-[#999] mb-3">
+                  Raised by RingLogix against this account, newest first.
+                </p>
+                <CustomerInvoices customerId={id} />
+              </div>
+
+              {/* Still worth saying what is missing, just a smaller gap
+                  than before. */}
               <div className="bg-[#fff7e6] rounded-lg px-4 py-3">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-3.5 h-3.5 text-[#92400e] mt-0.5 shrink-0" />
                   <div className="text-xs text-[#92400e]">
-                    <span className="font-semibold">No invoices over the API.</span>{" "}
-                    The balance and credit limit above come from the reseller portal&apos;s own
-                    customer list. RingLogix keeps invoices, line items and rated minutes in its
-                    RingOS billing API, which it publishes as unavailable, and the
-                    <code className="font-mono"> reseller_client </code>
-                    object the app used to call does not exist. There is nothing further to pull
-                    in until RingLogix opens that up.
+                    <span className="font-semibold">No line items.</span>{" "}
+                    RingLogix gives the invoice total, the period and whether it was paid, but
+                    not the charges that make it up: the fields for subscriptions, calls and
+                    taxes come back zero and no PDF is stored. Rated minutes live in its RingOS
+                    billing API, which RingLogix publishes as unavailable.
                   </div>
                 </div>
               </div>

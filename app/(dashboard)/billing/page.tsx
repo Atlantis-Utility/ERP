@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
 import ExportMenu from "@/components/ui/ExportMenu";
+import ReceivablesPanel from "@/components/billing/ReceivablesPanel";
 import { DollarSign, AlertCircle, RefreshCw, CheckCircle, Clock, Info, Users } from "lucide-react";
 
 /**
@@ -171,6 +172,8 @@ export default function BillingPage() {
           <p className="text-xs text-[#999]">On the portal list</p>
         </div>
       </div>
+
+      <ReceivablesPanel />
 
       <div className="bg-white border border-[#eaeaea] rounded-xl">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">

@@ -96,17 +96,69 @@ async function loginToPortal(): Promise<string> {
     throw new Error(`RingLogix portal login failed: ${loginRes.status}`);
   }
 
-  // The customer-list endpoint 500s unless the dashboard page is loaded first
-  // in the same session (it appears to prime some server-side session state).
-  const dashRes = await fetch(`${PORTAL_BASE}/Dashboard/CustomerDashboard`, {
+  // Prime the session: the data endpoints 500 unless a full page has been
+  // loaded first, which appears to set up some server-side state.
+  //
+  // This used to name /Dashboard/CustomerDashboard outright. RingLogix has
+  // since retired that page - it 404s now - so the priming had quietly
+  // become a request for an error page. The customer list still worked
+  // because its own endpoint survived, which is the dangerous kind of
+  // broken: nothing to see until the day the other half moves too.
+  //
+  // So follow the portal's own redirect from / instead of naming a page.
+  // Today that lands on /Customers/Index; if they move it again this
+  // follows them there without a code change.
+  const landing = await fetch(`${PORTAL_BASE}/`, {
     headers: { Cookie: cookieHeaderOf(cookieMap), "User-Agent": USER_AGENT },
+    redirect: "follow",
     cache: "no-store",
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
-  mergeCookies(cookieMap, dashRes.headers.getSetCookie?.() ?? []);
-  await dashRes.text();
+  mergeCookies(cookieMap, landing.headers.getSetCookie?.() ?? []);
+  const landingHtml = await landing.text();
+
+  // Landing on the error page means the session is not usable, however
+  // healthy the login looked. Better to fail here, where the message names
+  // the portal, than to let every later call come back as an unexplained
+  // 500.
+  if (!landing.ok || /\/Error\/(Error404|ServerError)/.test(landingHtml)) {
+    throw new Error(`RingLogix portal: session priming landed on an error page (${landing.status})`);
+  }
 
   return cookieHeaderOf(cookieMap);
+}
+
+/**
+ * One authenticated request to the portal, with the session handled.
+ *
+ * A session that has expired server-side comes back as a redirect to the
+ * login page rather than as a 401, so "not ok" and "looks like HTML when
+ * JSON was asked for" both mean the same thing here: log in again and ask
+ * once more. Callers get a plain Response and deal with the body.
+ */
+export async function portalFetch(
+  path: string,
+  init: { method?: "GET" | "POST"; body?: string; referer?: string } = {},
+): Promise<Response> {
+  const send = async (cookie: string) =>
+    fetch(`${PORTAL_BASE}${path}`, {
+      method: init.method ?? "GET",
+      headers: {
+        Cookie: cookie,
+        "User-Agent": USER_AGENT,
+        "X-Requested-With": "XMLHttpRequest",
+        Referer: `${PORTAL_BASE}${init.referer ?? "/Customers/Index"}`,
+        ...(init.body ? { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" } : {}),
+      },
+      body: init.body,
+      redirect: "manual",
+      cache: "no-store",
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+
+  let res = await send(await getPortalSession());
+  if (res.status === 302 || !res.ok) res = await send(await getPortalSession(true));
+  return res;
 }
 
 async function getPortalSession(forceFresh = false): Promise<string> {
