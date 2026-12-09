@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw, Search } from "lucide-react";
 
 /**
  * Who owes what, and for how long.
@@ -39,11 +39,39 @@ function bucketTone(label: string): string {
   return "bg-[#fef2f2] text-[#b91c1c]";
 }
 
-export default function ReceivablesPanel() {
+/**
+ * The age filters, with the same boundaries the buckets above use.
+ *
+ * These select CUSTOMERS by their oldest unpaid invoice, where the cards
+ * count INVOICES. A customer four months behind with a recent bill as well
+ * appears once here and in two buckets up there, so the two will not add
+ * up - which is why the cards are a summary and this is the working list,
+ * and why the label says "oldest unpaid".
+ */
+const AGE_FILTERS: Array<{ key: string; label: string; test: (d: number) => boolean }> = [
+  { key: "overdue", label: "Past due", test: (d) => d > 0 },
+  { key: "any", label: "Any age", test: () => true },
+  { key: "current", label: "Not yet due", test: (d) => d <= 0 },
+  { key: "1-30", label: "1–30 days", test: (d) => d > 0 && d <= 30 },
+  { key: "31-60", label: "31–60 days", test: (d) => d > 30 && d <= 60 },
+  { key: "61-90", label: "61–90 days", test: (d) => d > 60 && d <= 90 },
+  { key: "90+", label: "Over 90 days", test: (d) => d > 90 },
+];
+
+export default function ReceivablesPanel({
+  accounts = [],
+}: {
+  /** Balances the page already loaded, for the account status column. */
+  accounts?: Array<{ id: string; status: string }>;
+}) {
   const [state, setState] = useState<"loading" | "ok" | "error" | "forbidden">("loading");
   const [buckets, setBuckets] = useState<Bucket[]>([]);
   const [arrears, setArrears] = useState<Arrears[]>([]);
   const [error, setError] = useState("");
+
+  const [age, setAge] = useState("overdue");
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -68,8 +96,25 @@ export default function ReceivablesPanel() {
 
   if (state === "forbidden") return null;
 
-  const overdue = arrears.filter((a) => a.daysOverdue > 0);
+  const statusOf = new Map(accounts.map((a) => [String(a.id), a.status]));
+  const statuses = [...new Set(accounts.map((a) => a.status).filter(Boolean))].sort();
+
+  const test = (AGE_FILTERS.find((f) => f.key === age) ?? AGE_FILTERS[1]).test;
+  const q = search.trim().toLowerCase();
+
+  const shown = arrears.filter((a) => {
+    if (!test(a.daysOverdue)) return false;
+    if (status !== "all" && (statusOf.get(a.customerId) ?? "") !== status) return false;
+    if (q && !a.customer.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
   const total = buckets.reduce((s, b) => s + b.amount, 0);
+  const shownTotal = shown.reduce((s, a) => s + a.owed, 0);
+  const filtered = age !== "overdue" || status !== "all" || q !== "";
+
+  const field =
+    "text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors bg-white text-[#0a0a0a]";
 
   return (
     <div className="bg-white border border-[#eaeaea] rounded-xl mb-6">
@@ -116,21 +161,72 @@ export default function ReceivablesPanel() {
             ))}
           </div>
 
-          {overdue.length === 0 ? (
-            <p className="text-sm text-[#999]">Nothing is past its due date.</p>
+          {/* Said once, here, because the two halves of this panel count
+              different things: the cards count invoices, the table counts
+              customers by their oldest unpaid. A customer with an old bill
+              and a recent one is in two cards and one row. */}
+          <p className="text-xs text-[#999] mb-3">
+            Cards count invoices. The table counts customers, by the age of their oldest
+            unpaid invoice.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <select value={age} onChange={(e) => setAge(e.target.value)} className={field}>
+              {AGE_FILTERS.map((f) => (
+                <option key={f.key} value={f.key}>
+                  {f.key === "overdue" ? "Past due (oldest unpaid)" : f.label}
+                </option>
+              ))}
+            </select>
+
+            {statuses.length > 1 && (
+              <select value={status} onChange={(e) => setStatus(e.target.value)} className={field}>
+                <option value="all">Any account status</option>
+                {statuses.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            )}
+
+            <div className="relative w-full sm:w-56 sm:ml-auto">
+              <Search className="w-3.5 h-3.5 text-[#999] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search customers…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={`${field} w-full pl-8`}
+              />
+            </div>
+
+            {filtered && (
+              <button
+                onClick={() => { setAge("overdue"); setStatus("all"); setSearch(""); }}
+                className="text-xs text-[#0070f3] hover:underline px-1"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          {shown.length === 0 ? (
+            <p className="text-sm text-[#999]">
+              {filtered ? "No customers match these filters." : "Nothing is past its due date."}
+            </p>
           ) : (
             <>
               <p className="text-sm font-semibold text-[#0a0a0a] mb-2">
-                Past due ({overdue.length})
+                {shown.length} customer{shown.length === 1 ? "" : "s"} ·{" "}
+                <span className="font-normal text-[#666]">{usd(shownTotal)}</span>
               </p>
               <div className="overflow-x-auto border border-[#eaeaea] rounded-lg">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[#eaeaea]">
-                      {["Customer", "Invoices", "Owed", "Oldest"].map((h, i) => (
+                      {["Customer", "Status", "Invoices", "Owed", "Oldest"].map((h, i) => (
                         <th
                           key={h}
-                          className={`px-3 py-2 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 1 ? "text-right" : "text-left"}`}
+                          className={`px-3 py-2 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
                         >
                           {h}
                         </th>
@@ -138,7 +234,7 @@ export default function ReceivablesPanel() {
                     </tr>
                   </thead>
                   <tbody>
-                    {overdue.map((a) => (
+                    {shown.map((a) => (
                       <tr key={a.customerId} className="border-b border-[#eaeaea] last:border-0">
                         <td className="px-3 py-2">
                           <Link
@@ -148,12 +244,17 @@ export default function ReceivablesPanel() {
                             {a.customer}
                           </Link>
                         </td>
+                        <td className="px-3 py-2 text-xs text-[#666]">
+                          {statusOf.get(a.customerId) ?? "—"}
+                        </td>
                         <td className="px-3 py-2 text-right text-[#666]">{a.unpaid.length}</td>
                         <td className="px-3 py-2 text-right font-semibold text-[#0a0a0a]">{usd(a.owed)}</td>
                         <td
-                          className={`px-3 py-2 text-right font-medium ${a.daysOverdue > 60 ? "text-[#b91c1c]" : "text-[#92400e]"}`}
+                          className={`px-3 py-2 text-right font-medium ${
+                            a.daysOverdue > 60 ? "text-[#b91c1c]" : a.daysOverdue > 0 ? "text-[#92400e]" : "text-[#999]"
+                          }`}
                         >
-                          {a.daysOverdue}d
+                          {a.daysOverdue > 0 ? `${a.daysOverdue}d` : "not due"}
                         </td>
                       </tr>
                     ))}

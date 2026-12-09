@@ -173,7 +173,11 @@ export default function BillingPage() {
         </div>
       </div>
 
-      <ReceivablesPanel />
+      {/* Handed the client list rather than fetching its own: the account
+          status lives on the balances this page already loaded, and a
+          second trip to the portal for it would be a second scraped
+          session for data that is sitting in memory. */}
+      <ReceivablesPanel accounts={clients} />
 
       <div className="bg-white border border-[#eaeaea] rounded-xl">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
