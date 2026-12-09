@@ -75,6 +75,21 @@ const AGE_FILTERS: Array<{ key: string; label: string; test: (d: number) => bool
   { key: "90+", label: "Over 90 days", test: (d) => d > 90 },
 ];
 
+/**
+ * Whether two age labels name the same range.
+ *
+ * Compared on a normalised label rather than on the text itself. This panel
+ * writes its ranges with an en dash ("1–30 days") because that is correct
+ * typography for a range; lib/ringlogix-invoices writes the same ranges with
+ * a plain hyphen ("1-30 days"). Three of the five cards therefore matched no
+ * filter at all and fell through to "any age", so clicking "31-60 days"
+ * showed every customer and the card never lit up - which read as the card
+ * being decorative rather than as it being wrong.
+ */
+const sameRange = (a: string, b: string) =>
+  a.replace(/[\u2013\u2014]/g, "-").toLowerCase() ===
+  b.replace(/[\u2013\u2014]/g, "-").toLowerCase();
+
 export default function ReceivablesPanel({
   accounts = [],
 }: {
@@ -239,12 +254,15 @@ export default function ReceivablesPanel({
 
       {state === "ok" && (
         <div className="p-5">
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+          {/* Five across only once there is room for five. At the sm
+              breakpoint a $20,101.84 at text-lg does not fit a fifth of
+              640px, so the amount wrapped under its own label. */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
             {/* Clicking a card answers "which customers are these" by
                 pointing the table at that age band. Clicking the selected
                 one again goes back to the default. */}
             {buckets.map((b) => {
-              const match = AGE_FILTERS.find((f) => f.label === b.label);
+              const match = AGE_FILTERS.find((f) => sameRange(f.label, b.label));
               const key = match?.key ?? "any";
               const on = age === key;
               return (
@@ -337,7 +355,7 @@ export default function ReceivablesPanel({
                 </button>
               </div>
               <div className="overflow-x-auto border border-[#eaeaea] rounded-lg">
-                <table className="w-full text-sm">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="border-b border-[#eaeaea]">
                       {["Customer", "Status", "Invoices", "Owed", "Oldest unpaid"].map((h, i) => (
@@ -426,7 +444,7 @@ export default function ReceivablesPanel({
                           {expanded && (
                             <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
                               <td colSpan={5} className="px-3 py-3">
-                                <table className="w-full text-xs">
+                                <table className="w-full min-w-[520px] text-xs">
                                   <thead>
                                     <tr>
                                       {["Invoice", "Raised", "Period", "Due", "Outstanding", "Status"].map((h, i) => (

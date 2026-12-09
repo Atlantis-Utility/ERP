@@ -122,6 +122,46 @@ html.dark .border-\[\#e5e5e5\]  { border-color: #2e2e2e; }
 html.dark .border-\[\#fecaca\]  { border-color: #7f1d1d; }
 html.dark .border-\[\#bbf7d0\]  { border-color: #14532d; }
 
+/* Hairline row borders. Thirty-eight files use one of these as the divider
+   between table rows and list items, and neither had a dark counterpart, so
+   every one of them drew a near-white line across a dark table. */
+html.dark .border-\[\#f8f8f8\]  { border-color: #1e1e1e; }
+html.dark .border-\[\#f7f7f7\]  { border-color: #1e1e1e; }
+
+/* Hover borders. These are meant to lift a shade on hover; unmapped they
+   jumped to near-white on a dark surface, which read as a flash rather than
+   a highlight. */
+html.dark .border-\[\#ccc\]     { border-color: #4a4a4a; }
+html.dark .border-\[\#ddd\]     { border-color: #3f3f3f; }
+html.dark .border-\[\#aaa\]     { border-color: #555555; }
+
+/* ── Tinted surfaces that had no dark counterpart ──
+   Each of these is a pale badge or callout background. Unmapped, a tinted
+   surface stays the light-mode tint under html.dark and renders as a bright
+   block on a near-black page - the failure the list above exists to prevent,
+   just with colours nobody had got round to adding. They are mapped onto the
+   dark tints already chosen for their nearest equivalent, so a red callout
+   is the same red whichever hex the page happened to reach for.
+
+   Any text sitting on them is already handled: the muted text colours
+   (#0a0a0a, #666, #92400e, #b91c1c, #15803d) all lift in dark mode, and the
+   saturated ones stay saturated and read fine against a dark tint. */
+html.dark .bg-\[\#e8f2ff\]     { background-color: #0f1a2d; }  /* blue   */
+html.dark .bg-\[\#eef2ff\]     { background-color: #161a2e; }  /* indigo */
+html.dark .bg-\[\#e8fdf0\]     { background-color: #0f2318; }  /* green  */
+html.dark .bg-\[\#fff0f3\]     { background-color: #2d1515; }  /* red    */
+html.dark .bg-\[\#fff5f5\]     { background-color: #2d1515; }
+html.dark .bg-\[\#fff0f5\]     { background-color: #2d1515; }
+html.dark .bg-\[\#fff1f2\]     { background-color: #2d1515; }
+html.dark .bg-\[\#fff0f0\]     { background-color: #2d1515; }
+html.dark .bg-\[\#fee\]        { background-color: #2d1515; }
+html.dark .bg-\[\#fff8e6\]     { background-color: #2a1e0c; }  /* amber  */
+html.dark .bg-\[\#fff7ed\]     { background-color: #2a1e0c; }
+html.dark .bg-\[\#fff2d4\]     { background-color: #2a1e0c; }
+html.dark .bg-\[\#eee\]        { background-color: #262626; }
+html.dark .border-\[\#eee\]    { border-color: #2e2e2e; }  /* grey   */
+html.dark .bg-\[\#fff\]        { background-color: #111111; }
+
 /* ── Divide colors ── */
 html.dark .divide-\[\#f8f8f8\] > :not([hidden]) ~ :not([hidden]) { border-color: #1e1e1e; }
 html.dark .divide-\[\#f4f4f4\] > :not([hidden]) ~ :not([hidden]) { border-color: #252525; }
@@ -132,6 +172,7 @@ html.dark .text-\[\#0a0a0a\]   { color: #f0f0f0; }
 html.dark .text-\[\#111\]      { color: #f0f0f0; }
 html.dark .text-\[\#333\]      { color: #d0d0d0; }
 html.dark .text-\[\#444\]      { color: #cccccc; }
+html.dark .text-\[\#555\]      { color: #b0b0b0; }
 html.dark .text-\[\#666\]      { color: #a0a0a0; }
 html.dark .text-\[\#777\]      { color: #909090; }
 html.dark .text-\[\#888\]      { color: #8a8a8a; }
@@ -139,6 +180,24 @@ html.dark .text-\[\#999\]      { color: #717171; }
 html.dark .text-\[\#aaa\]      { color: #646464; }
 html.dark .text-\[\#bbb\]      { color: #5a5a5a; }
 html.dark .text-\[\#ccc\]      { color: #494949; }
+html.dark .text-\[\#ddd\]      { color: #3a3a3a; }
+
+/* The accent blue - links, the "Clear" buttons, the sortable-column hints.
+   #0070f3 on the #111111 dark background is roughly 3:1, under the floor
+   for readable text, so in dark mode it lifts instead of staying the
+   light-mode blue. Deliberately only the text colour: a filled
+   bg-[#0070f3] button is white on blue and reads fine either way. */
+html.dark .text-\[\#0070f3\]   { color: #4da3ff; }
+
+/* The status colours, which the app spells several ways. #92400e, #15803d
+   and #b91c1c already lift; these are the same three meanings written in
+   different hexes, and they were staying at their light-mode value where a
+   dark surface leaves them too dim to read. */
+html.dark .text-\[\#dc2626\]   { color: #f87171; }  /* red    */
+html.dark .text-\[\#d97706\]   { color: #fbbf24; }  /* amber  */
+html.dark .text-\[\#b45309\]   { color: #fcd34d; }
+html.dark .text-\[\#946c00\]   { color: #e3b341; }
+html.dark .text-\[\#16a34a\]   { color: #4ade80; }  /* green  */
 
 /* ── Tooltip backgrounds (dark tooltip blends into dark body) ── */
 html.dark .bg-\[\#111\]        { background-color: #303030; }

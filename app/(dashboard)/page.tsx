@@ -744,7 +744,7 @@ export default function DashboardPage() {
           }`}
         >
           <div className="flex items-center justify-between gap-3 flex-wrap px-5 py-4 border-b border-[#f4f4f4] shrink-0">
-            <div className="flex items-center gap-1 bg-[#f4f4f5] rounded-lg p-1 max-w-full overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+            <div className="flex items-center gap-1 bg-[#f4f4f4] rounded-lg p-1 max-w-full overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
               {panelTabs.map((t) => (
                 <button
                   key={t}

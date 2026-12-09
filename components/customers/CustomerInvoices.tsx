@@ -249,8 +249,12 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
         )}
       </div>
 
+      {/* min-w, not just overflow-x-auto: a w-full table shrinks to its
+          container instead of overflowing it, so on a phone these seven
+          columns squeezed into illegible slivers rather than scrolling.
+          Same width floor as the balances table on the billing page. */}
       <div className="overflow-x-auto border border-[#eaeaea] rounded-lg">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[720px] text-sm">
           <thead>
             <tr className="border-b border-[#eaeaea]">
               {COLUMNS.map((h, i) => (

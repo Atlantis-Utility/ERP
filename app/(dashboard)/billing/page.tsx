@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Header from "@/components/layout/Header";
 import ExportMenu from "@/components/ui/ExportMenu";
 import ReceivablesPanel from "@/components/billing/ReceivablesPanel";
-import { DollarSign, AlertCircle, RefreshCw, CheckCircle, Clock, Info, Users } from "lucide-react";
+import { DollarSign, AlertCircle, ArrowUpDown, RefreshCw, CheckCircle, Clock, Info, Users } from "lucide-react";
 
 /**
  * Balances, from the only place that has them.
@@ -34,6 +34,22 @@ function usd(n: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
 }
 
+/**
+ * Each sortable column and what it sorts on.
+ *
+ * Same shape as the Receivables table above and the invoice table on a
+ * customer: click to sort, click again to reverse. Three tables on two
+ * pages that look alike should behave alike.
+ */
+const SORTS: Record<string, (c: BillingClient) => number | string> = {
+  Client: (c) => (c.company || c.id).toLowerCase(),
+  Contact: (c) => c.contact.toLowerCase(),
+  Balance: (c) => c.balance,
+  "Credit Limit": (c) => c.creditLimit,
+  Status: (c) => c.status,
+};
+const COLUMNS = ["Client", "Contact", "Balance", "Credit Limit", "Status"];
+
 /** The portal says "Open" for a live account and "Terminate" for a dead one. */
 function isLive(status: string) {
   return /open|active/i.test(status);
@@ -46,6 +62,15 @@ export default function BillingPage() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [nonce, setNonce] = useState(0);
+
+  // Biggest balance first, because that is the order the question is asked in.
+  const [sortBy, setSortBy] = useState("Balance");
+  const [desc, setDesc] = useState(true);
+
+  const sortOn = (col: string) => {
+    if (col === sortBy) setDesc((d) => !d);
+    else { setSortBy(col); setDesc(true); }
+  };
 
   // Set here rather than at the top of the effect: React's compiler rules
   // out a synchronous setState inside an effect, and a refresh always
@@ -84,6 +109,7 @@ export default function BillingPage() {
   // cannot count as over-limit or every prepaid account looks delinquent.
   const overLimit = clients.filter((c) => c.creditLimit > 0 && c.balance > c.creditLimit);
 
+  const key = SORTS[sortBy] ?? SORTS.Balance;
   const filtered = clients.filter((c) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
@@ -92,6 +118,12 @@ export default function BillingPage() {
       c.contact.toLowerCase().includes(q) ||
       c.id.includes(q)
     );
+  }).sort((a, b) => {
+    const x = key(a), y = key(b);
+    const cmp = typeof x === "string" || typeof y === "string"
+      ? String(x).localeCompare(String(y))
+      : (x as number) - (y as number);
+    return desc ? -cmp : cmp;
   });
 
   const exportData = () => ({
@@ -237,11 +269,27 @@ export default function BillingPage() {
             <table className="w-full min-w-140">
               <thead>
                 <tr className="border-b border-[#eaeaea]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Client</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Contact</th>
-                  <th className="text-right text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Balance</th>
-                  <th className="text-right text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Credit Limit</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
+                  {COLUMNS.map((h, i) => (
+                    <th
+                      key={h}
+                      className={`text-[10px] font-semibold uppercase tracking-wider px-5 py-3 ${
+                        i === 2 || i === 3 ? "text-right" : "text-left"
+                      }`}
+                    >
+                      <button
+                        onClick={() => sortOn(h)}
+                        title={`Sort by ${h.toLowerCase()}`}
+                        className={`inline-flex items-center gap-1 hover:text-[#0a0a0a] transition-colors ${
+                          sortBy === h ? "text-[#0a0a0a]" : "text-[#999]"
+                        }`}
+                      >
+                        {h}
+                        {sortBy === h && (
+                          <ArrowUpDown className={`w-3 h-3 ${desc ? "" : "rotate-180"}`} />
+                        )}
+                      </button>
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
