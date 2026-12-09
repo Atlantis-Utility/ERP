@@ -33,15 +33,19 @@ export const NAV_PAGES: NavPage[] = [
   { href: "/leads/campaigns", label: "Campaigns", section: "Sales" },
 
   { href: "/customers",     label: "Customers",     section: "Customers"   },
+  { href: "/billing",       label: "Billing",       section: "Customers"   },
   { href: "/contacts",      label: "Contacts",      section: "Customers"   },
   { href: "/departments",   label: "Departments",   section: "Customers"   },
 
   { href: "/tickets",       label: "Tickets",       section: "Support"     },
   { href: "/messages",      label: "Messages",      section: "Support"     },
 
-  // Telephony. Most of these are hidden from the sidebar today (the RingLogix
-  // group is commented out in components/layout/Sidebar.tsx) but the routes
-  // are live, so they still need to be grantable rather than open.
+  // Telephony. Most of these are hidden from the sidebar today - the
+  // per-customer ones because the customer page carries the same data as a
+  // tab, Conferences and Wake-Up Calls because the API won't answer for
+  // them (see components/layout/Sidebar.tsx for both). The routes are all
+  // live and reachable by URL, so they still need to be grantable rather
+  // than open: a page with no link is not a page with no access.
   { href: "/subscribers",   label: "Subscribers",   section: "RingLogix"   },
   { href: "/phone-numbers", label: "Phone Numbers", section: "RingLogix"   },
   { href: "/call-records",  label: "Call Records",  section: "RingLogix"   },
@@ -53,7 +57,6 @@ export const NAV_PAGES: NavPage[] = [
   { href: "/conferences",   label: "Conferences",   section: "RingLogix"   },
   { href: "/dial-rules",    label: "Dial Rules",    section: "RingLogix"   },
   { href: "/wake-up-calls", label: "Wake-Up Calls", section: "RingLogix"   },
-  { href: "/billing",       label: "Billing",       section: "RingLogix"   },
 
   { href: "/sites",         label: "Sites",         section: "UniFi"       },
   { href: "/alerts",        label: "Alerts",        section: "UniFi"       },

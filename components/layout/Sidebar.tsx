@@ -9,8 +9,6 @@ import {
   Building2,
   TicketCheck,
   MessageSquare,
-  Phone,
-  PhoneCall,
   KanbanSquare,
   Settings2,
   Wifi,
@@ -24,11 +22,6 @@ import {
   ChevronRight,
   X,
   DollarSign,
-  UserCircle,
-  Laptop,
-  Headphones,
-  Mic,
-  Voicemail,
   BookUser,
   Building,
   GitBranch,
@@ -64,6 +57,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
     items: [
       { label: "Dashboard", href: "/",          icon: LayoutDashboard },
       { label: "Customers", href: "/customers", icon: Building2       },
+      { label: "Billing",   href: "/billing",   icon: DollarSign      },
       { label: "Leads",     href: "/leads",     icon: Target          },
       { label: "Tickets",      href: "/tickets",      icon: TicketCheck },
       { label: "Messages",     href: "/messages",     icon: MessageSquare },
@@ -83,17 +77,24 @@ const navSections: { label: string; items: NavItem[] }[] = [
   // be read one extension at a time, which the page does not ask for. Both
   // pages still exist and still explain themselves if visited directly;
   // they go back in the menu when they can answer.
+  //
+  // So are Subscribers, Phone Numbers, Call Records, Recordings, Voicemail,
+  // Devices and Queues, for a different reason: every one of them is a
+  // customer picker followed by that customer's data, and the customer page
+  // already carries the same data as a tab (Extensions, Numbers, Call
+  // History, Recordings, Voicemail, Devices, Call Queues). Two routes to one
+  // answer is two places to look and two places to be wrong. The routes stay
+  // live and grantable - a direct URL still works, and NAV_PAGES still gates
+  // them - they just aren't a second front door.
+  //
+  // What's left here is the reseller-wide part, the things that genuinely
+  // have no per-customer home: the contact and department directories (both
+  // read a domain the customer page never shows), the dial plan, and the
+  // device catalogue. Billing moved up next to Customers, because money is
+  // not a telephony setting.
   {
     label: "RingLogix",
     items: [
-      { label: "Subscribers",   href: "/subscribers",   icon: UserCircle  },
-      { label: "Phone Numbers", href: "/phone-numbers", icon: Phone       },
-      { label: "Call Records",  href: "/call-records",  icon: PhoneCall   },
-      { label: "Recordings",    href: "/recordings",    icon: Mic         },
-      { label: "Voicemail",     href: "/voicemail",     icon: Voicemail   },
-      { label: "Devices",       href: "/devices",       icon: Laptop      },
-      { label: "Queues",        href: "/queues",        icon: Headphones  },
-      { label: "Billing",       href: "/billing",       icon: DollarSign  },
       { label: "Contacts",      href: "/contacts",      icon: BookUser    },
       { label: "Departments",   href: "/departments",   icon: Building    },
       { label: "Dial Rules",    href: "/dial-rules",    icon: GitBranch   },

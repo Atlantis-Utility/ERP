@@ -57,6 +57,20 @@ import Select from "@/components/ui/Select";
 import ProjectTimelineChart, { TIMELINE_SERIES } from "@/components/dashboard/ProjectTimelineChart";
 import TodaySchedule from "@/components/dashboard/TodaySchedule";
 
+/**
+ * One customer's arrears, as /api/ringlogix/invoices works them out.
+ *
+ * Only the fields this page draws - the route's own shape is wider, and
+ * importing it would pull the portal reader into a client bundle.
+ */
+interface DashArrears {
+  customerId: string;
+  customer: string;
+  owed: number;
+  daysOverdue: number;
+  unpaid: { number: number }[];
+}
+
 const TIMELINE_RANGE_OPTIONS = [
   { value: "today", label: "Today" },
   { value: "week", label: "This Week" },
@@ -247,11 +261,16 @@ export default function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [cards, setCards] = useState<KanbanCard[]>([]);
   const [customers, setCustomers] = useState<PortalCustomer[]>([]);
+  const [arrears, setArrears] = useState<DashArrears[]>([]);
+  const [hasInvoices, setHasInvoices] = useState(false);
   const [timelineRange, setTimelineRange] = useState<"today" | "week" | "month" | "3" | "6">("6");
   // Which panels this person is allowed (lib/dashboard-widgets.ts). An
   // administrator gets all of them; everybody else gets their own day until
   // somebody widens it on the Employees page.
   const shows = (key: string) => canSeeWidget(key, authUser?.dashboardWidgets);
+  // Pulled out as a value rather than called inside the effect, so the
+  // dependency is something React can compare.
+  const showsBilling = canSeeWidget("billing", authUser?.dashboardWidgets);
   const holdsPage = (href: string) => !authUser?.access || authUser.access.includes(href);
   const [topPanelTab, setTopPanelTab] = useState<TopPanel>("timeline");
   // The tabs are whatever they hold, in a fixed order, and the open one has
@@ -470,6 +489,33 @@ export default function DashboardPage() {
       .catch(() => {});
   }, []);
 
+  // Who is actually behind, from the invoices rather than the balance.
+  //
+  // The balance on the customer list is everything unsettled, including an
+  // invoice raised four days ago that is not due for another twenty-six.
+  // That made "unpaid customers" read as ninety-odd people and meant
+  // nothing. An invoice knows its own due date, so this panel can say who
+  // has missed one - and how many they have missed, which the balance
+  // cannot say at all.
+  //
+  // Behind its own permission (the billing page option), so a 403 here is
+  // normal rather than an error: the panel falls back to balances and says
+  // which one it is showing.
+  useEffect(() => {
+    if (!showsBilling) return;
+    let cancelled = false;
+    fetch("/api/ringlogix/invoices")
+      .then(async (r) => {
+        if (cancelled || !r.ok) return;
+        const data = await r.json();
+        if (cancelled) return;
+        setArrears(Array.isArray(data.arrears) ? data.arrears : []);
+        setHasInvoices(true);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [showsBilling]);
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -502,6 +548,23 @@ export default function DashboardPage() {
     .filter((c) => c.owed > 0)
     .sort((a, b) => b.owed - a.owed);
   const totalOwed = unpaidCustomers.reduce((s, c) => s + c.owed, 0);
+
+  // Past due is the part worth a phone call: an invoice whose due date has
+  // been and gone. Everything else in `arrears` is money we have billed and
+  // are simply waiting on, which is not the same thing and should not be
+  // counted as if it were.
+  // The portal renames a closed account by appending "-old000" to it, and
+  // that renamed version is what the invoice carries. The customer list
+  // still has the name a person would recognise, so prefer it - the same
+  // fix the month-end email makes (lib/invoice-report.ts).
+  const nameById = new Map(customers.map((c) => [c.id, c.company]));
+  const pastDue = arrears
+    .filter((a) => a.daysOverdue > 0)
+    .map((a) => ({ ...a, customer: nameById.get(a.customerId) ?? a.customer }))
+    .sort((a, b) => b.owed - a.owed);
+  const pastDueOwed = pastDue.reduce((s, a) => s + a.owed, 0);
+  const worstDays = pastDue.reduce((n, a) => Math.max(n, a.daysOverdue), 0);
+  const multiMonth = pastDue.filter((a) => a.unpaid.length > 1).length;
 
   // Same status colors used on the Projects page badges, kept in sync so a
   // color always means the same thing across the app.
@@ -585,7 +648,12 @@ export default function DashboardPage() {
   const kpiCards = [
     { key: "deadlines", label: "Deadlines This Week", value: upcomingDeadlines.length, href: "/projects" },
     { key: "overdue", label: "Overdue Projects", value: overdueProjects.length, href: "/projects" },
-    { key: "unpaid", label: "Unpaid Customers", value: unpaidCustomers.length, href: "/customers" },
+    // Past due once the invoices are in hand, because "unpaid" counted
+    // every customer with an invoice raised this month - ninety-odd people,
+    // most of whom owe nothing anyone would ring about.
+    hasInvoices
+      ? { key: "unpaid", label: "Past Due Customers", value: pastDue.length, href: "/billing" }
+      : { key: "unpaid", label: "Unpaid Customers", value: unpaidCustomers.length, href: "/customers" },
     { key: "sitesOnline", label: "Sites Online", value: unifi.online, href: "/sites" },
     { key: "meetingsToday", label: "Meetings Today", value: todaysMeetings.length, href: "/tasks" },
   ];
@@ -889,33 +957,65 @@ export default function DashboardPage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#0a0a0a]">Customers Needing Attention</p>
-                <p className="text-[10px] text-[#999]">Outstanding balances</p>
+                <p className="text-[10px] text-[#999]">
+                  {hasInvoices ? "Past due invoices" : "Outstanding balances"}
+                </p>
               </div>
             </div>
             <Link
-              href="/customers"
+              href={hasInvoices ? "/billing" : "/customers"}
               className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
             >
-              All customers <ArrowRight className="w-3 h-3" />
+              {hasInvoices ? "Receivables" : "All customers"} <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          {/* Stats row */}
+          {/* Stats row. The invoice numbers answer a different question
+              than the balances do, so the labels change with them rather
+              than quietly meaning something else. */}
           <div className="grid grid-cols-4 divide-x divide-[#f4f4f4] border-b border-[#f4f4f4] shrink-0">
-            {[
-              { label: "Total", value: customers.length, color: "" },
-              {
-                label: "Unpaid",
-                value: unpaidCustomers.length,
-                color: unpaidCustomers.length > 0 ? "text-[#dc2626]" : "",
-              },
-              { label: "Total Owed", value: `$${totalOwed.toFixed(0)}`, color: totalOwed > 0 ? "text-[#dc2626]" : "" },
-              {
-                label: "Highest",
-                value: `$${(unpaidCustomers[0]?.owed ?? 0).toFixed(0)}`,
-                color: unpaidCustomers.length > 0 ? "text-[#d97706]" : "",
-              },
-            ].map(({ label, value, color }) => (
+            {(hasInvoices
+              ? [
+                  {
+                    label: "Past due",
+                    value: pastDue.length,
+                    color: pastDue.length > 0 ? "text-[#dc2626]" : "",
+                  },
+                  {
+                    label: "Owed",
+                    value: `$${pastDueOwed.toFixed(0)}`,
+                    color: pastDueOwed > 0 ? "text-[#dc2626]" : "",
+                  },
+                  {
+                    label: "2+ months",
+                    value: multiMonth,
+                    color: multiMonth > 0 ? "text-[#d97706]" : "",
+                  },
+                  {
+                    label: "Oldest",
+                    value: worstDays > 0 ? `${worstDays}d` : "-",
+                    color: worstDays > 60 ? "text-[#dc2626]" : worstDays > 0 ? "text-[#d97706]" : "",
+                  },
+                ]
+              : [
+                  { label: "Total", value: customers.length, color: "" },
+                  {
+                    label: "Unpaid",
+                    value: unpaidCustomers.length,
+                    color: unpaidCustomers.length > 0 ? "text-[#dc2626]" : "",
+                  },
+                  {
+                    label: "Total Owed",
+                    value: `$${totalOwed.toFixed(0)}`,
+                    color: totalOwed > 0 ? "text-[#dc2626]" : "",
+                  },
+                  {
+                    label: "Highest",
+                    value: `$${(unpaidCustomers[0]?.owed ?? 0).toFixed(0)}`,
+                    color: unpaidCustomers.length > 0 ? "text-[#d97706]" : "",
+                  },
+                ]
+            ).map(({ label, value, color }) => (
               <div key={label} className="py-3 text-center">
                 {loading ? (
                   <div className="h-5 w-10 bg-[#f1f1f1] rounded animate-pulse mx-auto mb-1" />
@@ -927,8 +1027,64 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* Unpaid customers */}
-          {unpaidCustomers.length === 0 ? (
+          {/* Who to chase. Each row carries the two things that decide
+              whether it is a phone call: how many months they have missed,
+              and how long the oldest one has been sitting. */}
+          {hasInvoices ? (
+            pastDue.length === 0 ? (
+              <div className="px-5 py-5 flex items-center gap-2.5 text-sm text-[#16a34a]">
+                <CheckCircle className="w-4 h-4" />
+                <span>Nobody is past due</span>
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto">
+                {pastDue.slice(0, 5).map((a) => (
+                  <Link
+                    key={a.customerId}
+                    href={`/customers/${a.customerId}`}
+                    className="flex items-center justify-between px-5 py-3 border-b border-[#f8f8f8] last:border-0 hover:bg-[#fafafa] transition-colors group gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          a.daysOverdue > 60 ? "bg-[#dc2626]" : "bg-[#f97316]"
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm text-[#0a0a0a] font-medium truncate group-hover:text-[#444] transition-colors">
+                          {a.customer}
+                        </p>
+                        <p className="text-[10px] text-[#999]">{a.daysOverdue}d overdue</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span
+                        className={`flex items-center gap-0.5 text-[10px] font-semibold ${
+                          a.unpaid.length > 1 ? "text-[#dc2626]" : "text-[#d97706]"
+                        }`}
+                      >
+                        <AlertTriangle className="w-3 h-3" />
+                        {a.unpaid.length}
+                      </span>
+                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-[#fffbeb] text-[#b45309] border-[#fde68a] tabular-nums">
+                        ${a.owed.toFixed(0)}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+
+                <div className="px-5 py-3 border-t border-[#f4f4f4]">
+                  <Link
+                    href="/billing"
+                    className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
+                  >
+                    {pastDue.length > 5 ? `All ${pastDue.length} past due` : "Open receivables"}{" "}
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            )
+          ) : unpaidCustomers.length === 0 ? (
             <div className="px-5 py-5 flex items-center gap-2.5 text-sm text-[#16a34a]">
               <CheckCircle className="w-4 h-4" />
               <span>No outstanding balances</span>
@@ -948,9 +1104,6 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="flex items-center gap-0.5 text-[10px] font-semibold text-[#d97706]">
-                      <AlertTriangle className="w-3 h-3" />1
-                    </span>
                     <span className="text-[10px] font-medium px-2 py-0.5 rounded-full border bg-[#fffbeb] text-[#b45309] border-[#fde68a]">
                       ${c.owed.toFixed(0)}
                     </span>
@@ -958,16 +1111,14 @@ export default function DashboardPage() {
                 </Link>
               ))}
 
-              {unpaidCustomers.length > 0 && (
-                <div className="px-5 py-3 border-t border-[#f4f4f4]">
-                  <Link
-                    href="/customers"
-                    className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
-                  >
-                    View all unpaid <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              )}
+              <div className="px-5 py-3 border-t border-[#f4f4f4]">
+                <Link
+                  href="/customers"
+                  className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
+                >
+                  View all unpaid <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
             </div>
           )}
         </div>
