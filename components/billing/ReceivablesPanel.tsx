@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, RefreshCw, Search } from "lucide-react";
+import { AlertCircle, ChevronRight, RefreshCw, Search } from "lucide-react";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
@@ -16,12 +16,27 @@ import { useLiveRefresh } from "@/lib/use-live-refresh";
  * one four months late.
  */
 
+interface UnpaidInvoice {
+  number: number;
+  /** Raised on, mm/dd/yyyy as the portal writes it. */
+  date: string;
+  periodFrom: string;
+  periodTo: string;
+  dueDate: string;
+  net: number;
+  open: number;
+  status: string;
+}
+
 interface Arrears {
   customerId: string;
   customer: string;
   owed: number;
   daysOverdue: number;
-  unpaid: Array<{ number: number; dueDate: string; open: number; status: string }>;
+  /** Newest first — the route sorts them. */
+  unpaid: UnpaidInvoice[];
+  /** The invoice that dates the arrears. */
+  oldest: UnpaidInvoice | null;
 }
 
 interface Bucket {
@@ -74,6 +89,16 @@ export default function ReceivablesPanel({
   const [age, setAge] = useState("overdue");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+  /** Customers whose individual invoices are showing. */
+  const [open, setOpen] = useState<Set<string>>(new Set());
+
+  const toggleRow = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const load = useCallback(async (fresh: boolean) => {
     try {
@@ -266,7 +291,7 @@ export default function ReceivablesPanel({
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[#eaeaea]">
-                      {["Customer", "Status", "Invoices", "Owed", "Oldest"].map((h, i) => (
+                      {["Customer", "Status", "Invoices", "Owed", "Oldest unpaid"].map((h, i) => (
                         <th
                           key={h}
                           className={`px-3 py-2 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
@@ -277,30 +302,94 @@ export default function ReceivablesPanel({
                     </tr>
                   </thead>
                   <tbody>
-                    {shown.map((a) => (
-                      <tr key={a.customerId} className="border-b border-[#eaeaea] last:border-0">
-                        <td className="px-3 py-2">
-                          <Link
-                            href={`/customers/${a.customerId}`}
-                            className="text-[#0070f3] hover:underline"
-                          >
-                            {a.customer}
-                          </Link>
-                        </td>
-                        <td className="px-3 py-2 text-xs text-[#666]">
-                          {statusOf.get(a.customerId) ?? "—"}
-                        </td>
-                        <td className="px-3 py-2 text-right text-[#666]">{a.unpaid.length}</td>
-                        <td className="px-3 py-2 text-right font-semibold text-[#0a0a0a]">{usd(a.owed)}</td>
-                        <td
-                          className={`px-3 py-2 text-right font-medium ${
-                            a.daysOverdue > 60 ? "text-[#b91c1c]" : a.daysOverdue > 0 ? "text-[#92400e]" : "text-[#999]"
-                          }`}
-                        >
-                          {a.daysOverdue > 0 ? `${a.daysOverdue}d` : "not due"}
-                        </td>
-                      </tr>
-                    ))}
+                    {shown.map((a) => {
+                      const expanded = open.has(a.customerId);
+                      return (
+                        <Fragment key={a.customerId}>
+                          <tr className="border-b border-[#eaeaea]">
+                            <td className="px-3 py-2">
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  onClick={() => toggleRow(a.customerId)}
+                                  aria-expanded={expanded}
+                                  title={expanded ? "Hide invoices" : "Show invoices"}
+                                  className="p-0.5 rounded text-[#999] hover:text-[#0a0a0a] hover:bg-[#fafafa] transition-colors shrink-0"
+                                >
+                                  <ChevronRight
+                                    className={`w-3.5 h-3.5 transition-transform ${expanded ? "rotate-90" : ""}`}
+                                  />
+                                </button>
+                                <Link
+                                  href={`/customers/${a.customerId}`}
+                                  className="text-[#0070f3] hover:underline"
+                                >
+                                  {a.customer}
+                                </Link>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2 text-xs text-[#666]">
+                              {statusOf.get(a.customerId) ?? "—"}
+                            </td>
+                            <td className="px-3 py-2 text-right text-[#666]">{a.unpaid.length}</td>
+                            <td className="px-3 py-2 text-right font-semibold text-[#0a0a0a]">{usd(a.owed)}</td>
+                            {/* The oldest invoice by number and date, not just
+                                how long ago: "#419625, 02/01/2026" is what you
+                                quote on the phone. */}
+                            <td className="px-3 py-2 text-right whitespace-nowrap">
+                              <div
+                                className={`font-medium ${
+                                  a.daysOverdue > 60 ? "text-[#b91c1c]" : a.daysOverdue > 0 ? "text-[#92400e]" : "text-[#999]"
+                                }`}
+                              >
+                                {a.daysOverdue > 0 ? `${a.daysOverdue}d` : "not due"}
+                              </div>
+                              {a.oldest && (
+                                <div className="text-[11px] text-[#999] font-mono">
+                                  #{a.oldest.number} · {a.oldest.date}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+
+                          {expanded && (
+                            <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
+                              <td colSpan={5} className="px-3 py-3">
+                                <table className="w-full text-xs">
+                                  <thead>
+                                    <tr>
+                                      {["Invoice", "Raised", "Period", "Due", "Outstanding", "Status"].map((h, i) => (
+                                        <th
+                                          key={h}
+                                          className={`pb-1.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
+                                        >
+                                          {h}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {a.unpaid.map((inv) => (
+                                      <tr key={inv.number}>
+                                        <td className="py-1 font-mono text-[#0a0a0a]">#{inv.number}</td>
+                                        <td className="py-1 text-[#666]">{inv.date}</td>
+                                        <td className="py-1 text-[#999] whitespace-nowrap">
+                                          {inv.periodFrom} – {inv.periodTo}
+                                        </td>
+                                        <td className="py-1 text-[#666]">{inv.dueDate}</td>
+                                        <td className="py-1 text-right font-semibold text-[#b91c1c]">
+                                          {usd(inv.open)}
+                                        </td>
+                                        <td className="py-1 text-right text-[#666]">{inv.status}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
