@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, FileText, Search } from "lucide-react";
+import { AlertCircle, ArrowUpDown, FileText, Search } from "lucide-react";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
@@ -39,7 +39,30 @@ function statusTone(status: string): string {
 /** The year an invoice was raised, from the portal's mm/dd/yyyy. */
 const yearOf = (date: string) => String(date ?? "").slice(6, 10);
 
+/**
+ * mm/dd/yyyy as a sortable number.
+ *
+ * Sorting these as strings puts 01/01/2026 before 12/01/2025, which is the
+ * kind of wrong that looks right until somebody reads the year.
+ */
+const dateKey = (s: string) => {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s ?? "").trim());
+  return m ? Number(m[3] + m[1] + m[2]) : 0;
+};
+
 type Money = "all" | "outstanding" | "settled";
+
+/** Each sortable column and what it sorts on. */
+const SORTS: Record<string, (i: Invoice) => number | string> = {
+  Invoice: (i) => i.number,
+  Date: (i) => dateKey(i.date),
+  Period: (i) => dateKey(i.periodFrom),
+  Due: (i) => dateKey(i.dueDate),
+  Amount: (i) => i.net,
+  Outstanding: (i) => i.open,
+  Status: (i) => i.status,
+};
+const COLUMNS = ["Invoice", "Date", "Period", "Due", "Amount", "Outstanding", "Status"];
 
 export default function CustomerInvoices({ customerId }: { customerId: string }) {
   const [state, setState] = useState<"loading" | "ok" | "error" | "forbidden">("loading");
@@ -50,6 +73,16 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
   const [year, setYear] = useState("all");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+
+  // Newest first by default: the invoice somebody is asking about is
+  // almost always the last one.
+  const [sortBy, setSortBy] = useState("Date");
+  const [desc, setDesc] = useState(true);
+
+  const sortOn = (col: string) => {
+    if (col === sortBy) setDesc((d) => !d);
+    else { setSortBy(col); setDesc(true); }
+  };
 
   const load = useCallback(async (fresh: boolean) => {
     try {
@@ -111,6 +144,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
   const statuses = [...new Set(invoices.map((i) => i.status).filter(Boolean))].sort();
 
   const q = search.trim().toLowerCase();
+  const key = SORTS[sortBy] ?? SORTS.Date;
   const shown = invoices.filter((i) => {
     if (money === "outstanding" && i.open <= 0) return false;
     if (money === "settled" && i.open > 0) return false;
@@ -118,6 +152,12 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
     if (status !== "all" && i.status !== status) return false;
     if (q && !String(i.number).includes(q) && !i.status.toLowerCase().includes(q)) return false;
     return true;
+  }).sort((a, b) => {
+    const x = key(a), y = key(b);
+    const cmp = typeof x === "string" || typeof y === "string"
+      ? String(x).localeCompare(String(y))
+      : (x as number) - (y as number);
+    return desc ? -cmp : cmp;
   });
 
   const filtered = money !== "all" || year !== "all" || status !== "all" || q !== "";
@@ -213,12 +253,23 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[#eaeaea]">
-              {["Invoice", "Date", "Period", "Due", "Amount", "Outstanding", "Status"].map((h, i) => (
+              {COLUMNS.map((h, i) => (
                 <th
                   key={h}
-                  className={`px-3 py-2 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
+                  className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
                 >
-                  {h}
+                  <button
+                    onClick={() => sortOn(h)}
+                    title={`Sort by ${h.toLowerCase()}`}
+                    className={`inline-flex items-center gap-1 hover:text-[#0a0a0a] transition-colors ${
+                      sortBy === h ? "text-[#0a0a0a]" : "text-[#999]"
+                    }`}
+                  >
+                    {h}
+                    {sortBy === h && (
+                      <ArrowUpDown className={`w-3 h-3 ${desc ? "" : "rotate-180"}`} />
+                    )}
+                  </button>
                 </th>
               ))}
             </tr>

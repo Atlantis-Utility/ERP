@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, ChevronRight, RefreshCw, Search } from "lucide-react";
+import { AlertCircle, ArrowUpDown, ChevronRight, RefreshCw, Search } from "lucide-react";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
@@ -89,12 +89,33 @@ export default function ReceivablesPanel({
   const [age, setAge] = useState("overdue");
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
-  /** Customers whose individual invoices are showing. */
-  const [open, setOpen] = useState<Set<string>>(new Set());
 
-  const toggleRow = (id: string) =>
+  // Worst first: the longest-overdue account is the one to deal with.
+  const [sortBy, setSortBy] = useState("Oldest unpaid");
+  const [desc, setDesc] = useState(true);
+
+  const sortOn = (col: string) => {
+    if (col === sortBy) setDesc((d) => !d);
+    else { setSortBy(col); setDesc(true); }
+  };
+
+  /**
+   * Rows showing their individual invoices.
+   *
+   * `null` means nobody has clicked yet, and the default applies: a
+   * customer who has missed more than one month is opened for you,
+   * because "three unpaid invoices" is the thing you wanted to see and
+   * making you click for it on every one of them is busywork.
+   */
+  const [open, setOpen] = useState<Set<string> | null>(null);
+
+  /** Opened by default: anyone who has missed more than one month. */
+  const defaultOpen = (rows: Arrears[]) =>
+    new Set(rows.filter((a) => a.unpaid.length > 1).map((a) => a.customerId));
+
+  const toggleRow = (id: string, rows: Arrears[]) =>
     setOpen((prev) => {
-      const next = new Set(prev);
+      const next = new Set(prev ?? defaultOpen(rows));
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
@@ -150,12 +171,30 @@ export default function ReceivablesPanel({
   const test = (AGE_FILTERS.find((f) => f.key === age) ?? AGE_FILTERS[1]).test;
   const q = search.trim().toLowerCase();
 
+  const SORTS: Record<string, (a: Arrears) => number | string> = {
+    Customer: (a) => a.customer.toLowerCase(),
+    Status: (a) => statusOf.get(a.customerId) ?? "",
+    Invoices: (a) => a.unpaid.length,
+    Owed: (a) => a.owed,
+    "Oldest unpaid": (a) => a.daysOverdue,
+  };
+  const key = SORTS[sortBy] ?? SORTS["Oldest unpaid"];
+
   const shown = arrears.filter((a) => {
     if (!test(a.daysOverdue)) return false;
     if (status !== "all" && (statusOf.get(a.customerId) ?? "") !== status) return false;
     if (q && !a.customer.toLowerCase().includes(q)) return false;
     return true;
+  }).sort((a, b) => {
+    const x = key(a), y = key(b);
+    const cmp = typeof x === "string" || typeof y === "string"
+      ? String(x).localeCompare(String(y))
+      : (x as number) - (y as number);
+    return desc ? -cmp : cmp;
   });
+
+  const openRows = open ?? defaultOpen(shown);
+  const allOpen = shown.length > 0 && shown.every((a) => openRows.has(a.customerId));
 
   const total = buckets.reduce((s, b) => s + b.amount, 0);
   const shownTotal = shown.reduce((s, a) => s + a.owed, 0);
@@ -283,10 +322,20 @@ export default function ReceivablesPanel({
             </p>
           ) : (
             <>
-              <p className="text-sm font-semibold text-[#0a0a0a] mb-2">
-                {shown.length} customer{shown.length === 1 ? "" : "s"} ·{" "}
-                <span className="font-normal text-[#666]">{usd(shownTotal)}</span>
-              </p>
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-[#0a0a0a]">
+                  {shown.length} customer{shown.length === 1 ? "" : "s"} ·{" "}
+                  <span className="font-normal text-[#666]">{usd(shownTotal)}</span>
+                </p>
+                <button
+                  onClick={() =>
+                    setOpen(allOpen ? new Set() : new Set(shown.map((a) => a.customerId)))
+                  }
+                  className="text-xs text-[#0070f3] hover:underline"
+                >
+                  {allOpen ? "Collapse all" : "Expand all"}
+                </button>
+              </div>
               <div className="overflow-x-auto border border-[#eaeaea] rounded-lg">
                 <table className="w-full text-sm">
                   <thead>
@@ -294,23 +343,34 @@ export default function ReceivablesPanel({
                       {["Customer", "Status", "Invoices", "Owed", "Oldest unpaid"].map((h, i) => (
                         <th
                           key={h}
-                          className={`px-3 py-2 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
+                          className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
                         >
-                          {h}
+                          <button
+                            onClick={() => sortOn(h)}
+                            title={`Sort by ${h.toLowerCase()}`}
+                            className={`inline-flex items-center gap-1 hover:text-[#0a0a0a] transition-colors ${
+                              sortBy === h ? "text-[#0a0a0a]" : "text-[#999]"
+                            }`}
+                          >
+                            {h}
+                            {sortBy === h && (
+                              <ArrowUpDown className={`w-3 h-3 ${desc ? "" : "rotate-180"}`} />
+                            )}
+                          </button>
                         </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {shown.map((a) => {
-                      const expanded = open.has(a.customerId);
+                      const expanded = openRows.has(a.customerId);
                       return (
                         <Fragment key={a.customerId}>
                           <tr className="border-b border-[#eaeaea]">
                             <td className="px-3 py-2">
                               <div className="flex items-center gap-1.5">
                                 <button
-                                  onClick={() => toggleRow(a.customerId)}
+                                  onClick={() => toggleRow(a.customerId, shown)}
                                   aria-expanded={expanded}
                                   title={expanded ? "Hide invoices" : "Show invoices"}
                                   className="p-0.5 rounded text-[#999] hover:text-[#0a0a0a] hover:bg-[#fafafa] transition-colors shrink-0"
@@ -330,7 +390,19 @@ export default function ReceivablesPanel({
                             <td className="px-3 py-2 text-xs text-[#666]">
                               {statusOf.get(a.customerId) ?? "—"}
                             </td>
-                            <td className="px-3 py-2 text-right text-[#666]">{a.unpaid.length}</td>
+                            {/* Two or more unpaid months is the thing worth
+                                spotting without reading the row. */}
+                            <td className="px-3 py-2 text-right">
+                              <span
+                                className={
+                                  a.unpaid.length > 1
+                                    ? "inline-block px-2 py-0.5 rounded bg-[#fef2f2] text-[#b91c1c] text-xs font-semibold"
+                                    : "text-[#666]"
+                                }
+                              >
+                                {a.unpaid.length}
+                              </span>
+                            </td>
                             <td className="px-3 py-2 text-right font-semibold text-[#0a0a0a]">{usd(a.owed)}</td>
                             {/* The oldest invoice by number and date, not just
                                 how long ago: "#419625, 02/01/2026" is what you
