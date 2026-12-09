@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, FileText, Search } from "lucide-react";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 /**
  * One customer's invoice history.
@@ -49,25 +51,40 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
 
+  const load = useCallback(async (fresh: boolean) => {
+    try {
+      const res = await fetch(
+        `/api/ringlogix/invoices?customer=${encodeURIComponent(customerId)}${fresh ? "&fresh=1" : ""}`,
+      );
+      if (res.status === 403) { setState("forbidden"); return; }
+      if (!res.ok) throw new Error(`Invoices unavailable (${res.status})`);
+      const data = await res.json();
+      setInvoices(Array.isArray(data.invoices) ? data.invoices : []);
+      setState("ok");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load invoices");
+      setState("error");
+    }
+  }, [customerId]);
+
+  // Five minutes, without bypassing the server cache - the same reasoning
+  // as the receivables panel: one live pull is eighteen requests to a
+  // scraped portal session, and the server's ten-minute cache is what
+  // decides when that actually happens. Refresh forces one.
+  const liveState = useLiveRefresh({
+    intervalMs: 300_000,
+    freshOnPoll: false,
+    onRefresh: load,
+  });
+
+  // Deferred by a microtask rather than called straight out of the effect
+  // body: load() sets state, and the React Compiler lint treats a
+  // synchronous setState inside an effect as an error.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/ringlogix/invoices?customer=${encodeURIComponent(customerId)}`);
-        if (res.status === 403) { if (!cancelled) setState("forbidden"); return; }
-        if (!res.ok) throw new Error(`Invoices unavailable (${res.status})`);
-        const data = await res.json();
-        if (cancelled) return;
-        setInvoices(Array.isArray(data.invoices) ? data.invoices : []);
-        setState("ok");
-      } catch (err) {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Could not load invoices");
-        setState("error");
-      }
-    })();
+    queueMicrotask(() => { if (!cancelled) void load(false); });
     return () => { cancelled = true; };
-  }, [customerId]);
+  }, [load]);
 
   if (state === "forbidden") return null;
 
@@ -140,6 +157,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
           enough invoices that "did they ever not pay" stops being a
           question you can answer by looking. */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
+        <LiveIndicator state={liveState} />
         <div className="flex items-center gap-1">
           {([
             ["all", "All"],

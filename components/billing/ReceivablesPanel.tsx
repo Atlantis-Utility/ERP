@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, RefreshCw, Search } from "lucide-react";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 /**
  * Who owes what, and for how long.
@@ -73,26 +75,47 @@ export default function ReceivablesPanel({
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
 
+  const load = useCallback(async (fresh: boolean) => {
+    try {
+      const res = await fetch(`/api/ringlogix/invoices${fresh ? "?fresh=1" : ""}`);
+      if (res.status === 403) { setState("forbidden"); return; }
+      if (!res.ok) throw new Error(`Invoices unavailable (${res.status})`);
+      const data = await res.json();
+      setBuckets(Array.isArray(data.buckets) ? data.buckets : []);
+      setArrears(Array.isArray(data.arrears) ? data.arrears : []);
+      setState("ok");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load invoices");
+      setState("error");
+    }
+  }, []);
+
+  /**
+   * Live, on a five-minute beat and deliberately not faster.
+   *
+   * One refresh of this panel is eighteen POSTs to the reseller portal -
+   * 1,779 invoices at the hundred-a-page ceiling the portal enforces - so
+   * a one-minute beat would be three hundred requests an hour per open
+   * tab against a scraped human session.
+   *
+   * The poll does not bypass the server cache, which holds for ten
+   * minutes: the beat is what notices a new pull, not what causes one.
+   * The Refresh button does force a live pull, which is what you press
+   * after taking a payment.
+   */
+  const liveState = useLiveRefresh({
+    intervalMs: 300_000,
+    freshOnPoll: false,
+    onRefresh: load,
+  });
+
+  // See CustomerInvoices: deferred so the compiler lint does not see a
+  // synchronous setState in an effect body.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/ringlogix/invoices");
-        if (res.status === 403) { if (!cancelled) setState("forbidden"); return; }
-        if (!res.ok) throw new Error(`Invoices unavailable (${res.status})`);
-        const data = await res.json();
-        if (cancelled) return;
-        setBuckets(Array.isArray(data.buckets) ? data.buckets : []);
-        setArrears(Array.isArray(data.arrears) ? data.arrears : []);
-        setState("ok");
-      } catch (err) {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Could not load invoices");
-        setState("error");
-      }
-    })();
+    queueMicrotask(() => { if (!cancelled) void load(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [load]);
 
   if (state === "forbidden") return null;
 
@@ -125,12 +148,15 @@ export default function ReceivablesPanel({
             Outstanding invoices, aged from their due date
           </p>
         </div>
-        {state === "ok" && (
-          <p className="text-sm text-[#666]">
-            <span className="font-semibold text-[#0a0a0a]">{usd(total)}</span> across{" "}
-            {arrears.length} customers
-          </p>
-        )}
+        <div className="flex items-center gap-3">
+          {state === "ok" && (
+            <p className="text-sm text-[#666]">
+              <span className="font-semibold text-[#0a0a0a]">{usd(total)}</span> across{" "}
+              {arrears.length} customers
+            </p>
+          )}
+          <LiveIndicator state={liveState} />
+        </div>
       </div>
 
       {state === "loading" && (
@@ -150,15 +176,31 @@ export default function ReceivablesPanel({
       {state === "ok" && (
         <div className="p-5">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
-            {buckets.map((b) => (
-              <div key={b.label} className={`rounded-lg px-4 py-3 ${bucketTone(b.label)}`}>
-                <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{b.label}</div>
-                <div className="text-lg font-semibold mt-1 leading-none">{usd(b.amount)}</div>
-                <div className="text-[11px] opacity-80 mt-1">
-                  {b.count} invoice{b.count === 1 ? "" : "s"}
-                </div>
-              </div>
-            ))}
+            {/* Clicking a card answers "which customers are these" by
+                pointing the table at that age band. Clicking the selected
+                one again goes back to the default. */}
+            {buckets.map((b) => {
+              const match = AGE_FILTERS.find((f) => f.label === b.label);
+              const key = match?.key ?? "any";
+              const on = age === key;
+              return (
+                <button
+                  key={b.label}
+                  onClick={() => setAge(on ? "overdue" : key)}
+                  aria-pressed={on}
+                  title={`Show the customers whose oldest unpaid invoice is ${b.label.toLowerCase()}`}
+                  className={`text-left rounded-lg px-4 py-3 transition-shadow ${bucketTone(b.label)} ${
+                    on ? "ring-2 ring-[#0070f3]" : "hover:shadow-sm"
+                  }`}
+                >
+                  <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{b.label}</div>
+                  <div className="text-lg font-semibold mt-1 leading-none">{usd(b.amount)}</div>
+                  <div className="text-[11px] opacity-80 mt-1">
+                    {b.count} invoice{b.count === 1 ? "" : "s"}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* Said once, here, because the two halves of this panel count
@@ -166,8 +208,9 @@ export default function ReceivablesPanel({
               customers by their oldest unpaid. A customer with an old bill
               and a recent one is in two cards and one row. */}
           <p className="text-xs text-[#999] mb-3">
-            Cards count invoices. The table counts customers, by the age of their oldest
-            unpaid invoice.
+            Click a card to see those customers. Cards count invoices; the table counts
+            customers, by the age of their oldest unpaid invoice — so a customer with an old
+            bill and a recent one is in two cards and one row.
           </p>
 
           <div className="flex flex-wrap items-center gap-2 mb-3">
