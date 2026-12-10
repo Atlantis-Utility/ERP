@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2, Folder, GripVertical } from "lucide-react";
 import Header from "@/components/layout/Header";
-import Select from "@/components/ui/Select";
 import {
   listVaultEntries, createVaultEntry, updateVaultEntry, deleteVaultEntry,
   lockVault, isVaultLockedError,
@@ -150,6 +149,32 @@ export default function VaultPage() {
   );
 
   const folderById = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
+
+  /**
+   * The automatic folders: one per category actually in use.
+   *
+   * Derived every render from the entries rather than stored, so there is
+   * nothing to create, nothing to migrate, and nothing that can drift out
+   * of step with the credentials it claims to describe. A credential saved
+   * as "Hosting" is in the Hosting folder before the drawer has closed.
+   *
+   * Counted off the whole list for the same reason the folder counts are:
+   * numbers that moved as you typed in the search box would tell you
+   * nothing about where anything lives.
+   */
+  const categories = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const e of entries) n.set(e.category, (n.get(e.category) ?? 0) + 1);
+    return VAULT_CATEGORIES
+      .filter((c) => n.has(c.value))
+      .map((c) => ({
+        value: c.value as string,
+        label: c.label,
+        count: n.get(c.value) ?? 0,
+        bg: CATEGORY_STYLES[c.value].bg,
+        text: CATEGORY_STYLES[c.value].text,
+      }));
+  }, [entries]);
 
   // ── Folder actions ──────────────────────────────────────────────────────
 
@@ -328,6 +353,9 @@ export default function VaultPage() {
               folders={folders}
               view={view}
               onView={setView}
+              categories={categories}
+              category={categoryFilter}
+              onCategory={(c) => setCategoryFilter(c as "all" | VaultCategory)}
               counts={counts}
               onCreate={handleCreateFolder}
               onRename={handleRenameFolder}
@@ -362,6 +390,31 @@ export default function VaultPage() {
         </div>
       </div>
 
+      {categories.length > 1 && (
+        <div className="lg:hidden -mx-1 px-1 mb-4 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-1.5 w-max">
+            <span className="text-[10px] font-semibold text-[#bbb] uppercase tracking-widest pr-1 shrink-0">
+              Type
+            </span>
+            {categories.map((c) => {
+              const on = categoryFilter === c.value;
+              return (
+                <button
+                  key={c.value}
+                  onClick={() => setCategoryFilter((on ? "all" : c.value) as "all" | VaultCategory)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors ${
+                    on ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]" : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+                  }`}
+                >
+                  {c.label}
+                  <span className="text-[10px] tabular-nums opacity-70">{c.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="relative flex-1 min-w-52 max-w-sm">
@@ -371,13 +424,6 @@ export default function VaultPage() {
             placeholder="Search by name, ID, email, website, company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <div className="w-48">
-          <Select
-            value={categoryFilter}
-            onChange={(v) => setCategoryFilter(v as "all" | VaultCategory)}
-            options={[{ value: "all", label: "All Categories" }, ...VAULT_CATEGORIES]}
           />
         </div>
       </div>
@@ -401,7 +447,9 @@ export default function VaultPage() {
               ? "No credentials stored yet"
               : folderById.has(view)
                 ? `Nothing in ${folderById.get(view)!.name} yet`
-                : "No matches"}
+                : categoryFilter !== "all"
+                  ? `No ${categoryLabel(categoryFilter).toLowerCase()} credentials here`
+                  : "No matches"}
           </p>
           <p className="text-xs text-[#999] mt-1">
             {entries.length === 0

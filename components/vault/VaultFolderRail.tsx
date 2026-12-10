@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Folder, FolderPlus, Inbox, KeyRound, Pencil, Trash2, Check, X, Share2,
+  Folder, FolderPlus, Inbox, KeyRound, Pencil, Trash2, Check, X, Share2, Tag,
 } from "lucide-react";
 import { VAULT_FOLDER_COLORS, folderColor } from "@/lib/vault-types";
 import type { VaultFolder, VaultFolderColor } from "@/lib/vault-types";
@@ -20,14 +20,42 @@ import type { VaultFolder, VaultFolderColor } from "@/lib/vault-types";
  * other people have shared with you, and the ones you have not filed yet.
  * "Unfiled" is the one that makes the rail usable on day one - without it
  * a new folder would look like it had swallowed the list.
+ *
+ * Below them, two groups that work differently from each other.
+ *
+ *   By type: a folder per category, derived rather than stored. Every
+ *   credential already has a category, so these need no setting up, can
+ *   never go stale, and a new entry appears in the right one the moment
+ *   it is saved. Nothing to create and nothing to maintain - which is
+ *   also why they cannot be renamed or recoloured. Only the categories
+ *   actually in use are listed, so this is not nine rows of mostly zero.
+ *
+ *   Folders: the ones somebody made. Stored, editable, draggable.
+ *
+ * They are separate filters rather than one list, so "the Email ones in
+ * my Clients folder" is a thing you can ask for. A single list of both
+ * would have made them mutually exclusive for no reason.
  */
 
 export type VaultFolderView = "all" | "shared" | "unfiled" | string;
+
+export interface RailCategory {
+  value: string;
+  label: string;
+  count: number;
+  bg: string;
+  text: string;
+}
 
 interface Props {
   folders: VaultFolder[];
   view: VaultFolderView;
   onView: (view: VaultFolderView) => void;
+  /** Derived from the entries' own categories; only ones in use. */
+  categories: RailCategory[];
+  /** "all", or a category value. */
+  category: string;
+  onCategory: (category: string) => void;
   counts: { all: number; shared: number; unfiled: number };
   onCreate: (name: string, color: VaultFolderColor) => Promise<void>;
   onRename: (id: string, name: string, color: VaultFolderColor) => Promise<void>;
@@ -45,7 +73,8 @@ function Count({ n, on }: { n: number; on: boolean }) {
 }
 
 export default function VaultFolderRail({
-  folders, view, onView, counts, onCreate, onRename, onDelete, onDropEntry,
+  folders, view, onView, categories, category, onCategory,
+  counts, onCreate, onRename, onDelete, onDropEntry,
 }: Props) {
   const [adding, setAdding] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -154,6 +183,41 @@ export default function VaultFolderRail({
       {fixedRow("all", "All credentials", KeyRound, counts.all)}
       {counts.shared > 0 && fixedRow("shared", "Shared with me", Share2, counts.shared)}
       {fixedRow("unfiled", "Unfiled", Inbox, counts.unfiled, true)}
+
+      {categories.length > 1 && (
+        <>
+          <div className="flex items-center justify-between px-2.5 pt-3 pb-1">
+            <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-widest">By type</p>
+            {category !== "all" && (
+              <button
+                onClick={() => onCategory("all")}
+                className="text-[10px] font-medium text-[#0070f3] hover:underline"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          {categories.map((c) => {
+            const on = category === c.value;
+            return (
+              <button
+                key={c.value}
+                // Clicking the active one clears it, so a type is a filter
+                // you can take off without hunting for the way back.
+                onClick={() => onCategory(on ? "all" : c.value)}
+                aria-pressed={on}
+                className={`${rowBase} ${
+                  on ? "bg-[#f0f0f0] text-[#0a0a0a] font-medium" : "text-[#666] hover:bg-[#fafafa]"
+                }`}
+              >
+                <Tag className={`w-3.5 h-3.5 shrink-0 ${c.text}`} />
+                <span className="flex-1 truncate">{c.label}</span>
+                <Count n={c.count} on={on} />
+              </button>
+            );
+          })}
+        </>
+      )}
 
       <div className="flex items-center justify-between px-2.5 pt-3 pb-1">
         <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-widest">Folders</p>
