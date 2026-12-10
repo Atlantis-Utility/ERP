@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2 } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Select from "@/components/ui/Select";
@@ -15,6 +15,8 @@ import VaultFormDrawer, { type VaultFormValues } from "@/components/vault/VaultF
 import VaultDetailDrawer from "@/components/vault/VaultDetailDrawer";
 import VaultShareDrawer, { type VaultShareTab } from "@/components/vault/VaultShareDrawer";
 import VaultUnlockGate from "@/components/vault/VaultUnlockGate";
+import LiveIndicator from "@/components/ui/LiveIndicator";
+import { useLiveRefresh } from "@/lib/use-live-refresh";
 
 const CATEGORY_STYLES: Record<VaultCategory, { bg: string; text: string }> = {
   infrastructure: { bg: "bg-[#eff6ff]", text: "text-[#1d4ed8]" },
@@ -46,8 +48,10 @@ export default function VaultPage() {
   const [sharingEntry, setSharingEntry] = useState<VaultEntryMeta | null>(null);
   const [sharingTab, setSharingTab] = useState<VaultShareTab>("team");
 
-  async function load() {
-    setLoading(true);
+  // `silent` keeps a background refresh from throwing the whole list back
+  // into its spinner every minute.
+  const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       setEntries(await listVaultEntries());
@@ -57,11 +61,39 @@ export default function VaultPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
+  /**
+   * Ask again, on a minute's beat and whenever the tab comes back.
+   *
+   * This page used to load exactly once, when you unlocked it, and then
+   * never again. Somebody sharing a credential with you while your Vault
+   * tab sat open meant you did not see it - not until you reloaded the
+   * page or re-unlocked, neither of which you would think to do, because
+   * nothing on screen suggested the list could be out of date. That is
+   * how a working share gets reported as a broken one.
+   *
+   * Cheap: our own Postgres, a dozen rows, metadata only - no ciphertext
+   * is read and nothing is decrypted, so this is nothing like the portal
+   * pages that have to be careful about their cadence.
+   *
+   * A poll that comes back 423 means the vault auto-locked while the tab
+   * sat there. load() drops you on the unlock gate, which is the correct
+   * thing for a vault to do and used to wait until you clicked something.
+   */
+  const liveState = useLiveRefresh({
+    intervalMs: 60_000,
+    onRefresh: async () => { if (unlocked) await load(true); },
+  });
+
+  // Deferred by a microtask: load() sets state, and the React Compiler
+  // lint treats a synchronous setState in an effect body as an error.
   useEffect(() => {
-    if (unlocked) load();
-  }, [unlocked]);
+    if (!unlocked) return;
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) void load(); });
+    return () => { cancelled = true; };
+  }, [unlocked, load]);
 
   async function handleLock() {
     await lockVault().catch(() => {});
@@ -149,6 +181,7 @@ export default function VaultPage() {
         subtitle={`${entries.length} stored credential${entries.length === 1 ? "" : "s"} · encrypted at rest`}
         actions={
           <div className="flex items-center gap-2">
+            <LiveIndicator state={liveState} />
             <button
               onClick={handleLock}
               className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-3 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
@@ -196,7 +229,7 @@ export default function VaultPage() {
       {error && (
         <div className="flex items-center justify-between border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-sm rounded-lg px-4 py-3 mb-4">
           <span>{error}</span>
-          <button onClick={load} className="text-xs font-medium underline">Retry</button>
+          <button onClick={() => void load()} className="text-xs font-medium underline">Retry</button>
         </div>
       )}
 
