@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Eye, EyeOff, Copy, Check, ExternalLink, Pencil, Trash2, Mail, Phone, User, Clock, Users, Share2, Building2, Hash, Send } from "lucide-react";
+import { Eye, EyeOff, Copy, Check, ExternalLink, Pencil, Trash2, Mail, Phone, User, Clock, Users, Share2, Building2, Hash, Send, Folder } from "lucide-react";
 import VaultModal from "@/components/vault/VaultModal";
-import { VAULT_CATEGORIES } from "@/lib/vault-types";
-import type { VaultEntryMeta } from "@/lib/vault-types";
+import { VAULT_CATEGORIES, folderColor } from "@/lib/vault-types";
+import type { VaultEntryMeta, VaultFolder } from "@/lib/vault-types";
 import { revealVaultPassword } from "@/lib/db/vault";
 import { copyWithAutoClear } from "@/lib/vault-client-utils";
 import { formatDate, formatPhone } from "@/lib/utils";
@@ -19,6 +19,9 @@ interface Props {
   onEdit: (entry: VaultEntryMeta) => void;
   onDelete: (entry: VaultEntryMeta) => Promise<void>;
   onManageAccess: (entry: VaultEntryMeta, tab?: "team" | "outside") => void;
+  /** The viewer's own folders. Empty until they have made one. */
+  folders?: VaultFolder[];
+  onMove?: (entryId: string, folderId: string | null) => void;
 }
 
 function Row({ icon: Icon, label, value, href }: { icon: React.ElementType; label: string; value?: string; href?: string }) {
@@ -59,7 +62,9 @@ function RowList({ icon: Icon, label, values }: { icon: React.ElementType; label
   );
 }
 
-export default function VaultDetailDrawer({ open, entry, onClose, onEdit, onDelete, onManageAccess }: Props) {
+export default function VaultDetailDrawer({
+  open, entry, onClose, onEdit, onDelete, onManageAccess, folders = [], onMove,
+}: Props) {
   const [revealedPassword, setRevealedPassword] = useState<string | null>(null);
   const [revealedPin, setRevealedPin] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
@@ -229,6 +234,53 @@ export default function VaultDetailDrawer({ open, entry, onClose, onEdit, onDele
             </p>
           )}
         </div>
+
+        {/* Folder.
+            Offered to anyone who can see the entry, not only its owner:
+            filing is the viewer's own note about where they keep this,
+            so somebody who has been granted a credential can put it
+            where they will find it without being able to edit it. */}
+        {onMove && (
+          <div>
+            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Folder</p>
+            {folders.length === 0 ? (
+              <p className="text-xs text-[#bbb]">
+                You have no folders yet. Make one from the rail on the Vault page.
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  onClick={() => onMove(entry.id, null)}
+                  className={`text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors ${
+                    entry.folderId
+                      ? "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+                      : "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
+                  }`}
+                >
+                  Unfiled
+                </button>
+                {folders.map((f) => {
+                  const tone = folderColor(f.color);
+                  const on = entry.folderId === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      onClick={() => onMove(entry.id, on ? null : f.id)}
+                      className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors ${
+                        on
+                          ? `border-[#0070f3] ${tone.bg} ${tone.text}`
+                          : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+                      }`}
+                    >
+                      <Folder className={`w-3 h-3 ${on ? "" : tone.text}`} />
+                      {f.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* PIN */}
         {entry.hasPin && (

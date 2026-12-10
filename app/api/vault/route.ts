@@ -3,7 +3,10 @@ import { createClient } from "@/lib/supabase/server";
 import { ApiAuthError } from "@/lib/api-auth";
 import { requireVaultSession, requireVaultUnlocked } from "@/lib/vault-auth";
 import { encryptSecret } from "@/lib/vault-crypto";
-import { VAULT_TABLE, VAULT_SHARES_TABLE, toVaultMeta, logVaultAudit } from "@/lib/vault-server";
+import {
+  VAULT_TABLE, VAULT_SHARES_TABLE, VAULT_ENTRY_FOLDERS_TABLE,
+  toVaultMeta, logVaultAudit,
+} from "@/lib/vault-server";
 import type { VaultEntryInput, VaultEntryMeta } from "@/lib/vault-types";
 import type { VaultActor } from "@/lib/vault-auth";
 
@@ -35,15 +38,35 @@ async function enrichEntries(
   }
 
   const entryIds = metas.map((m) => m.id);
+
+  // Where this caller has filed each entry. Their own filings only - two
+  // people looking at one shared credential each see their own folder for
+  // it, and neither learns anything about the other's.
+  const folderByEntry = new Map<string, string>();
+  if (entryIds.length > 0) {
+    const { data: filings } = await supabase
+      .from(VAULT_ENTRY_FOLDERS_TABLE)
+      .select("entry_id, folder_id")
+      .eq("owner_uid", actor.uid)
+      .in("entry_id", entryIds);
+    for (const f of filings ?? []) {
+      folderByEntry.set(f.entry_id as string, f.folder_id as string);
+    }
+  }
+
   const shareCounts = new Map<string, number>();
+  // Entries somebody actually granted to this caller, as opposed to
+  // the ones an admin can simply see.
+  const sharedWithMe = new Set<string>();
   if (entryIds.length > 0) {
     const { data: shares } = await supabase
       .from(VAULT_SHARES_TABLE)
-      .select("entry_id")
+      .select("entry_id, grantee_uid")
       .in("entry_id", entryIds);
     for (const s of shares ?? []) {
       const id = s.entry_id as string;
       shareCounts.set(id, (shareCounts.get(id) ?? 0) + 1);
+      if (s.grantee_uid === actor.uid) sharedWithMe.add(id);
     }
   }
 
@@ -52,7 +75,12 @@ async function enrichEntries(
     return {
       ...m,
       isOwner,
-      isAdminView: actor.isAdmin && !isOwner,
+      folderId: folderByEntry.get(m.id) ?? null,
+      isSharedWithMe: sharedWithMe.has(m.id),
+      // Only when nothing else explains the row. An admin who was genuinely
+      // sent a credential should be told who sent it, not told they are
+      // overriding something.
+      isAdminView: actor.isAdmin && !isOwner && !sharedWithMe.has(m.id),
       ownerName: isOwner ? "You" : (m.ownerUid ? nameByUid.get(m.ownerUid) ?? "" : ""),
       shareCount: shareCounts.get(m.id) ?? 0,
     };
@@ -124,7 +152,11 @@ export async function POST(req: Request) {
     await logVaultAudit(supabase, { action: "create", entryId: inserted.id, entryName: inserted.name, actorUid: actor.uid, actorEmail: actor.email });
     const meta = toVaultMeta(inserted);
     return NextResponse.json({
-      entry: { ...meta, isOwner: true, isAdminView: false, ownerName: "You", shareCount: 0 },
+      entry: {
+        ...meta,
+        isOwner: true, folderId: null, isSharedWithMe: false, isAdminView: false,
+        ownerName: "You", shareCount: 0,
+      },
     }, { status: 201 });
   } catch (err) {
     if (err instanceof ApiAuthError) return NextResponse.json({ error: err.message }, { status: err.status });

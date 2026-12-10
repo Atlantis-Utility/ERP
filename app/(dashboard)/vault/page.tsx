@@ -1,20 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2 } from "lucide-react";
+import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2, Folder, GripVertical } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Select from "@/components/ui/Select";
 import {
   listVaultEntries, createVaultEntry, updateVaultEntry, deleteVaultEntry,
   lockVault, isVaultLockedError,
+  listVaultFolders, createVaultFolder, updateVaultFolder, deleteVaultFolder,
+  setVaultEntryFolder,
 } from "@/lib/db/vault";
-import { VAULT_CATEGORIES } from "@/lib/vault-types";
-import type { VaultCategory, VaultEntryMeta } from "@/lib/vault-types";
+import { VAULT_CATEGORIES, folderColor } from "@/lib/vault-types";
+import type { VaultCategory, VaultEntryMeta, VaultFolder, VaultFolderColor } from "@/lib/vault-types";
 import { logActivity } from "@/lib/activity-log";
 import VaultFormDrawer, { type VaultFormValues } from "@/components/vault/VaultFormDrawer";
 import VaultDetailDrawer from "@/components/vault/VaultDetailDrawer";
 import VaultShareDrawer, { type VaultShareTab } from "@/components/vault/VaultShareDrawer";
 import VaultUnlockGate from "@/components/vault/VaultUnlockGate";
+import VaultFolderRail, { type VaultFolderView } from "@/components/vault/VaultFolderRail";
+import { useConfirm } from "@/lib/confirm";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 
@@ -42,6 +46,10 @@ export default function VaultPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<"all" | VaultCategory>("all");
 
+  const [folders, setFolders] = useState<VaultFolder[]>([]);
+  const [view, setView] = useState<VaultFolderView>("all");
+  const confirm = useConfirm();
+
   const [showAdd, setShowAdd] = useState(false);
   const [editingEntry, setEditingEntry] = useState<VaultEntryMeta | null>(null);
   const [selectedEntry, setSelectedEntry] = useState<VaultEntryMeta | null>(null);
@@ -54,7 +62,14 @@ export default function VaultPage() {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      setEntries(await listVaultEntries());
+      // Together, because a rail whose counts disagree with the list it is
+      // filtering is worse than no counts at all.
+      const [nextEntries, nextFolders] = await Promise.all([
+        listVaultEntries(),
+        listVaultFolders(),
+      ]);
+      setEntries(nextEntries);
+      setFolders(nextFolders);
     } catch (err) {
       if (isVaultLockedError(err)) { setUnlocked(false); return; }
       setError(err instanceof Error ? err.message : "Failed to load vault");
@@ -113,9 +128,99 @@ export default function VaultPage() {
         (e.customerName ?? "").toLowerCase().includes(q) ||
         e.pointsOfContact.some((p) => p.toLowerCase().includes(q));
       const matchesCategory = categoryFilter === "all" || e.category === categoryFilter;
-      return matchesSearch && matchesCategory;
+      const matchesView =
+        view === "all" ? true :
+        view === "shared" ? e.isSharedWithMe :
+        view === "unfiled" ? !e.folderId :
+        e.folderId === view;
+      return matchesSearch && matchesCategory && matchesView;
     });
-  }, [entries, search, categoryFilter]);
+  }, [entries, search, categoryFilter, view]);
+
+  // Counts come off the whole list, never off `filtered` - a rail that
+  // recounted itself against the current search would make every number
+  // move as you type and tell you nothing about where things are.
+  const counts = useMemo(
+    () => ({
+      all: entries.length,
+      shared: entries.filter((e) => e.isSharedWithMe).length,
+      unfiled: entries.filter((e) => !e.folderId).length,
+    }),
+    [entries],
+  );
+
+  const folderById = useMemo(() => new Map(folders.map((f) => [f.id, f])), [folders]);
+
+  // ── Folder actions ──────────────────────────────────────────────────────
+
+  async function handleCreateFolder(name: string, color: VaultFolderColor) {
+    const folder = await createVaultFolder({ name, color });
+    setFolders((prev) => [...prev, folder]);
+    setView(folder.id);
+  }
+
+  async function handleRenameFolder(id: string, name: string, color: VaultFolderColor) {
+    const folder = await updateVaultFolder(id, { name, color });
+    setFolders((prev) => prev.map((f) => (f.id === folder.id ? folder : f)));
+  }
+
+  async function handleDeleteFolder(folder: VaultFolder) {
+    const inside = folder.entryCount;
+    const ok = await confirm({
+      title: `Delete "${folder.name}"?`,
+      description: inside
+        ? `The ${inside} credential${inside === 1 ? "" : "s"} in this folder will go back to Unfiled. Nothing is deleted.`
+        : "This folder is empty.",
+      confirmLabel: "Delete folder",
+      variant: "danger",
+    });
+    if (!ok) return;
+
+    await deleteVaultFolder(folder.id);
+    setFolders((prev) => prev.filter((f) => f.id !== folder.id));
+    // The entries are still there, they are just unfiled now.
+    setEntries((prev) => prev.map((e) => (e.folderId === folder.id ? { ...e, folderId: null } : e)));
+    setView((v) => (v === folder.id ? "all" : v));
+    logActivity({
+      category: "access",
+      action: "Vault folder deleted",
+      detail: `"${folder.name}" was removed from the vault. Its credentials were kept.`,
+    });
+  }
+
+  /**
+   * File an entry, optimistically.
+   *
+   * Moved in the UI first and put back if the server disagrees: this is a
+   * drag-and-drop, and a row that stays where it was for a round trip
+   * reads as a drop that missed.
+   */
+  async function moveEntry(entryId: string, folderId: string | null) {
+    const before = entries.find((e) => e.id === entryId)?.folderId ?? null;
+    if (before === folderId) return;
+
+    const applyCounts = (from: string | null, to: string | null) =>
+      setFolders((prev) =>
+        prev.map((f) =>
+          f.id === from ? { ...f, entryCount: Math.max(0, f.entryCount - 1) }
+          : f.id === to ? { ...f, entryCount: f.entryCount + 1 }
+          : f,
+        ),
+      );
+
+    setEntries((prev) => prev.map((e) => (e.id === entryId ? { ...e, folderId } : e)));
+    setSelectedEntry((prev) => (prev?.id === entryId ? { ...prev, folderId } : prev));
+    applyCounts(before, folderId);
+
+    try {
+      await setVaultEntryFolder(entryId, folderId);
+    } catch (err) {
+      setEntries((prev) => prev.map((e) => (e.id === entryId ? { ...e, folderId: before } : e)));
+      setSelectedEntry((prev) => (prev?.id === entryId ? { ...prev, folderId: before } : prev));
+      applyCounts(folderId, before);
+      setError(err instanceof Error ? err.message : "Could not move that credential");
+    }
+  }
 
   async function handleCreate(data: VaultFormValues) {
     const entry = await createVaultEntry({
@@ -135,6 +240,10 @@ export default function VaultPage() {
     });
     setEntries((prev) => [...prev, entry].sort((a, b) => a.name.localeCompare(b.name)));
     logActivity({ category: "access", action: "Vault entry added", detail: `"${entry.name}" was added to the password vault.` });
+
+    // Added while looking at a folder, so that is where it belongs. Saves
+    // the move that otherwise follows every single create.
+    if (folderById.has(view)) await moveEntry(entry.id, view);
   }
 
   async function handleUpdate(data: VaultFormValues) {
@@ -206,6 +315,53 @@ export default function VaultPage() {
         Encrypted at rest. Each entry is only visible to its owner, an admin, and anyone it&rsquo;s been explicitly shared with.
       </div>
 
+      {/* The rail is a sidebar once there is room for one, and a
+          horizontally scrolling strip of the same rows before that. Two
+          renderings rather than a sidebar that collapses, because a
+          220px column beside a five-column table is unreadable on a
+          phone and a drawer for something you switch this often is a
+          click too many. */}
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-6">
+        <aside className="hidden lg:block">
+          <div className="sticky top-4">
+            <VaultFolderRail
+              folders={folders}
+              view={view}
+              onView={setView}
+              counts={counts}
+              onCreate={handleCreateFolder}
+              onRename={handleRenameFolder}
+              onDelete={handleDeleteFolder}
+              onDropEntry={(entryId, folderId) => void moveEntry(entryId, folderId)}
+            />
+          </div>
+        </aside>
+
+        <div className="min-w-0">
+      <div className="lg:hidden -mx-1 px-1 mb-4 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 w-max">
+          {[
+            { key: "all" as const, label: "All", n: counts.all },
+            ...(counts.shared > 0 ? [{ key: "shared" as const, label: "Shared with me", n: counts.shared }] : []),
+            { key: "unfiled" as const, label: "Unfiled", n: counts.unfiled },
+            ...folders.map((f) => ({ key: f.id, label: f.name, n: f.entryCount })),
+          ].map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setView(t.key)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors ${
+                view === t.key
+                  ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
+                  : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
+              }`}
+            >
+              {t.label}
+              <span className="text-[10px] tabular-nums opacity-70">{t.n}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <div className="relative flex-1 min-w-52 max-w-sm">
@@ -241,10 +397,18 @@ export default function VaultPage() {
         <div className="flex flex-col items-center justify-center text-center border border-dashed border-[#eaeaea] rounded-xl py-20">
           <KeyRound className="w-8 h-8 text-[#ccc] mb-3" />
           <p className="text-sm font-medium text-[#0a0a0a]">
-            {entries.length === 0 ? "No credentials stored yet" : "No matches"}
+            {entries.length === 0
+              ? "No credentials stored yet"
+              : folderById.has(view)
+                ? `Nothing in ${folderById.get(view)!.name} yet`
+                : "No matches"}
           </p>
           <p className="text-xs text-[#999] mt-1">
-            {entries.length === 0 ? "Add your first company credential to get started." : "Try a different search or category."}
+            {entries.length === 0
+              ? "Add your first company credential to get started."
+              : folderById.has(view)
+                ? "Drag a credential onto this folder, or move it from its own page."
+                : "Try a different search or category."}
           </p>
         </div>
       ) : (
@@ -262,17 +426,41 @@ export default function VaultPage() {
             <tbody>
               {filtered.map((entry) => {
                 const cat = CATEGORY_STYLES[entry.category];
+                const f = entry.folderId ? folderById.get(entry.folderId) : undefined;
+                const folder = f ? { ...f, tone: folderColor(f.color) } : undefined;
                 return (
                   <tr
                     key={entry.id}
                     onClick={() => setSelectedEntry(entry)}
-                    className="border-b border-[#f5f5f5] last:border-0 hover:bg-[#fafafa] cursor-pointer transition-colors"
+                    draggable
+                    onDragStart={(e) => {
+                      // A private type, so this can only be dropped on the
+                      // rail and never pasted into a text field as a uuid.
+                      e.dataTransfer.setData("text/vault-entry", entry.id);
+                      e.dataTransfer.effectAllowed = "move";
+                    }}
+                    className="group border-b border-[#f5f5f5] last:border-0 hover:bg-[#fafafa] cursor-pointer transition-colors"
                   >
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#0a0a0a]">{entry.name}</p>
-                      <span className={`inline-block mt-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${cat.bg} ${cat.text}`}>
-                        {categoryLabel(entry.category)}
-                      </span>
+                      <div className="flex items-start gap-1.5">
+                        <GripVertical className="w-3.5 h-3.5 text-[#ddd] mt-0.5 shrink-0 hidden lg:block lg:opacity-0 lg:group-hover:opacity-100 transition-opacity" />
+                        <div className="min-w-0">
+                          <p className="font-medium text-[#0a0a0a]">{entry.name}</p>
+                          <div className="flex flex-wrap items-center gap-1 mt-1">
+                            <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded ${cat.bg} ${cat.text}`}>
+                              {categoryLabel(entry.category)}
+                            </span>
+                            {/* Only outside that folder's own view, where
+                                it would just repeat the rail. */}
+                            {folder && view !== folder.id && (
+                              <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${folder.tone.bg} ${folder.tone.text}`}>
+                                <Folder className="w-2.5 h-2.5" />
+                                {folder.name}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-3 text-[#666]">
                       {entry.accountId || entry.email || <span className="text-[#ccc]">-</span>}
@@ -312,6 +500,8 @@ export default function VaultPage() {
           </table>
         </div>
       )}
+        </div>
+      </div>
 
       <VaultFormDrawer open={showAdd} onClose={() => setShowAdd(false)} onSave={handleCreate} />
 
@@ -329,6 +519,8 @@ export default function VaultPage() {
         onEdit={(entry) => { setSelectedEntry(null); setEditingEntry(entry); }}
         onDelete={handleDelete}
         onManageAccess={(entry, tab) => { setSelectedEntry(null); setSharingTab(tab ?? "team"); setSharingEntry(entry); }}
+        folders={folders}
+        onMove={(entryId, folderId) => void moveEntry(entryId, folderId)}
       />
 
       <VaultShareDrawer

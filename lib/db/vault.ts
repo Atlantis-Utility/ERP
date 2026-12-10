@@ -3,6 +3,7 @@
 import type {
   VaultEntryMeta, VaultEntryInput, VaultEntryUpdateInput, VaultShareInfo, VaultPasskeyStatus,
   VaultExternalShareInfo, VaultExternalShareInput,
+  VaultFolder, VaultFolderInput, VaultFolderUpdateInput,
 } from "../vault-types";
 
 // All vault reads/writes go through /api/vault (Supabase service running
@@ -69,6 +70,57 @@ export async function revealVaultPassword(id: string): Promise<{ password: strin
   const res = await fetch(`/api/vault/${encodeURIComponent(id)}/reveal`, { method: "POST" });
   if (!res.ok) return parseError(res, "Failed to reveal password");
   return res.json();
+}
+
+// ── Folders ────────────────────────────────────────────────────────────────
+//
+// Personal: these only ever return the signed-in employee's own folders,
+// enforced in the route and again by RLS. There is no "all folders".
+
+export async function listVaultFolders(): Promise<VaultFolder[]> {
+  const res = await fetch("/api/vault/folders");
+  if (!res.ok) return parseError(res, "Failed to load folders");
+  const data = await res.json();
+  return data.folders as VaultFolder[];
+}
+
+export async function createVaultFolder(input: VaultFolderInput): Promise<VaultFolder> {
+  const res = await fetch("/api/vault/folders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) return parseError(res, "Failed to create folder");
+  const data = await res.json();
+  return data.folder as VaultFolder;
+}
+
+export async function updateVaultFolder(id: string, patch: VaultFolderUpdateInput): Promise<VaultFolder> {
+  const res = await fetch(`/api/vault/folders/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(patch),
+  });
+  if (!res.ok) return parseError(res, "Failed to update folder");
+  const data = await res.json();
+  return data.folder as VaultFolder;
+}
+
+/** Deletes the folder only. Anything in it becomes unfiled; nothing is lost. */
+export async function deleteVaultFolder(id: string): Promise<{ unfiled: number }> {
+  const res = await fetch(`/api/vault/folders/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!res.ok) return parseError(res, "Failed to delete folder");
+  return res.json();
+}
+
+/** `folderId: null` takes it out of whatever folder it was in. */
+export async function setVaultEntryFolder(entryId: string, folderId: string | null): Promise<void> {
+  const res = await fetch(`/api/vault/${encodeURIComponent(entryId)}/folder`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ folderId }),
+  });
+  if (!res.ok) return parseError(res, "Failed to move entry");
 }
 
 // ── Sharing ──────────────────────────────────────────────────────────────
