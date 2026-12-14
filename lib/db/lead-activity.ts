@@ -5,7 +5,7 @@ import { supabase } from "../supabase/client";
 
 const TABLE = "lead_activity";
 
-export type LeadActivityKind = "created" | "stage" | "assigned" | "field" | "note" | "grant" | "import";
+export type LeadActivityKind = "created" | "stage" | "assigned" | "field" | "note" | "grant" | "import" | "form";
 
 /**
  * Append-only trail of how a lead was worked, stage moves, reassignments,

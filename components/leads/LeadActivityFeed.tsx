@@ -1,6 +1,6 @@
 "use client";
 
-import { History, ArrowRight, UserCheck, Pencil, Phone, Shield, Plus, Download, Loader2 } from "lucide-react";
+import { History, ArrowRight, UserCheck, Pencil, Phone, Shield, Plus, Download, Loader2, Globe } from "lucide-react";
 import { useLeadActivity, type LeadActivityKind } from "@/lib/db/lead-activity";
 import { getAvatarColor, getInitials } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ const KIND_ICON: Record<LeadActivityKind, typeof Pencil> = {
   note: Phone,
   grant: Shield,
   import: Download,
+  form: Globe,
 };
 
 function formatWhen(iso: string): string {
