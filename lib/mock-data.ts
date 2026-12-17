@@ -27,6 +27,15 @@ export interface Employee {
    * means none of them.
    */
   pageOptions?: string[];
+  /**
+   * Whether the nightly job reads this person's mailbox.
+   *
+   * Not a permission - the others on this record say what someone may see,
+   * this one says what is done to them. It is off unless somebody has
+   * deliberately turned it on, and absent counts as off: a mailbox is never
+   * read because a field was missing.
+   */
+  emailIntel?: boolean;
   salary: number;
   department?: string;
   manager?: string;

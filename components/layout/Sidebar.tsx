@@ -10,6 +10,7 @@ import {
   TicketCheck,
   MessageSquare,
   KanbanSquare,
+  MailCheck,
   Settings2,
   Wifi,
   AlertTriangle,
@@ -118,6 +119,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
     label: "Operations",
     items: [
       { label: "Tasks",     href: "/tasks",     icon: KanbanSquare },
+      { label: "Review",    href: "/review",    icon: MailCheck    },
       { label: "Calendar",  href: "/calendar",  icon: CalendarDays },
       { label: "Projects",  href: "/projects",  icon: FolderKanban },
       { label: "Notes",     href: "/notes",     icon: StickyNote   },

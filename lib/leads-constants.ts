@@ -102,6 +102,7 @@ export const SOURCE_LABELS: Record<LeadSource, string> = {
   file_import: "File import",
   linkedin_csv: "LinkedIn CSV",
   manual: "Manual",
+  website: "Website form",
 };
 
 export const SOURCE_OPTIONS = (Object.keys(SOURCE_LABELS) as LeadSource[]).map((value) => ({

@@ -44,6 +44,8 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   const [dashboard, setDashboard] = useState<string[]>([]);
   // Grants inside a page they hold - see lib/page-options.ts.
   const [pageOptions, setPageOptions] = useState<string[]>([]);
+  // Not a grant: whether the nightly job reads this person's mailbox.
+  const [emailIntel, setEmailIntel] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [saving, setSaving]           = useState(false);
   const [saveError, setSaveError]     = useState("");
@@ -88,6 +90,8 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
     setPageOptions(
       employee.pageOptions ?? defaultPageOptions(employee.accessRole === "Administrator"),
     );
+    // No default here, deliberately: absent means off, for everyone.
+    setEmailIntel(employee.emailIntel === true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, employee.id]);
 
@@ -174,6 +178,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
           pageOptions: pageOptions.filter((key) =>
             PAGE_OPTIONS.some((o) => o.key === key && access.includes(o.page)),
           ),
+          emailIntel,
         });
       }
     } catch (err) {
@@ -544,6 +549,47 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
               </div>
             );
           })}
+        </div>
+
+        {/* Mail analysis. Deliberately its own section rather than another
+            box in the grant list above: everything up there decides what
+            this person may see, and this decides what is done to them. */}
+        <div className="border-t border-[#f7f7f7] pt-4">
+          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1">Mail analysis</p>
+          <p className="text-xs text-[#999] mb-3">
+            Off for everyone until you turn it on, one person at a time.
+          </p>
+          {(() => {
+            const companyAddress = form.email.trim().toLowerCase().endsWith("@atlantisutility.com");
+            const locked = !isAdmin || !companyAddress;
+            return (
+              <label
+                className={`flex items-start gap-2.5 px-3 py-2 rounded-lg border transition-colors ${
+                  locked ? "cursor-not-allowed opacity-70" : "cursor-pointer hover:bg-[#fafafa]"
+                } ${emailIntel ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={emailIntel && companyAddress}
+                  disabled={locked}
+                  onChange={() => setEmailIntel((prev) => !prev)}
+                  className="mt-0.5 w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
+                />
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-medium text-[#0a0a0a]">
+                    Read this mailbox each night
+                  </span>
+                  <span className="block text-[11px] text-[#999]">
+                    {companyAddress
+                      ? "Finds new customer contacts in their mail and writes them a daily summary on Tasks. " +
+                        "Their subject lines stay theirs — administrators can't read another person's review queue. " +
+                        "Tell them before you switch this on."
+                      : "Only a company mailbox can be read. This address isn't one."}
+                  </span>
+                </span>
+              </label>
+            );
+          })()}
         </div>
 
         {/* Danger zone */}
