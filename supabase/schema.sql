@@ -502,6 +502,85 @@ drop policy if exists "unfile own filings" on vault_entry_folders;
 create policy "unfile own filings" on vault_entry_folders
   for delete using (owner_uid = auth.uid() and vault_is_unlocked());
 
+-- ── Email intelligence ────────────────────────────────────────────
+-- Mirrors supabase/migration-email-intel.sql. The nightly mailbox pass reads
+-- an Outlook mailbox, writes confident contacts straight onto the customer,
+-- and queues everything else for a human. The verdict cache is what keeps it
+-- cheap: a sender is judged once and never re-asked.
+
+create table if not exists email_sender_verdicts (
+  address text primary key,
+  display_name text not null default '',
+  domain text not null,
+  kind text not null check (kind in ('contact', 'automated', 'internal', 'vendor', 'unknown')),
+  customer_id text,
+  customer_name text,
+  confidence text not null default 'low' check (confidence in ('high', 'low')),
+  decided_by text not null check (decided_by in ('rules', 'claude', 'human')),
+  reason text not null default '',
+  message_count int not null default 1,
+  first_seen_at timestamptz not null default now(),
+  last_seen_at timestamptz not null default now(),
+  decided_at timestamptz not null default now()
+);
+
+create index if not exists email_sender_verdicts_customer_idx
+  on email_sender_verdicts (customer_id) where customer_id is not null;
+create index if not exists email_sender_verdicts_kind_idx
+  on email_sender_verdicts (kind);
+
+create table if not exists email_review_items (
+  id uuid primary key default gen_random_uuid(),
+  mailbox text not null,
+  kind text not null check (kind in ('contact_add', 'contact_update', 'customer_unknown')),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  sender_address text not null,
+  customer_id text,
+  customer_name text,
+  proposed jsonb not null default '{}'::jsonb,
+  evidence jsonb not null default '{}'::jsonb,
+  confidence text not null default 'low' check (confidence in ('high', 'low')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz,
+  resolved_by text,
+  unique (mailbox, sender_address, kind, status)
+);
+
+create index if not exists email_review_items_pending_idx
+  on email_review_items (mailbox, status, created_at desc);
+
+create table if not exists email_scan_state (
+  mailbox text primary key,
+  last_scanned_at timestamptz,
+  last_run_at timestamptz,
+  last_result jsonb not null default '{}'::jsonb
+);
+
+alter table email_sender_verdicts enable row level security;
+alter table email_review_items   enable row level security;
+alter table email_scan_state     enable row level security;
+
+drop policy if exists email_sender_verdicts_read on email_sender_verdicts;
+create policy email_sender_verdicts_read on email_sender_verdicts
+  for select to authenticated using (true);
+
+drop policy if exists email_scan_state_read on email_scan_state;
+create policy email_scan_state_read on email_scan_state
+  for select to authenticated using (true);
+
+-- Scoped to the mailbox owner, not to admins: "I am an administrator" is not
+-- the same claim as "this is my mail".
+drop policy if exists email_review_items_read on email_review_items;
+create policy email_review_items_read on email_review_items
+  for select to authenticated
+  using (lower(mailbox) = lower(auth.jwt() ->> 'email'));
+
+drop policy if exists email_review_items_resolve on email_review_items;
+create policy email_review_items_resolve on email_review_items
+  for update to authenticated
+  using (lower(mailbox) = lower(auth.jwt() ->> 'email'))
+  with check (lower(mailbox) = lower(auth.jwt() ->> 'email'));
+
 -- ── Storage ──────────────────────────────────────────────────────────────
 -- Bucket for project attachments (replaces browser-only IndexedDB storage).
 -- Private bucket, access goes through signed URLs / RLS-gated downloads.

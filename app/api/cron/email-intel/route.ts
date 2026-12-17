@@ -1,0 +1,183 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
+import { requireAdmin, ApiAuthError } from "@/lib/api-auth";
+import { runMailboxAnalysis } from "@/lib/email-intel/run";
+import { isGraphConfigured, isMissingMailbox } from "@/lib/microsoft/graph";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+// Two model calls plus up to 30 body fetches. Comfortably inside this on a
+// normal night; the candidate caps exist so a backlog cannot stretch it.
+export const maxDuration = 300;
+
+/**
+ * The daily mailbox pass.
+ *
+ * Two ways in, deliberately:
+ *
+ *   Vercel's scheduler, authenticated with CRON_SECRET as a bearer token.
+ *   A signed-in administrator, for running it by hand - which is also the
+ *   only way to use ?dry=1, so the run can be inspected before it is
+ *   allowed to write anything.
+ *
+ * Which mailboxes it covers is configuration, never a constant, and it is
+ * never "everyone" by accident. Resolution order:
+ *
+ *   ?mailbox=a@x,b@x        one-off, admin only
+ *   EMAIL_INTEL_MAILBOXES   a comma-separated list, or the word "all"
+ *   EMAIL_INTEL_MAILBOX     a single mailbox
+ *   the owner's mailbox     the original default
+ *
+ * "all" means every active employee with a company address, read from the
+ * ERP's own `employees` table - Graph cannot enumerate mailboxes for us
+ * (no User.Read.All), so the staff list has to come from somewhere we own.
+ *
+ * Each mailbox is wholly independent: its own scan cursor, its own review
+ * queue scoped to its owner by RLS, and digest cards assigned to that
+ * person. Turning this on for the team does not pool anybody's mail.
+ */
+const OWNER_MAILBOX = process.env.EMAIL_INTEL_MAILBOX ?? "yash.h@atlantisutility.com";
+const COMPANY_DOMAIN = "atlantisutility.com";
+
+/**
+ * Stop starting new mailboxes near the function's wall-clock limit.
+ *
+ * A mailbox left unstarted is not a mailbox skipped: it has no cursor move,
+ * so the next run begins exactly where this one would have. Better to finish
+ * four mailboxes properly than to be killed mid-fifth.
+ */
+const START_NO_LATER_THAN_MS = 240_000;
+
+function hasCronSecret(req: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  return req.headers.get("authorization") === `Bearer ${secret}`;
+}
+
+const normalise = (s: string) => s.trim().toLowerCase();
+
+async function everyEmployeeMailbox(sb: ReturnType<typeof createServiceRoleClient>): Promise<string[]> {
+  const { data, error } = await sb.from("employees").select("email, status");
+  if (error) throw error;
+  return (data ?? [])
+    .filter((r) => {
+      const email = normalise(String(r.email ?? ""));
+      if (!email.endsWith(`@${COMPANY_DOMAIN}`)) return false;
+      // A departed employee's mailbox is not ours to keep mining.
+      const status = normalise(String(r.status ?? ""));
+      return status !== "inactive" && status !== "terminated" && status !== "offboarded";
+    })
+    .map((r) => normalise(String(r.email)))
+    .sort();
+}
+
+async function resolveMailboxes(
+  sb: ReturnType<typeof createServiceRoleClient>,
+  param: string | null,
+): Promise<string[]> {
+  const fromList = (raw: string) => raw.split(",").map(normalise).filter(Boolean);
+
+  if (param) return fromList(param);
+
+  const configured = process.env.EMAIL_INTEL_MAILBOXES?.trim();
+  if (configured) {
+    if (normalise(configured) === "all") return everyEmployeeMailbox(sb);
+    return fromList(configured);
+  }
+
+  return [normalise(OWNER_MAILBOX)];
+}
+
+export async function GET(req: NextRequest) {
+  const url = new URL(req.url);
+  const dryRun = url.searchParams.get("dry") === "1";
+  const mailboxParam = url.searchParams.get("mailbox");
+  const sinceParam = url.searchParams.get("since") ?? undefined;
+
+  // The scheduler gets in on the secret alone. A human has to be an admin,
+  // because this reads a mailbox and writes to shared customer records.
+  //
+  // Note this is stricter than /api/cron/ticket-acknowledgements, which
+  // treats an unset CRON_SECRET as "allow". That is defensible for sending
+  // an acknowledgement to a ticket; it is not defensible for a route that
+  // reads somebody's mailbox.
+  if (!hasCronSecret(req)) {
+    try {
+      await requireAdmin();
+    } catch (err) {
+      if (err instanceof ApiAuthError) {
+        // Without CRON_SECRET, Vercel's scheduler sends no authorization
+        // header at all and lands here every night. A bare 401 would make
+        // that look like a session problem for weeks, so say the actual
+        // reason out loud in the log.
+        if (!process.env.CRON_SECRET) {
+          return NextResponse.json(
+            { error: "CRON_SECRET is not set - the scheduler cannot authenticate to this route" },
+            { status: 503 },
+          );
+        }
+        return NextResponse.json({ error: err.message }, { status: err.status });
+      }
+      throw err;
+    }
+  }
+
+  if (!isGraphConfigured()) {
+    return NextResponse.json({ error: "graph_not_configured" }, { status: 503 });
+  }
+
+  const sb = createServiceRoleClient();
+
+  let mailboxes: string[];
+  try {
+    mailboxes = await resolveMailboxes(sb, mailboxParam);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "unknown error";
+    return NextResponse.json({ error: `Could not resolve mailboxes: ${message}` }, { status: 500 });
+  }
+  if (mailboxes.length === 0) {
+    return NextResponse.json({ error: "No mailboxes to process" }, { status: 400 });
+  }
+
+  const startedAt = Date.now();
+  const results: Record<string, unknown>[] = [];
+  const failures: { mailbox: string; error: string }[] = [];
+  const notStarted: string[] = [];
+  const noMailbox: string[] = [];
+
+  for (const mailbox of mailboxes) {
+    if (results.length > 0 && Date.now() - startedAt > START_NO_LATER_THAN_MS) {
+      notStarted.push(mailbox);
+      continue;
+    }
+    try {
+      const result = await runMailboxAnalysis(sb, { mailbox, since: sinceParam, dryRun });
+      results.push(result as unknown as Record<string, unknown>);
+    } catch (err) {
+      // An account with no mailbox is listed, not broken - several staff
+      // accounts have no Exchange licence. Reporting those as failures every
+      // night would bury the failures that matter.
+      if (isMissingMailbox(err)) {
+        noMailbox.push(mailbox);
+        continue;
+      }
+      // One unreachable mailbox must not cost the others their run. Its
+      // cursor is untouched, so the next pass picks it up where it left off.
+      const message = err instanceof Error ? err.message : "unknown error";
+      console.error(`[email-intel] ${mailbox}:`, message);
+      failures.push({ mailbox, error: message });
+    }
+  }
+
+  return NextResponse.json({
+    ok: failures.length === 0,
+    dryRun,
+    mailboxes: mailboxes.length,
+    ...(noMailbox.length ? { noMailbox } : {}),
+    // A single-mailbox run keeps the flat shape it has always had, so
+    // anything already reading this response is not broken by the list.
+    ...(results.length === 1 && failures.length === 0 && notStarted.length === 0 && noMailbox.length === 0
+      ? results[0]
+      : { results, failures, notStarted }),
+  });
+}

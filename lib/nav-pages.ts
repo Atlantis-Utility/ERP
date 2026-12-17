@@ -66,6 +66,7 @@ export const NAV_PAGES: NavPage[] = [
   // Operations order mirrors the sidebar (components/layout/Sidebar.tsx) so the
   // per-page permission checkboxes read in the same order the user navigates in.
   { href: "/tasks",         label: "Tasks",         section: "Operations"  },
+  { href: "/review",        label: "Review",        section: "Operations"  },
   { href: "/calendar",      label: "Calendar",      section: "Operations"  },
   { href: "/projects",      label: "Projects",      section: "Operations"  },
   { href: "/notes",         label: "Notes",         section: "Operations"  },
