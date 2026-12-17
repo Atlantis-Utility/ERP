@@ -20,23 +20,23 @@ export const maxDuration = 300;
  *   only way to use ?dry=1, so the run can be inspected before it is
  *   allowed to write anything.
  *
- * Which mailboxes it covers is configuration, never a constant, and it is
- * never "everyone" by accident. Resolution order:
+ * Which mailboxes it covers is decided one person at a time, on the
+ * Employees page, and never by a default. Resolution order:
  *
  *   ?mailbox=a@x,b@x        one-off, admin only
- *   EMAIL_INTEL_MAILBOXES   a comma-separated list, or the word "all"
- *   EMAIL_INTEL_MAILBOX     a single mailbox
- *   the owner's mailbox     the original default
+ *   EMAIL_INTEL_MAILBOXES   an explicit comma-separated list; an escape
+ *                           hatch for testing, not the normal path
+ *   the switches            every employee whose record says emailIntel
  *
- * "all" means every active employee with a company address, read from the
- * ERP's own `employees` table - Graph cannot enumerate mailboxes for us
- * (no User.Read.All), so the staff list has to come from somewhere we own.
+ * So an empty switch list means this job reads nothing, which is the right
+ * behaviour for a job that reads mail: it does nothing until a person has
+ * been named by a human. Graph cannot enumerate mailboxes for us anyway
+ * (no User.Read.All), so the list has to come from a table we own.
  *
  * Each mailbox is wholly independent: its own scan cursor, its own review
  * queue scoped to its owner by RLS, and digest cards assigned to that
- * person. Turning this on for the team does not pool anybody's mail.
+ * person. Turning this on for two people does not pool their mail.
  */
-const OWNER_MAILBOX = process.env.EMAIL_INTEL_MAILBOX ?? "yash.h@atlantisutility.com";
 const COMPANY_DOMAIN = "atlantisutility.com";
 
 /**
@@ -56,14 +56,33 @@ function hasCronSecret(req: NextRequest): boolean {
 
 const normalise = (s: string) => s.trim().toLowerCase();
 
-async function everyEmployeeMailbox(sb: ReturnType<typeof createServiceRoleClient>): Promise<string[]> {
-  const { data, error } = await sb.from("employees").select("email, status");
+/**
+ * The mailboxes somebody has switched on, from the Employees page.
+ *
+ * Opt-in, one person at a time. There is deliberately no "everyone" here:
+ * the previous version of this function returned every active employee, and
+ * a list that grows by itself is the wrong shape for a job that reads mail -
+ * hiring someone should not start reading their inbox that night.
+ *
+ * Absent counts as off. A record with no `emailIntel` field, a null, or a
+ * string that happens to be truthy are all treated as "no", because the only
+ * safe reading of a missing answer here is the one that reads nothing.
+ */
+async function enabledEmployeeMailboxes(
+  sb: ReturnType<typeof createServiceRoleClient>,
+): Promise<string[]> {
+  const { data, error } = await sb.from("employees").select("email, status, data");
   if (error) throw error;
   return (data ?? [])
     .filter((r) => {
+      const enabled = (r.data as { emailIntel?: unknown } | null)?.emailIntel;
+      if (enabled !== true) return false;
+
       const email = normalise(String(r.email ?? ""));
       if (!email.endsWith(`@${COMPANY_DOMAIN}`)) return false;
-      // A departed employee's mailbox is not ours to keep mining.
+
+      // A departed employee's mailbox is not ours to keep mining, whatever
+      // the switch still says - nobody remembers to untick it on the way out.
       const status = normalise(String(r.status ?? ""));
       return status !== "inactive" && status !== "terminated" && status !== "offboarded";
     })
@@ -80,12 +99,13 @@ async function resolveMailboxes(
   if (param) return fromList(param);
 
   const configured = process.env.EMAIL_INTEL_MAILBOXES?.trim();
-  if (configured) {
-    if (normalise(configured) === "all") return everyEmployeeMailbox(sb);
-    return fromList(configured);
-  }
+  // "all" used to mean every active employee. It no longer means anything,
+  // and is read as "use the switches" rather than ignored, so an environment
+  // still carrying the old value quietly narrows to the opted-in list
+  // instead of expanding to the whole company.
+  if (configured && normalise(configured) !== "all") return fromList(configured);
 
-  return [normalise(OWNER_MAILBOX)];
+  return enabledEmployeeMailboxes(sb);
 }
 
 export async function GET(req: NextRequest) {

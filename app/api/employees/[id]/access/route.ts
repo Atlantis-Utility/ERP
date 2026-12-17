@@ -20,6 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       accessRole?: string;
       dashboard?: string[];
       pageOptions?: string[];
+      emailIntel?: boolean;
     };
 
     const supabase = createServiceRoleClient();
@@ -44,6 +45,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       ...(body.pageOptions !== undefined
         ? { pageOptions: body.pageOptions.filter(isPageOption) }
         : {}),
+      // Whether the nightly job reads this person's mailbox. It rides this
+      // route because it belongs behind the same admin gate as the grants -
+      // the employees table's RLS would otherwise let any signed-in user
+      // switch on the reading of a colleague's mail. Coerced rather than
+      // trusted: a stray string here would be truthy for ever after.
+      ...(body.emailIntel !== undefined ? { emailIntel: body.emailIntel === true } : {}),
     };
 
     const { error } = await supabase.from("employees").update({ data: merged }).eq("id", id);
