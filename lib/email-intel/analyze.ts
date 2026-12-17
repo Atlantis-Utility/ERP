@@ -50,6 +50,71 @@ export function isAnalysisConfigured(): boolean {
 }
 
 /**
+ * What the run cost.
+ *
+ * Published prices, in dollars per million tokens. Cache reads bill at a
+ * tenth of input and cache writes at one and a quarter, which is why they
+ * are counted separately rather than folded into the input figure.
+ *
+ * A model missing from this table is priced at zero rather than guessed, so
+ * an unpriced model shows as $0.00 against a real token count - visibly
+ * wrong, instead of plausibly wrong.
+ */
+const PRICE_PER_MTOK: Record<string, { input: number; output: number }> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-opus-5-5": { input: 4, output: 20 },
+};
+
+export interface ModelUsage {
+  calls: number;
+  inputTokens: number;
+  cacheReadTokens: number;
+  outputTokens: number;
+  costUsd: number;
+}
+
+const zeroUsage = (): ModelUsage => ({
+  calls: 0,
+  inputTokens: 0,
+  cacheReadTokens: 0,
+  outputTokens: 0,
+  costUsd: 0,
+});
+
+let pending: ModelUsage = zeroUsage();
+
+function record(model: string, usage: Anthropic.Usage | undefined): void {
+  if (!usage) return;
+  const price = PRICE_PER_MTOK[model] ?? { input: 0, output: 0 };
+  const input = usage.input_tokens ?? 0;
+  const cacheRead = usage.cache_read_input_tokens ?? 0;
+  const cacheWrite = usage.cache_creation_input_tokens ?? 0;
+  const output = usage.output_tokens ?? 0;
+
+  pending.calls += 1;
+  pending.inputTokens += input + cacheWrite;
+  pending.cacheReadTokens += cacheRead;
+  pending.outputTokens += output;
+  pending.costUsd +=
+    (input / 1e6) * price.input +
+    (cacheWrite / 1e6) * price.input * 1.25 +
+    (cacheRead / 1e6) * price.input * 0.1 +
+    (output / 1e6) * price.output;
+}
+
+/**
+ * Drain the accumulated usage. run.ts calls this once per mailbox and stores
+ * the result alongside the run, so the cost of this feature is a number in
+ * the database rather than an estimate from a pricing page.
+ */
+export function takeUsage(): ModelUsage {
+  const drained = pending;
+  pending = zeroUsage();
+  return drained;
+}
+
+/**
  * The API client.
  *
  * `ANTHROPIC_WORKSPACE_ID` is optional and exists for one specific key type.
@@ -170,6 +235,8 @@ export async function classifySenders(
     ],
   });
 
+  record(CLASSIFY_MODEL, response.usage);
+
   if (response.stop_reason === "refusal") return out;
 
   for (const v of response.parsed_output?.verdicts ?? []) {
@@ -267,6 +334,8 @@ export async function summarizeDay(opts: {
       },
     ],
   });
+
+  record(DIGEST_MODEL, response.usage);
 
   if (response.stop_reason === "refusal") return null;
   return response.parsed_output ?? null;

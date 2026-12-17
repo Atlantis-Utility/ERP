@@ -11,8 +11,8 @@ import {
   buildCustomerIndex, classifyByRules, domainOf, type CustomerIndex, type ProfileContact,
 } from "./match";
 import {
-  classifySenders, summarizeDay, isAnalysisConfigured,
-  type SenderCandidate, type SenderVerdict,
+  classifySenders, summarizeDay, isAnalysisConfigured, takeUsage,
+  type SenderCandidate, type SenderVerdict, type ModelUsage,
 } from "./analyze";
 
 /**
@@ -59,6 +59,8 @@ export interface RunResult {
   skipped: number;
   actionItems: number;
   digestTaskId: string | null;
+  /** What the model calls in this run actually cost. Null if none were made. */
+  usage: ModelUsage | null;
   notes: string[];
 }
 
@@ -192,6 +194,7 @@ export async function runMailboxAnalysis(
     skipped: 0,
     actionItems: 0,
     digestTaskId: null,
+    usage: null,
     notes,
   };
 
@@ -533,6 +536,18 @@ export async function runMailboxAnalysis(
       : runStartedAt;
   if (oldestDeferred) {
     notes.push(`Next run rewinds to ${nextCursor.slice(0, 16).replace("T", " ")} to retry undecided senders.`);
+  }
+
+  // Drained after every model call this run has made, including the ones that
+  // failed - a refused or errored call is still billed for its input, so
+  // leaving it out would understate the cost in exactly the case worth seeing.
+  const spent = takeUsage();
+  if (spent.calls > 0) {
+    result.usage = spent;
+    notes.push(
+      `Model: ${spent.calls} call(s), ${spent.inputTokens + spent.cacheReadTokens} in / ` +
+        `${spent.outputTokens} out, $${spent.costUsd.toFixed(4)}.`,
+    );
   }
 
   if (!dryRun) {
