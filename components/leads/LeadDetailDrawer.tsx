@@ -26,6 +26,7 @@ import {
   isFollowUpOverdue,
   isTerminalStatus,
   formatAddress,
+  SOURCE_LABELS,
 } from "@/lib/leads-constants";
 import { getAvatarColor, getInitials, getErrorMessage, formatPhone, telHref, withScheme, emailAddress } from "@/lib/utils";
 import { useDraft } from "@/lib/use-draft";
@@ -396,6 +397,17 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
     lead.linkedinUrl && { label: "LinkedIn", value: "View profile", href: withScheme(lead.linkedinUrl) },
     lead.instagramUrl && { label: "Instagram", value: "View profile", href: withScheme(lead.instagramUrl) },
     lead.facebookUrl && { label: "Facebook", value: "View profile", href: withScheme(lead.facebookUrl) },
+    // Where this lead came from. It used to show on the list only when a lead
+    // had no business type, which meant the sweep's leads - which always have
+    // one - never showed it at all.
+    lead.source && { label: "Source", value: SOURCE_LABELS[lead.source] ?? lead.source },
+    // A place id is the business's Google listing. Worth a link: it is the
+    // hours, the photos and the reviews we deliberately do not pay to scrape.
+    lead.mapsPlaceId && {
+      label: "Google listing",
+      value: "Open in Maps",
+      href: `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(lead.mapsPlaceId)}`,
+    },
   ].filter((f): f is { label: string; value: string; href?: string } => Boolean(f));
 
   return (
