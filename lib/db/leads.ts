@@ -25,7 +25,14 @@ export type LeadStatus =
 // "linkedin_csv" predates importing anything other than a Sales Navigator
 // export. Rows written then still carry it, so it stays readable, while
 // anything imported now records the honest "file_import".
-export type LeadSource = "azure_maps" | "linkedin_csv" | "file_import" | "manual" | "website";
+export type LeadSource =
+  | "azure_maps"
+  | "linkedin_csv"
+  | "file_import"
+  | "manual"
+  | "website"
+  /** The nightly Apify sweep - see lib/leads/prospector.ts */
+  | "prospector";
 export type LeadPriority = "low" | "medium" | "high";
 
 /**
