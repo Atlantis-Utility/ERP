@@ -12,6 +12,11 @@
  *   summarizeDay     reads the day's subject lines and writes the digest and
  *     the action items. Bounded by the day, not by the mailbox.
  *
+ * The support agent (voice.ts, support.ts) adds two more, and uses this
+ * module's `client` and `record` rather than building its own: the point of
+ * takeUsage is that one number covers everything this feature spends, so a
+ * second client somewhere else would quietly stop being counted.
+ *
  * Both use structured outputs rather than asking for JSON in prose, so a
  * malformed answer is a parse failure we can see instead of a string that
  * looks fine until it is indexed.
@@ -84,7 +89,7 @@ const zeroUsage = (): ModelUsage => ({
 
 let pending: ModelUsage = zeroUsage();
 
-function record(model: string, usage: Anthropic.Usage | undefined): void {
+export function record(model: string, usage: Anthropic.Usage | undefined): void {
   if (!usage) return;
   const price = PRICE_PER_MTOK[model] ?? { input: 0, output: 0 };
   const input = usage.input_tokens ?? 0;
@@ -128,7 +133,7 @@ export function takeUsage(): ModelUsage {
  * fixes it without replacing the key; a key created inside a workspace needs
  * nothing and this stays unset.
  */
-function client(): Anthropic {
+export function client(): Anthropic {
   const workspaceId = process.env.ANTHROPIC_WORKSPACE_ID?.trim();
   return new Anthropic(
     workspaceId ? { defaultHeaders: { "anthropic-workspace-id": workspaceId } } : {},

@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin, ApiAuthError } from "@/lib/api-auth";
 import { runMailboxAnalysis } from "@/lib/email-intel/run";
+import { runSupport } from "@/lib/email-intel/support";
 import { isGraphConfigured, isMissingMailbox } from "@/lib/microsoft/graph";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// Two model calls plus up to 30 body fetches. Comfortably inside this on a
-// normal night; the candidate caps exist so a backlog cannot stretch it.
+// Per mailbox: two Haiku calls for the analysis, a voice build at most
+// weekly, and up to MAX_DRAFTS Sonnet calls for the support pass, plus the
+// body fetches each needs. The caps in run.ts and support.ts are what keep a
+// backlog from stretching this; START_NO_LATER_THAN_MS below keeps the last
+// mailbox from being started with no time to finish.
 export const maxDuration = 300;
 
 /**
@@ -36,6 +40,12 @@ export const maxDuration = 300;
  * Each mailbox is wholly independent: its own scan cursor, its own review
  * queue scoped to its owner by RLS, and digest cards assigned to that
  * person. Turning this on for two people does not pool their mail.
+ *
+ * The same switch now covers two passes. The analysis pass reads the mail
+ * and writes contacts, review items and the digest; the support pass drafts
+ * replies to customer questions nobody has answered. The support pass only
+ * ever writes to that person's own Drafts folder - it never sends, and
+ * `?dry=1` skips it entirely.
  */
 const COMPANY_DOMAIN = "atlantisutility.com";
 
@@ -172,7 +182,26 @@ export async function GET(req: NextRequest) {
     }
     try {
       const result = await runMailboxAnalysis(sb, { mailbox, since: sinceParam, dryRun });
-      results.push(result as unknown as Record<string, unknown>);
+
+      // The support pass runs after the analysis, on the same switch, and is
+      // skipped on a dry run: a draft in somebody's Drafts folder is a write,
+      // however harmless it looks, and ?dry=1 means this route writes nothing.
+      //
+      // It is also deliberately not inside the try/catch above. A failure
+      // here must not discard the analysis that already succeeded - the
+      // cursor has moved, so that mail would not be looked at again.
+      let support: unknown = dryRun ? "skipped on dry run" : undefined;
+      if (!dryRun) {
+        try {
+          support = await runSupport(mailbox);
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "unknown error";
+          console.error(`[support] ${mailbox}:`, message);
+          support = { error: message };
+        }
+      }
+
+      results.push({ ...(result as unknown as Record<string, unknown>), support });
     } catch (err) {
       // An account with no mailbox is listed, not broken - several staff
       // accounts have no Exchange licence. Reporting those as failures every

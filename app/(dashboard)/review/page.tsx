@@ -8,6 +8,7 @@ import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { useToast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import type { ReviewItem, ReviewStatus } from "@/lib/db/email-intel";
+import SupportDrafts from "@/components/review/SupportDrafts";
 import {
   Check, X, Mail, Building2, Phone, BriefcaseBusiness, Inbox, AlertCircle, Pencil,
 } from "lucide-react";
@@ -59,6 +60,8 @@ export default function ReviewPage() {
   const [edits, setEdits] = useState<Record<string, Partial<ReviewItem["proposed"]>>>({});
   const [chosenCustomer, setChosenCustomer] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [view, setView] = useState<"suggestions" | "drafts">("suggestions");
+  const [draftCount, setDraftCount] = useState(0);
 
   const load = useCallback(
     async (fresh = false) => {
@@ -166,13 +169,13 @@ export default function ReviewPage() {
       <Header
         title="Review"
         subtitle={
-          pendingCount > 0
-            ? `${pendingCount} suggestion${pendingCount === 1 ? "" : "s"} from your mailbox waiting on you`
-            : "Suggestions from your mailbox that need a human decision"
+          pendingCount + draftCount > 0
+            ? `${pendingCount + draftCount} thing${pendingCount + draftCount === 1 ? "" : "s"} from your mailbox waiting on you`
+            : "What the nightly mailbox pass needs a human decision on"
         }
         actions={
           <div className="flex items-center gap-2">
-            <div className="w-36">
+            <div className={`w-36 ${view === "suggestions" ? "" : "hidden"}`}>
               <Select
                 value={status}
                 onChange={(v) => setStatus(v as ReviewStatus | "all")}
@@ -189,6 +192,37 @@ export default function ReviewPage() {
         }
       />
 
+      <div className="mb-5 flex items-center gap-1 border-b border-[#eaeaea]" role="tablist">
+        {([
+          ["suggestions", "Suggestions", pendingCount],
+          ["drafts", "Drafted replies", draftCount],
+        ] as const).map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={view === key}
+            onClick={() => setView(key)}
+            className={`-mb-px flex h-9 items-center gap-1.5 border-b-2 px-3 text-[13px] font-medium transition-colors ${
+              view === key
+                ? "border-[#0070f3] text-[#0a0a0a]"
+                : "border-transparent text-[#666] hover:text-[#0a0a0a]"
+            }`}
+          >
+            {label}
+            {count > 0 && (
+              <span className="rounded-full bg-[#f0f0f0] px-1.5 text-[11px] font-semibold tabular-nums text-[#555]">
+                {count}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {view === "drafts" && <SupportDrafts onCountChange={setDraftCount} />}
+
+      {view === "suggestions" && (
+        <>
       {loadError && (
         <div className="mb-4 flex items-start gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b91c1c]" />
@@ -203,12 +237,12 @@ export default function ReviewPage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-[#eaeaea] bg-white py-16 text-center">
+        <div className="card py-16 text-center">
           <Inbox className="mx-auto mb-3 h-8 w-8 text-[#ccc]" />
           <p className="text-sm font-medium text-[#333]">
             {status === "pending" ? "Nothing waiting on you" : "Nothing here"}
           </p>
-          <p className="mt-1 text-xs text-[#999]">
+          <p className="mt-1 text-[12.5px] text-[#999]">
             {status === "pending"
               ? "The nightly mailbox pass puts anything it is unsure about here."
               : "Try a different filter."}
@@ -225,21 +259,21 @@ export default function ReviewPage() {
             return (
               <div
                 key={item.id}
-                className="rounded-xl border border-[#eaeaea] bg-white p-3 sm:p-4"
+                className="card p-3 sm:p-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md bg-[#f0f0f0] px-1.5 py-0.5 text-[10px] font-medium text-[#555]">
+                      <span className="rounded-md bg-[#f0f0f0] px-1.5 py-0.5 text-[11px] font-medium text-[#555]">
                         {KIND_LABEL[item.kind]}
                       </span>
                       {item.confidence === "low" && (
-                        <span className="rounded-md bg-[#fffbeb] px-1.5 py-0.5 text-[10px] font-medium text-[#92400e]">
+                        <span className="rounded-md bg-[#fffbeb] px-1.5 py-0.5 text-[11px] font-medium text-[#92400e]">
                           Low confidence
                         </span>
                       )}
                       {resolved && (
-                        <span className="rounded-md bg-[#f0f0f0] px-1.5 py-0.5 text-[10px] font-medium text-[#666]">
+                        <span className="rounded-md bg-[#f0f0f0] px-1.5 py-0.5 text-[11px] font-medium text-[#666]">
                           {item.status === "approved" ? "Approved" : "Dismissed"}
                           {item.resolvedBy ? ` by ${item.resolvedBy}` : ""}
                         </span>
@@ -250,7 +284,7 @@ export default function ReviewPage() {
                       {proposed.name || item.senderAddress}
                     </p>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#666]">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#666]">
                       <span className="inline-flex items-center gap-1">
                         <Mail className="h-3 w-3 shrink-0" />
                         {item.senderAddress}
@@ -276,10 +310,10 @@ export default function ReviewPage() {
                     </div>
 
                     {item.evidence.reason && (
-                      <p className="mt-2 text-xs text-[#888]">{item.evidence.reason}</p>
+                      <p className="mt-2 text-[12.5px] text-[#888]">{item.evidence.reason}</p>
                     )}
                     {item.evidence.subject && (
-                      <p className="mt-1 truncate text-xs text-[#999]">
+                      <p className="mt-1 truncate text-[12.5px] text-[#999]">
                         &ldquo;{item.evidence.subject}&rdquo;
                         {item.evidence.receivedAt ? ` · ${formatWhen(item.evidence.receivedAt)}` : ""}
                       </p>
@@ -299,7 +333,7 @@ export default function ReviewPage() {
                       <button
                         onClick={() => void resolve(item, "rejected")}
                         disabled={busy}
-                        className="flex h-8 items-center gap-1.5 rounded-lg border border-[#eaeaea] px-2.5 text-xs font-medium text-[#666] transition-colors hover:bg-[#fafafa] disabled:opacity-50"
+                        className="flex h-8 items-center gap-1.5 rounded-lg border border-[#eaeaea] px-2.5 text-[12.5px] font-medium text-[#666] transition-colors hover:bg-[#fafafa] disabled:opacity-50"
                       >
                         <X className="h-3.5 w-3.5" />
                         Not a contact
@@ -307,7 +341,7 @@ export default function ReviewPage() {
                       <button
                         onClick={() => void resolve(item, "approved")}
                         disabled={busy}
-                        className="flex h-8 items-center gap-1.5 rounded-lg bg-[#0a0a0a] px-3 text-xs font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                        className="btn btn-primary btn-sm transition-opacity hover:opacity-90"
                       >
                         <Check className="h-3.5 w-3.5" />
                         {busy ? "Saving…" : "Add"}
@@ -321,7 +355,7 @@ export default function ReviewPage() {
                     than a separate trip to another page. */}
                 {!resolved && !item.customerId && (
                   <div className="mt-3 border-t border-[#f4f4f4] pt-3">
-                    <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[#999]">
+                    <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#999]">
                       Which customer?
                     </p>
                     <div className="max-w-sm">
@@ -341,7 +375,7 @@ export default function ReviewPage() {
                   <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[#f4f4f4] pt-3 sm:grid-cols-3">
                     {(["name", "designation", "phone"] as const).map((field) => (
                       <div key={field}>
-                        <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-[#999]">
+                        <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#999]">
                           {field === "designation" ? "Title" : field}
                         </label>
                         <input
@@ -358,6 +392,8 @@ export default function ReviewPage() {
             );
           })}
         </div>
+      )}
+        </>
       )}
     </div>
   );
