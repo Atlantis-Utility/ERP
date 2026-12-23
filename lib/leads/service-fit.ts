@@ -81,6 +81,17 @@ const FOOD = ["restaurant", "pizza restaurant", "cafe", "coffee shop", "bakery",
 const has = (list: string[], trade: string) =>
   list.some((t) => trade === t || trade.includes(t) || t.includes(trade));
 
+/**
+ * The customer complaint the sweep stored, if it found one.
+ *
+ * Written as the first line of the description so it survives every list,
+ * export and drawer in the app without any of them needing to know about it.
+ */
+export function quoteFrom(description: string | undefined): string | null {
+  const first = String(description ?? "").split("\n")[0].trim();
+  return /^A customer, .+-star: ".*"$/.test(first) ? first : null;
+}
+
 export interface LeadLike {
   companyName?: string;
   businessType?: string;
@@ -106,6 +117,13 @@ export interface LeadLike {
  */
 export function captureReasons(lead: LeadLike, alsoIn: string[] = []): string[] {
   const out: string[] = [];
+
+  // A complaint outranks everything else here, and is the only line on this
+  // list that somebody actually said. The sweep writes it as the first line
+  // of the description - see lib/leads/complaints.ts.
+  const quote = quoteFrom(lead.description);
+  if (quote) out.push(quote);
+
   const trade = (lead.businessType ?? "").trim();
   const m = /(\d+)\s+Google reviews? at\s+([\d.]+)/i.exec(lead.description ?? "");
   const reviews = Number(m?.[1] ?? 0);

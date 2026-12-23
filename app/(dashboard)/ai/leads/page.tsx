@@ -16,9 +16,9 @@ import {
   type Lead,
   type LeadStatus,
 } from "@/lib/db/leads";
-import { captureReasons, serviceFit, SERVICES, type ServiceKey } from "@/lib/leads/service-fit";
+import { captureReasons, quoteFrom, serviceFit, SERVICES, type ServiceKey } from "@/lib/leads/service-fit";
 import {
-  Phone, Globe, MapPin, Star, UserPlus, Check, X, Sparkles, AlertCircle, Inbox,
+  Phone, Globe, MapPin, Star, UserPlus, Check, X, Sparkles, AlertCircle, Inbox, MessageSquareWarning,
 } from "lucide-react";
 
 /**
@@ -118,6 +118,7 @@ export default function AiLeadsPage() {
   const [town, setTown] = useState("");
   const [trade, setTrade] = useState("");
   const [service, setService] = useState("");
+  const [onlyComplaints, setOnlyComplaints] = useState(false);
 
   const actor = useMemo(
     () => (access.myEmployeeId ? { id: access.myEmployeeId, name: access.myName } : null),
@@ -212,11 +213,12 @@ export default function AiLeadsPage() {
       if (town && (l.city ?? "").trim().toLowerCase() !== town.toLowerCase()) return false;
       if (trade && (l.businessType ?? "").trim().toLowerCase() !== trade.toLowerCase()) return false;
       if (service && !serviceFit(l).some((f) => f.key === service)) return false;
+      if (onlyComplaints && !(l.tags ?? []).includes("phone-complaint")) return false;
       if (lane === "to_call") return l.status === "new";
       if (lane === "contacted") return WORKED.includes(l.status);
       return true;
     });
-  }, [leads, lane, town, trade, service]);
+  }, [leads, lane, town, trade, service, onlyComplaints]);
 
   /** Day groups, newest first, each group's rows alphabetical so a town reads together. */
   const groups = useMemo(() => {
@@ -232,7 +234,14 @@ export default function AiLeadsPage() {
       .map(([key, rows]) => ({
         key,
         label: rows[0] ? dayLabel(rows[0].createdAt) : "Undated",
-        rows: rows.sort((a, b) => a.companyName.localeCompare(b.companyName)),
+        rows: rows.sort((a, b) => {
+          // A documented complaint is the strongest reason to ring, so it
+          // goes to the top of its day rather than wherever the alphabet
+          // happens to put it.
+          const ac = (a.tags ?? []).includes("phone-complaint") ? 0 : 1;
+          const bc = (b.tags ?? []).includes("phone-complaint") ? 0 : 1;
+          return ac - bc || a.companyName.localeCompare(b.companyName);
+        }),
       }));
   }, [visible]);
 
@@ -243,6 +252,7 @@ export default function AiLeadsPage() {
       toCall: leads.filter((l) => l.status === "new").length,
       worked: leads.filter((l) => WORKED.includes(l.status)).length,
       closed: leads.filter((l) => CLOSED.includes(l.status)).length,
+      complaints: leads.filter((l) => (l.tags ?? []).includes("phone-complaint")).length,
     };
   }, [leads]);
 
@@ -311,7 +321,7 @@ export default function AiLeadsPage() {
           ["Found today", counts.today],
           ["Waiting to call", counts.toCall],
           ["Picked up", counts.worked],
-          ["Closed out", counts.closed],
+          ["Complaint on file", counts.complaints],
         ] as const).map(([label, n]) => (
           <div key={label} className="px-4 py-3.5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-fg-muted">{label}</p>
@@ -340,6 +350,18 @@ export default function AiLeadsPage() {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          aria-pressed={onlyComplaints}
+          onClick={() => setOnlyComplaints((v) => !v)}
+          className="segmented-item"
+          title="Only businesses whose own customers said, in the last three years, that the phone goes unanswered"
+        >
+          <MessageSquareWarning className="mr-1 inline h-3.5 w-3.5" />
+          Complaint on file
+          <span className="ml-1.5 tabular-nums opacity-70">{counts.complaints}</span>
+        </button>
 
         <div className="ml-auto flex items-center gap-2">
           <div className="w-44">
@@ -444,6 +466,12 @@ export default function AiLeadsPage() {
                         <div className="flex items-center gap-2">
                           <p className="truncate text-sm font-semibold text-fg">{lead.companyName}</p>
                           {stage && <span className={stage.cls}>{stage.label}</span>}
+                          {(lead.tags ?? []).includes("phone-complaint") && (
+                            <span className="badge badge-rose" title="A customer said so in a Google review">
+                              <MessageSquareWarning className="h-3 w-3" />
+                              Can&apos;t be reached
+                            </span>
+                          )}
                           {lead.priority === "medium" && (
                             <span
                               className="badge badge-brand"
@@ -482,13 +510,19 @@ export default function AiLeadsPage() {
                             </span>
                           ))}
                         </div>
-                        {why[0] && (
-                          <p className="mt-1 text-[12px] text-fg-muted" title={why.join("\n")}>
-                            {why[0]}
-                            {why.length > 1 && (
-                              <span className="text-fg-subtle"> · +{why.length - 1} more</span>
-                            )}
+                        {quoteFrom(lead.description) ? (
+                          <p className="mt-1.5 border-l-2 border-ink-rose/40 pl-2 text-[12.5px] italic text-fg">
+                            {quoteFrom(lead.description)}
                           </p>
+                        ) : (
+                          why[0] && (
+                            <p className="mt-1 text-[12px] text-fg-muted" title={why.join("\n")}>
+                              {why[0]}
+                              {why.length > 1 && (
+                                <span className="text-fg-subtle"> · +{why.length - 1} more</span>
+                              )}
+                            </p>
+                          )
                         )}
                       </div>
 

@@ -34,6 +34,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "crypto";
 import { budget, BudgetSpent, isApifyConfigured, runActor } from "@/lib/apify";
+import { findPhoneComplaints } from "./complaints";
 import type { Lead, LeadPriority } from "@/lib/db/leads";
 import { TERRITORY, VERTICALS } from "./territory";
 
@@ -50,7 +51,37 @@ import { TERRITORY, VERTICALS } from "./territory";
  */
 const COST = {
   place: 0.004,
+  /**
+   * Ten lowest-rated reviews for one place, planned high on purpose.
+   *
+   * Two measured runs disagreed - one implied $0.0014 for ten reviews, the
+   * other $0.007 - because the platform's compute share swamps a run this
+   * small. Planning at the worse of the two means a day can come in under
+   * budget but never over it.
+   */
+  scan: 0.004,
 };
+
+/**
+ * The share of a day's money spent asking whether a business's own customers
+ * say it cannot be reached by phone, rather than on finding more businesses.
+ *
+ * This is the trade the sweep now makes: fewer leads, each with a reason to
+ * ring that is quotable rather than inferred. At 0.4 a day finds roughly a
+ * fifth fewer businesses and checks most of the ones it keeps.
+ */
+const SCAN_SHARE = 0.4;
+
+/**
+ * Below this, scanning is money spent on an empty page.
+ *
+ * Set from the backfill of 23 Dec 2026: 34 sweep leads with 40+ reviews were
+ * scanned and 9 carried a phone complaint, 4 of them recent enough to use.
+ * Every one of those came from a listing with hundreds of reviews - a
+ * business with 20 has not been complained about yet, whatever its phones
+ * are like.
+ */
+const MIN_REVIEWS_TO_SCAN = 40;
 /**
  * What one business costs us.
  *
@@ -190,6 +221,10 @@ export interface ProspectResult {
   alreadyKnown: number;
   existingCustomer: number;
   unusable: number;
+  /** Keepers whose lowest-rated reviews we read. */
+  scanned: number;
+  /** Of those, how many had a customer saying the phone goes unanswered. */
+  complaints: number;
   spentBeforeUsd: number;
   spentAfterUsd: number;
   notes: string[];
@@ -208,6 +243,8 @@ export async function runProspector(
     alreadyKnown: 0,
     existingCustomer: 0,
     unusable: 0,
+    scanned: 0,
+    complaints: 0,
     spentBeforeUsd: 0,
     spentAfterUsd: 0,
     notes,
@@ -238,9 +275,15 @@ export async function runProspector(
 
   const state = await readState();
 
+  // Split the day: most of it finds businesses, the rest asks what their
+  // customers say about reaching them.
+  const scanUsd = dailyUsd * SCAN_SHARE;
+  const placesUsd = dailyUsd - scanUsd;
+  const maxScans = Math.floor(scanUsd / COST.scan);
+
   const places = Math.min(
     MAX_PLACES_PER_DAY,
-    Math.floor(dailyUsd / PER_PLACE),
+    Math.floor(placesUsd / PER_PLACE),
   );
   if (places < QUERIES_PER_RUN) {
     notes.push(
@@ -291,18 +334,17 @@ export async function runProspector(
   }
   result.scraped = found.length;
 
-  /* ── 2. intent: not bought here ───────────────────────────────────────
+  /* ── 2. where intent is, and is not ────────────────────────────
 
-     There is no intent sweep. Reddit keyword search was tried over four
-     runs and cost $0.10 a sweep - two percent of a month's credit - while
-     returning a pixel-art post for "8x8 alternative" and a question about
-     lacrosse goals. The phrases do not match as phrases, and a national
-     forum does not hold Ventura County businesses with phone trouble
-     anyway. That money buys twenty-five more local businesses instead.
+     Not on Reddit. Keyword search there was tried over four runs at $0.10 a
+     sweep - two percent of a month's credit - and returned a pixel-art post
+     for "8x8 alternative" and a question about lacrosse goals. A national
+     forum does not hold Ventura County businesses with phone trouble.
 
-     If intent is wanted later, the place to find it is Google reviews of
-     these same businesses - but `reviewsFilterString` does not filter
-     server-side, so it would have to be paid for unfiltered.             */
+     It is in these businesses' own Google reviews, sorted by LOWEST rating.
+     Sorted by newest it looks empty, which is what the first attempt
+     concluded and got wrong: newest reviews are the five-stars a business
+     asks its happy customers for. See step 5 and lib/leads/complaints.ts. */
 
   /* ── 3. who we already know ───────────────────────────────────────────── */
 
@@ -375,6 +417,8 @@ export async function runProspector(
   const now = new Date().toISOString();
   const rows: { id: string; status: string; updated_at: string; data: Lead }[] = [];
   const seenThisRun = new Set<string>();
+  /** Keeper -> the listing it came from, for the complaint scan below. */
+  const placeOf = new Map<string, { placeId: string; reviews: number }>();
 
   for (const p of found) {
     const name = String(p.title ?? "").trim();
@@ -408,10 +452,9 @@ export async function runProspector(
     seenThisRun.add(phoneKey);
     seenThisRun.add(nameKey);
 
-    // Fit only. Nothing here knows whether this business is unhappy with its
-    // phones - that is what the intent sweep is for, and it does not match
-    // back to a local business. A lead from this sweep is a good-shaped
-    // stranger, and is scored and described as exactly that.
+    // Fit, scored from the listing alone. A complaint found in step 5
+    // overrides this: somebody whose customers say the phone goes unanswered
+    // is worth ringing whether or not they have a website.
     let score = 0;
     if (p.website) score += 2;
     if ((p.reviewsCount ?? 0) >= 10) score += 1;
@@ -453,6 +496,48 @@ export async function runProspector(
     };
 
     rows.push({ id: lead.id, status: lead.status, updated_at: now, data: lead });
+    if (p.placeId) placeOf.set(lead.id, { placeId: p.placeId, reviews: p.reviewsCount ?? 0 });
+  }
+
+  /* ── 5. intent: what their customers say about reaching them ──────────── */
+
+  // Keepers only, busiest first. A business with more reviews is likelier to
+  // have attracted a one-star, so the same money buys more answers.
+  const scanTargets = rows
+    .map((r) => ({ row: r, place: placeOf.get(r.id) }))
+    .filter((t): t is { row: typeof rows[number]; place: { placeId: string; reviews: number } } =>
+      Boolean(t.place) && t.place!.reviews >= MIN_REVIEWS_TO_SCAN)
+    .sort((a, b) => b.place.reviews - a.place.reviews)
+    .slice(0, maxScans);
+
+  if (scanTargets.length > 0) {
+    try {
+      const complaints = await findPhoneComplaints(scanTargets.map((t) => t.place.placeId));
+      result.scanned = scanTargets.length;
+      result.complaints = complaints.size;
+
+      for (const t of scanTargets) {
+        const c = complaints.get(t.place.placeId);
+        if (!c) continue;
+        const lead = t.row.data;
+        // The quote leads the description: it is the reason to ring, and the
+        // caller should see it before the fit reasoning underneath it.
+        lead.description = [
+          `A customer, ${c.when || "undated"}, ${c.stars}-star: "${c.quote}"`,
+          "",
+          lead.description ?? "",
+        ].join("\n").trim();
+        lead.priority = "high";
+        lead.tags = [...(lead.tags ?? []), "phone-complaint"];
+        lead.nextStep = "Open with the review - they already know this is a problem";
+      }
+    } catch (err) {
+      // A failed scan costs the day its intent, not its leads. The rows are
+      // built and about to be written either way.
+      notes.push(
+        `Could not read reviews: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 
   if (!opts.dryRun && rows.length) {
@@ -472,6 +557,13 @@ export async function runProspector(
   const after = await budget();
   result.spentAfterUsd = after.spentUsd;
   result.ran = true;
+
+  if (result.scanned > 0) {
+    notes.push(
+      `Read the lowest-rated reviews of ${result.scanned} keeper${result.scanned === 1 ? "" : "s"}; ` +
+        `${result.complaints} had a customer saying the phone goes unanswered.`,
+    );
+  }
 
   notes.push(
     `Spent $${(after.spentUsd - before.spentUsd).toFixed(3)} this run; ` +
