@@ -32,6 +32,8 @@ import {
   StickyNote,
   Target,
   Boxes,
+  Sparkles,
+  Bot,
 } from "lucide-react";
 
 interface NavItem {
@@ -65,6 +67,17 @@ const navSections: { label: string; items: NavItem[] }[] = [
       // places for a reply to go missing. The route stays live and
       // grantable, like the others taken out below.
       { label: "Quick Access", href: "/quick-access", icon: Zap        },
+    ],
+  },
+  // What the nightly agents produced, kept together and away from the pages
+  // that hold the data they wrote into. Both are queues a person works
+  // through, not databases to search: the sweep's leads and the drafted
+  // customer replies.
+  {
+    label: "AI",
+    items: [
+      { label: "AI Leads",      href: "/ai/leads",   icon: Sparkles },
+      { label: "Support Agent", href: "/ai/support", icon: Bot      },
     ],
   },
   // Back after being switched off for the two months the API user had no

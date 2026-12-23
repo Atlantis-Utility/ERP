@@ -32,6 +32,14 @@ export const NAV_PAGES: NavPage[] = [
   { href: "/leads",           label: "Leads",     section: "Sales" },
   { href: "/leads/campaigns", label: "Campaigns", section: "Sales" },
 
+  // The nightly agents' own surfaces, granted apart from the data behind
+  // them: /ai/leads is what the Apify sweep found, /ai/support is the
+  // replies the mailbox agent drafted. Someone can be given the sweep's
+  // call queue without the whole twenty-thousand-row lead database, and the
+  // drafted replies without the contact-approval queue on /review.
+  { href: "/ai/leads",      label: "AI Leads",      section: "AI" },
+  { href: "/ai/support",    label: "Support Agent", section: "AI" },
+
   { href: "/customers",     label: "Customers",     section: "Customers"   },
   { href: "/billing",       label: "Billing",       section: "Customers"   },
   { href: "/contacts",      label: "Contacts",      section: "Customers"   },

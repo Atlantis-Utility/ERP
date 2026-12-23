@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import Header from "@/components/layout/Header";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import Select from "@/components/ui/Select";
@@ -8,9 +9,8 @@ import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { useToast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import type { ReviewItem, ReviewStatus } from "@/lib/db/email-intel";
-import SupportDrafts from "@/components/review/SupportDrafts";
 import {
-  Check, X, Mail, Building2, Phone, BriefcaseBusiness, Inbox, AlertCircle, Pencil,
+  Check, X, Mail, Building2, Phone, BriefcaseBusiness, Inbox, AlertCircle, Pencil, ArrowRight,
 } from "lucide-react";
 
 /**
@@ -60,8 +60,6 @@ export default function ReviewPage() {
   const [edits, setEdits] = useState<Record<string, Partial<ReviewItem["proposed"]>>>({});
   const [chosenCustomer, setChosenCustomer] = useState<Record<string, string>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [view, setView] = useState<"suggestions" | "drafts">("suggestions");
-  const [draftCount, setDraftCount] = useState(0);
 
   const load = useCallback(
     async (fresh = false) => {
@@ -169,13 +167,19 @@ export default function ReviewPage() {
       <Header
         title="Review"
         subtitle={
-          pendingCount + draftCount > 0
-            ? `${pendingCount + draftCount} thing${pendingCount + draftCount === 1 ? "" : "s"} from your mailbox waiting on you`
+          pendingCount > 0
+            ? `${pendingCount} thing${pendingCount === 1 ? "" : "s"} from your mailbox waiting on you`
             : "What the nightly mailbox pass needs a human decision on"
         }
         actions={
           <div className="flex items-center gap-2">
-            <div className={`w-36 ${view === "suggestions" ? "" : "hidden"}`}>
+            {/* The drafted replies moved to their own page on 2026-12-23.
+                This link is for the habit of looking here first. */}
+            <Link href="/ai/support" className="btn btn-plain btn-sm">
+              Drafted replies
+              <ArrowRight />
+            </Link>
+            <div className="w-36">
               <Select
                 value={status}
                 onChange={(v) => setStatus(v as ReviewStatus | "all")}
@@ -192,37 +196,6 @@ export default function ReviewPage() {
         }
       />
 
-      <div className="mb-5 flex items-center gap-1 border-b border-[#eaeaea]" role="tablist">
-        {([
-          ["suggestions", "Suggestions", pendingCount],
-          ["drafts", "Drafted replies", draftCount],
-        ] as const).map(([key, label, count]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={view === key}
-            onClick={() => setView(key)}
-            className={`-mb-px flex h-9 items-center gap-1.5 border-b-2 px-3 text-[13px] font-medium transition-colors ${
-              view === key
-                ? "border-[#0070f3] text-[#0a0a0a]"
-                : "border-transparent text-[#666] hover:text-[#0a0a0a]"
-            }`}
-          >
-            {label}
-            {count > 0 && (
-              <span className="rounded-full bg-[#f0f0f0] px-1.5 text-[11px] font-semibold tabular-nums text-[#555]">
-                {count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {view === "drafts" && <SupportDrafts onCountChange={setDraftCount} />}
-
-      {view === "suggestions" && (
-        <>
       {loadError && (
         <div className="mb-4 flex items-start gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#b91c1c]" />
@@ -392,8 +365,6 @@ export default function ReviewPage() {
             );
           })}
         </div>
-      )}
-        </>
       )}
     </div>
   );
