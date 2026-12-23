@@ -6,14 +6,22 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
 import ExportMenu from "@/components/ui/ExportMenu";
 import Tooltip from "@/components/ui/Tooltip";
-import { getAvatarColor, getInitials, getErrorMessage } from "@/lib/utils";
+import { getErrorMessage } from "@/lib/utils";
+import PersonAvatar from "@/components/ui/PersonAvatar";
 import {
   Plus,
   CalendarDays,
   LayoutGrid,
+  Redo2,
+  Search,
+  Undo2,
   Clock,
   ExternalLink,
   CheckCircle2,
+  CircleAlert,
+  Circle,
+  CircleCheck,
+  GripVertical,
   Video,
   FolderKanban,
   Flag,
@@ -36,10 +44,12 @@ import { PHASE_DEFS } from "@/components/projects/ProjectPhases";
 /* ─── constants ─────────────────────────────────────────────────────── */
 
 // "done" is intentionally excluded: completed items live in the Completed tab, not the board.
-const COLUMNS: { id: KanbanColumn; label: string; dot: string }[] = [
-  { id: "backlog", label: "Backlog", dot: "#999" },
-  { id: "in-progress", label: "In Progress", dot: "#0070f3" },
-  { id: "review", label: "In Review", dot: "#f59e0b" },
+// The portal's board (../SMS, app/(dashboard)/tasks/page.tsx): the column
+// name is a tinted pill, not a dot and a label.
+const COLUMNS: { id: KanbanColumn; label: string; tone: string }[] = [
+  { id: "backlog", label: "Backlog", tone: "bg-fill-strong text-fg" },
+  { id: "in-progress", label: "In progress", tone: "bg-brand-tint text-brand-strong" },
+  { id: "review", label: "Review", tone: "bg-tint-amber text-ink-amber" },
 ];
 
 // Ticket status <-> board column. Both directions live here so a ticket card
@@ -69,17 +79,17 @@ const PLATFORM_CONFIG: Record<string, { label: string; color: string; bg: string
   "in-person": { label: "In Person", color: "#b45309", bg: "#fffbeb", letter: "📍" },
 };
 
-const PRIORITY_DOT: Record<string, string> = {
-  high: "bg-[#ef4444]",
-  medium: "bg-[#f59e0b]",
-  low: "bg-[#22c55e]",
+const PRIORITY: Record<string, { label: string; className: string }> = {
+  high: { label: "High", className: "bg-tint-rose text-ink-rose" },
+  medium: { label: "Medium", className: "bg-tint-amber text-ink-amber" },
+  low: { label: "Low", className: "bg-fill-strong text-fg-muted" },
 };
 
 const TYPE_BADGE: Record<string, string> = {
-  task: "bg-[#f5f5f5] text-[#666]",
-  meeting: "bg-[#eff6ff] text-[#2563eb]",
-  project: "bg-[#f0fdf4] text-[#16a34a]",
-  ticket: "bg-[#fef3c7] text-[#b45309]",
+  task: "bg-fill text-fg-muted",
+  meeting: "bg-tint-blue text-ink-blue",
+  project: "bg-tint-green text-ink-green",
+  ticket: "bg-tint-amber text-ink-amber",
 };
 
 /* ─── helpers ────────────────────────────────────────────────────────── */
@@ -87,12 +97,6 @@ const TYPE_BADGE: Record<string, string> = {
 function todayString() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function formatShortDate(dateStr: string): string {
-  if (!dateStr) return "-";
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function formatTime(timeStr: string): string {
@@ -126,11 +130,11 @@ function PlatformBadge({ platform }: { platform: string }) {
   if (!cfg) return null;
   return (
     <span
-      className="inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full"
+      className="inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
       style={{ backgroundColor: cfg.bg, color: cfg.color }}
     >
       <span
-        className="w-3.5 h-3.5 rounded-full text-white flex items-center justify-center text-[7px] font-bold shrink-0"
+        className="w-3.5 h-3.5 rounded-full text-white flex items-center justify-center text-[11px] font-bold shrink-0"
         style={{ backgroundColor: cfg.color }}
       >
         {cfg.letter === "📍" ? "📍" : cfg.letter}
@@ -140,6 +144,28 @@ function PlatformBadge({ platform }: { platform: string }) {
   );
 }
 
+/**
+ * One card on the board, laid out like the portal's (../SMS,
+ * app/(dashboard)/tasks/page.tsx): a grip, the title, then a hairline and a
+ * footer that answers "when" on the left and "who" on the right.
+ *
+ * The ERP's board carries four kinds of card, not one - tasks, meetings,
+ * projects and tickets - so the type badge, the progress bar and the
+ * meeting row have no counterpart over there. They sit between the title
+ * and the hairline, in the portal's chips rather than their own styles.
+ */
+function dueLabel(card: KanbanCard, today: string): { text: string; tone: "done" | "none" | "late" | "set" } {
+  if (card.column === "done") return { text: "Completed", tone: "done" };
+  const raw = card.type === "meeting" && card.meetingDate ? card.meetingDate : card.dueDate;
+  if (card.dueDateTbd || !raw) return { text: "No date", tone: "none" };
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T00:00:00`) : new Date(raw);
+  if (Number.isNaN(due.getTime())) return { text: raw, tone: "set" };
+  const short = due.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (raw < today) return { text: `Overdue \u00b7 ${short}`, tone: "late" };
+  if (raw === today) return { text: "Today", tone: "set" };
+  return { text: due.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), tone: "set" };
+}
+
 function Card({
   card,
   onDragStart,
@@ -147,6 +173,7 @@ function Card({
   isDragging,
   isReadOnly = false,
   onClick,
+  onToggleDone,
 }: {
   card: KanbanCard;
   onDragStart: (e: React.DragEvent<HTMLDivElement>) => void;
@@ -154,9 +181,13 @@ function Card({
   isDragging: boolean;
   isReadOnly?: boolean;
   onClick?: () => void;
+  /** Given, the card's leading glyph becomes a tick that finishes it. */
+  onToggleDone?: () => void;
 }) {
   const TODAY = todayString();
-  const isOverdue = !card.dueDateTbd && card.dueDate && card.dueDate < TODAY && card.column !== "done";
+  const due = dueLabel(card, TODAY);
+  const done = card.column === "done";
+  const priority = PRIORITY[card.priority] ?? PRIORITY.low;
   const ticketId = card.id.startsWith("ticket-") ? card.id.slice("ticket-".length) : null;
   const isNewTicket = ticketId !== null && isTicketUnread(ticketId);
 
@@ -165,156 +196,168 @@ function Card({
       draggable={!isReadOnly}
       onDragStart={isReadOnly ? undefined : onDragStart}
       onDragEnd={isReadOnly ? undefined : onDragEnd}
-      onClick={onClick}
-      className={`group bg-white rounded-xl border p-3.5 transition-all select-none ${
-        onClick ? "cursor-pointer" : isReadOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing"
-      } ${
-        isDragging
-          ? "opacity-40 scale-[0.97] shadow-lg"
-          : isOverdue
-            ? "border-[#fecaca] hover:border-[#f87171] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
-            : isReadOnly
-              ? "border-[#d1fae5] bg-[#f0fdf4] hover:border-[#6ee7b7] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
-              : "border-[#eaeaea] hover:border-[#c9c9c9] hover:shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+      className={`group relative bg-surface border border-line rounded-[14px] shadow-xs transition-[box-shadow,border-color,opacity] select-none hover:shadow-sm hover:border-line-strong ${
+        isDragging ? "opacity-40" : ""
       }`}
     >
-      {/* Type badge + priority dot */}
-      <div className="flex items-center justify-between mb-2.5">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`text-[9px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full ${TYPE_BADGE[card.type] ?? TYPE_BADGE.task}`}
-          >
-            {card.type}
+      {/* The tick sits over the grip rather than beside it: a card's left
+          edge is where the eye already goes, and an extra control in the
+          row would push the title along on every card to serve a click
+          most cards never get. The grip fades out as the tick fades in. */}
+      {onToggleDone && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onToggleDone(); }}
+          data-tip={done ? "Reopen" : "Mark as done"}
+          aria-label={done ? "Reopen this card" : "Mark this card as done"}
+          aria-pressed={done}
+          className={`absolute left-3.5 top-[18px] z-10 w-4 h-4 flex items-center justify-center rounded-full transition-opacity ${
+            done ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          }`}
+        >
+          {done
+            ? <CircleCheck className="w-4 h-4 text-surface fill-ink-green" />
+            : <Circle className="w-4 h-4 text-fg-muted hover:text-ink-green" />}
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={onClick}
+        className={`w-full text-left px-3.5 pt-3.5 pb-3 flex gap-2.5 ${
+          onClick ? "cursor-pointer" : isReadOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing"
+        }`}
+      >
+        {done ? (
+          // The tick above draws the mark; this only holds its place.
+          <span className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
+        ) : (
+          <GripVertical
+            className={`w-4 h-4 mt-0.5 shrink-0 text-fg-subtle transition-opacity ${
+              onToggleDone ? "group-hover:opacity-0" : "group-hover:text-fg-muted"
+            } ${isReadOnly ? "" : "cursor-grab"}`}
+            aria-hidden
+          />
+        )}
+
+        <span className={`min-w-0 flex-1 ${done ? "opacity-60" : ""}`}>
+          <span className={`block text-[14.5px] font-bold leading-snug text-fg ${done ? "line-through decoration-fg-subtle" : ""}`}>
+            {card.title}
           </span>
-          {isNewTicket && (
-            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-[#dcfce7] text-[#16a34a]">New</span>
+
+          {card.description && (
+            <span className="text-[12.5px] text-fg-muted mt-1 line-clamp-2 break-words">{card.description}</span>
           )}
-        </div>
-        <span
-          className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[card.priority]}`}
-          data-tip={`${card.priority} priority`}
-        />
-      </div>
 
-      {/* Title */}
-      <p className="text-[13px] font-semibold text-[#0a0a0a] leading-snug mb-1.5 group-hover:text-[#0070f3] transition-colors">
-        {card.title}
-      </p>
+          {/* A project carries how far along it is. */}
+          {card.type === "project" && card.progress !== undefined && (
+            <span className="block mt-2.5">
+              <span className="block text-[11.5px] text-fg-muted mb-1">{card.progress}% complete</span>
+              <span className="block h-1 bg-fill rounded-full overflow-hidden">
+                <span
+                  className={`block h-full rounded-full ${done ? "bg-ink-green" : "bg-brand"}`}
+                  style={{ width: `${card.progress}%` }}
+                />
+              </span>
+            </span>
+          )}
 
-      {/* Description */}
-      {card.description && (
-        <p className="text-[11px] text-[#999] leading-relaxed line-clamp-2 mb-2.5">{card.description}</p>
-      )}
+          {/* A meeting carries where and when. */}
+          {card.type === "meeting" && card.platform && (
+            <span className="flex items-center gap-1.5 flex-wrap mt-2.5">
+              <PlatformBadge platform={card.platform} />
+              {card.meetingTime && (
+                <span className="text-[11.5px] text-fg-muted">
+                  {formatTime(card.meetingTime)} \u00b7 {card.duration}min
+                </span>
+              )}
+            </span>
+          )}
 
-      {/* Project progress bar */}
-      {card.type === "project" && card.progress !== undefined && (
-        <div className="mb-2.5">
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[10px] text-[#999]">{card.progress}% complete</span>
-          </div>
-          <div className="h-1 bg-[#f1f1f1] rounded-full overflow-hidden">
-            <div
-              className={`h-full rounded-full ${card.column === "done" ? "bg-[#22c55e]" : "bg-[#0070f3]"}`}
-              style={{ width: `${card.progress}%` }}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Meeting row */}
-      {card.type === "meeting" && card.platform && (
-        <div className="flex items-center justify-between mb-2.5 flex-wrap gap-1">
-          <div className="flex items-center gap-1.5">
-            <PlatformBadge platform={card.platform} />
-            {card.meetingTime && (
-              <span className="text-[10px] text-[#666]">
-                {formatTime(card.meetingTime)} · {card.duration}min
+          <span className="flex flex-wrap items-center gap-1.5 mt-2.5">
+            <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold ${TYPE_BADGE[card.type] ?? TYPE_BADGE.task}`}>
+              {card.type}
+            </span>
+            {isNewTicket && (
+              <span className="inline-flex items-center h-6 px-2.5 rounded-full text-[12px] font-semibold bg-tint-green text-ink-green">New</span>
+            )}
+            {card.tags.slice(0, 3).map((tag) => (
+              <span key={tag} className="inline-flex items-center h-6 px-2.5 rounded-full border border-line text-[12px] font-semibold text-fg">
+                {tag}
+              </span>
+            ))}
+            {card.tags.length > 3 && <span className="text-[11px] text-fg-muted">+{card.tags.length - 3}</span>}
+            {!done && (
+              <span className={`inline-flex items-center h-6 px-2 rounded-md text-[12px] font-semibold ${priority.className}`}>
+                {priority.label}
               </span>
             )}
-          </div>
-          {card.meetingUrl && (
-            <a
-              href={card.meetingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="text-[10px] font-medium text-[#0070f3] hover:underline flex items-center gap-0.5 shrink-0"
-            >
-              Join <ExternalLink className="w-2.5 h-2.5" />
-            </a>
-          )}
-        </div>
-      )}
+          </span>
+        </span>
+      </button>
 
-      {/* Tags */}
-      {card.tags.length > 0 && (
-        <div className="flex flex-wrap gap-1 mb-2.5">
-          {card.tags.map((tag) => (
-            <span key={tag} className="text-[9px] font-medium px-1.5 py-0.5 bg-[#f5f5f5] text-[#666] rounded-full">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Footer */}
-      <div className="flex items-center justify-between pt-2.5 border-t border-[#f5f5f5]">
+      <div className={`mx-3.5 border-t border-line-soft py-2.5 flex items-center gap-2.5 ${done ? "opacity-60" : ""}`}>
         <span
-          className={`text-[10px] flex items-center gap-1 ${isOverdue ? "text-[#dc2626] font-medium" : "text-[#999]"}`}
+          className={`inline-flex items-center gap-1.5 text-[12.5px] ${
+            due.tone === "late" ? "text-ink-rose font-semibold"
+            : due.tone === "set" ? "text-fg font-semibold"
+            : "text-fg-muted"
+          }`}
         >
-          <Clock className="w-3 h-3 shrink-0" />
-          {card.type === "meeting" && card.meetingDate
-            ? formatShortDate(card.meetingDate)
-            : card.dueDateTbd
-              ? "TBD"
-              : formatShortDate(card.dueDate)}
-          {isOverdue && " · Overdue"}
+          {due.tone === "late" && <CircleAlert className="w-3.5 h-3.5 text-surface fill-ink-rose" />}
+          {due.tone === "set" && <CalendarDays className="w-3.5 h-3.5 text-fg-muted" />}
+          {due.tone === "none" && <Clock className="w-3.5 h-3.5 text-fg-muted" />}
+          {due.text}
         </span>
 
-        <div className="flex items-center gap-1.5">
-          {card.type === "project" && card.projectId && (
-            <Link
-              href={`/projects/${card.projectId}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-[10px] text-[#999] hover:text-[#0070f3] transition-colors flex items-center gap-0.5"
-              title="View project"
-            >
-              <FolderKanban className="w-3 h-3" />
-            </Link>
-          )}
-          {card.type === "ticket" && card.ticketId && (
-            <Link
-              href={`/tickets/${card.ticketId}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-[10px] text-[#999] hover:text-[#0070f3] transition-colors flex items-center gap-0.5"
-              title="View ticket"
-            >
-              <LifeBuoy className="w-3 h-3" />
-            </Link>
-          )}
-          <div className="flex -space-x-1">
-            {card.assignees.slice(0, 3).map((name) => {
-              const c = getAvatarColor(name);
-              return (
-                <Tooltip key={name} label={name}>
-                  <div
-                    className={`w-5 h-5 rounded-full ${c.bg} ${c.text} border-2 border-white flex items-center justify-center`}
-                  >
-                    <span className="text-[8px] font-semibold">{getInitials(name)}</span>
-                  </div>
-                </Tooltip>
-              );
-            })}
+        {card.type === "meeting" && card.meetingUrl && (
+          <a
+            href={card.meetingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-brand-strong hover:underline shrink-0"
+          >
+            Join <ExternalLink className="w-3 h-3" />
+          </a>
+        )}
+        {card.type === "project" && card.projectId && (
+          <Link
+            href={`/projects/${card.projectId}`}
+            onClick={(e) => e.stopPropagation()}
+            className="text-fg-muted hover:text-brand-strong"
+            data-tip="Open the project"
+            aria-label="Open the project"
+          >
+            <FolderKanban className="w-3.5 h-3.5" />
+          </Link>
+        )}
+        {card.type === "ticket" && card.ticketId && (
+          <Link
+            href={`/tickets/${card.ticketId}`}
+            onClick={(e) => e.stopPropagation()}
+            className="text-fg-muted hover:text-brand-strong"
+            data-tip="Open the ticket"
+            aria-label="Open the ticket"
+          >
+            <LifeBuoy className="w-3.5 h-3.5" />
+          </Link>
+        )}
+
+        {card.assignees.length > 0 && (
+          <span className="ml-auto flex items-center -space-x-1 shrink-0">
+            {card.assignees.slice(0, 3).map((name) => (
+              <PersonAvatar key={name} name={name} size="xs" className="ring-2 ring-surface" />
+            ))}
             {card.assignees.length > 3 && (
               // The rest by name, rather than a count you can't resolve.
               <Tooltip label={card.assignees.slice(3)}>
-                <div className="w-5 h-5 rounded-full bg-[#f1f1f1] border-2 border-white flex items-center justify-center">
-                  <span className="text-[8px] text-[#666] font-semibold">+{card.assignees.length - 3}</span>
-                </div>
+                <span className="w-5 h-5 rounded-full bg-fill-strong ring-2 ring-surface flex items-center justify-center">
+                  <span className="text-[11px] text-fg-muted font-semibold">+{card.assignees.length - 3}</span>
+                </span>
               </Tooltip>
             )}
-          </div>
-        </div>
+          </span>
+        )}
       </div>
     </div>
   );
@@ -339,7 +382,7 @@ export default function TasksPage() {
   const [cards, setCards] = useState<KanbanCard[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const { tickets } = useUnifiedTickets();
-  const { isMine, ownsProject, myName, seesAll } = useVisibility();
+  const { ownsProject, myName, seesAll, canSeeTask, canEditTask } = useVisibility();
   const myEmployeeId = useCurrentEmployeeId();
   const notifiedDeadlines = useRef<Set<string>>(new Set());
   const [view, setView] = useState<View>("board");
@@ -390,13 +433,13 @@ export default function TasksPage() {
     if (!taskId) return;
     // Deep links respect visibility too, so pasting a card id doesn't open
     // someone else's task.
-    const card = cards.find((c) => c.id === taskId && isMine(c.assignees));
+    const card = cards.find((c) => c.id === taskId && canSeeTask(c));
     if (card) {
       setSelectedCard(card);
       setDetailOpen(true);
       router.replace("/tasks");
     }
-  }, [cards, searchParams, router, isMine]);
+  }, [cards, searchParams, router, canSeeTask]);
 
   useEffect(() => {
     // projects already cached by projects/page.tsx under "sc:projects"
@@ -508,9 +551,17 @@ export default function TasksPage() {
     ]),
   });
 
-  const visibleCards = syncedCards.filter((c) => isMine(c.assignees));
+  // Tasks are private: yours, shared with you, or a thread you were copied
+  // on - and never "everything, because you're an administrator". The same
+  // five clauses are enforced in the database
+  // (supabase/migration-task-visibility.sql), so this filter decides what is
+  // worth rendering, not what is allowed.
+  const visibleCards = syncedCards.filter((c) => canSeeTask(c));
   const visibleProjects = projects.filter((p) => ownsProject(p));
-  const visibleTickets = tickets.filter((t) => isMine([t.assigneeName]));
+  // Tickets are the deliberate exception: everyone sees every ticket card,
+  // assigned or not. Triage is shared work, and a ticket nobody can see is a
+  // ticket nobody answers.
+  const visibleTickets = tickets;
 
   // Project-derived cards (live from Firestore via subscribeProjects)
   const projectCards: KanbanCard[] = visibleProjects.map((p) => {
@@ -647,13 +698,27 @@ export default function TasksPage() {
     { key: "mine", label: "My Tasks" },
   ];
 
+  /* ─── undo / redo ──────────────────────────────────────────────────
+     Only column moves are recorded: those are the changes a slip of the
+     hand makes - a card dropped in the wrong list, a tick hit by mistake -
+     and the ones with an exact inverse. Edits made in the drawer have
+     their own form and their own Cancel, so folding them in here would
+     promise an undo this stack can't honestly give. The history is
+     per-session on purpose: an undo that outlives the page would start
+     reversing moves somebody else has since built on.  */
+  type Move = { id: string; title: string; from: KanbanColumn; to: KanbanColumn };
+  const [history, setHistory] = useState<Move[]>([]);
+  const [historyAt, setHistoryAt] = useState(0); // how many of them are applied
+  const canUndo = historyAt > 0;
+  const canRedo = historyAt < history.length;
+
   /* ─── drag & drop ──────────────────────────────────────────────── */
   function handleDragStart(e: React.DragEvent<HTMLDivElement>, id: string) {
     e.dataTransfer.setData("cardId", id);
     e.dataTransfer.effectAllowed = "move";
     setDraggingId(id);
   }
-  function handleDragOver(e: React.DragEvent<HTMLDivElement>, col: KanbanColumn) {
+  function handleDragOver(e: React.DragEvent<HTMLElement>, col: KanbanColumn) {
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
     setDragOverCol(col);
@@ -665,10 +730,21 @@ export default function TasksPage() {
     done: "completed",
   };
 
-  function handleDrop(e: React.DragEvent<HTMLDivElement>, col: KanbanColumn) {
-    e.preventDefault();
-    const id = e.dataTransfer.getData("cardId");
-    if (id) {
+  // Moving a card is no longer only something a drag does - the tick on the
+  // card marks it done in one click - so the three cases (a project, a
+  // ticket whose column is derived from the ticket itself, a plain task)
+  // live here rather than inside the drop handler.
+  function moveCard(id: string, col: KanbanColumn, record = true) {
+    if (record) {
+      const card = allCards.find((c) => c.id === id);
+      if (!card || card.column === col) return;
+      const move: Move = { id, title: card.title, from: card.column, to: col };
+      // A fresh move after an undo drops the moves that were ahead of it,
+      // the way every undo stack does: there is no longer one timeline.
+      setHistory((h) => [...h.slice(0, historyAt), move]);
+      setHistoryAt((n) => n + 1);
+    }
+    {
       if (id.startsWith("proj-")) {
         const projectId = id.slice(5);
         updateProject(projectId, { status: COL_TO_STATUS[col] }).catch((err) =>
@@ -703,6 +779,41 @@ export default function TasksPage() {
         );
       }
     }
+  }
+
+  function undoMove() {
+    if (!canUndo) return;
+    const m = history[historyAt - 1];
+    setHistoryAt((n) => n - 1);
+    moveCard(m.id, m.from, false);
+  }
+  function redoMove() {
+    if (!canRedo) return;
+    const m = history[historyAt];
+    setHistoryAt((n) => n + 1);
+    moveCard(m.id, m.to, false);
+  }
+
+  // Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z, except while typing: the search box and
+  // the drawers have their own undo, and stealing it there would be worse
+  // than not offering one.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key.toLowerCase() !== "z" || !(e.ctrlKey || e.metaKey)) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault();
+      if (e.shiftKey) redoMove();
+      else undoMove();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  function handleDrop(e: React.DragEvent<HTMLElement>, col: KanbanColumn) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData("cardId");
+    if (id) moveCard(id, col);
     setDraggingId(null);
     setDragOverCol(null);
   }
@@ -726,10 +837,34 @@ export default function TasksPage() {
   return (
     <div>
       <Header
-        title="Task Board"
-        subtitle="Tasks, meetings, and projects across your team"
+        title="Tasks"
+        subtitle="What is on, who has it, and what is overdue"
         actions={
           <>
+            {/* Undo sits next to the controls that cause the moves, not in a
+                menu: the moment you want it is the moment after the slip. */}
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={undoMove}
+                disabled={!canUndo}
+                data-tip={canUndo ? `Undo moving "${history[historyAt - 1].title}"` : "Nothing to undo"}
+                aria-label="Undo the last move"
+                className="btn btn-ghost btn-sm btn-icon"
+              >
+                <Undo2 />
+              </button>
+              <button
+                type="button"
+                onClick={redoMove}
+                disabled={!canRedo}
+                data-tip={canRedo ? `Redo moving "${history[historyAt].title}"` : "Nothing to redo"}
+                aria-label="Redo the last undone move"
+                className="btn btn-ghost btn-sm btn-icon"
+              >
+                <Redo2 />
+              </button>
+            </div>
             <ExportMenu data={exportData} disabled={visibleCards.length === 0} />
             <div className="flex items-center gap-2">
               <button
@@ -737,9 +872,9 @@ export default function TasksPage() {
                   setDefaultCol(undefined);
                   setMeetingDrawerOpen(true);
                 }}
-                className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-xs font-medium text-[#444] px-3 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+                className="btn btn-secondary btn-sm"
               >
-                <Video className="w-3.5 h-3.5" />
+                <Video />
                 Schedule
               </button>
               <button
@@ -747,10 +882,10 @@ export default function TasksPage() {
                   setDefaultCol(undefined);
                   setTaskDrawerOpen(true);
                 }}
-                className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-xs font-medium px-3 py-2 rounded-lg hover:bg-[#333] transition-colors"
+                className="btn btn-primary btn-sm"
               >
-                <Plus className="w-3.5 h-3.5" />
-                New Task
+                <Plus />
+                New task
               </button>
             </div>
           </>
@@ -762,7 +897,7 @@ export default function TasksPage() {
         <div className="bg-white border border-[#fde68a] rounded-xl px-4 py-3 mb-5 flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-1.5 shrink-0">
             <CalendarDays className="w-3.5 h-3.5 text-[#b45309]" />
-            <span className="text-xs font-semibold text-[#b45309]">Today</span>
+            <span className="text-[12.5px] font-semibold text-[#b45309]">Today</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {todayMeetings.map((m) => {
@@ -774,22 +909,22 @@ export default function TasksPage() {
                 >
                   {cfg && (
                     <span
-                      className="w-3.5 h-3.5 rounded-full text-white text-[8px] font-bold flex items-center justify-center shrink-0"
+                      className="w-3.5 h-3.5 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0"
                       style={{ backgroundColor: cfg.color }}
                     >
                       {cfg.letter === "📍" ? "📍" : cfg.letter}
                     </span>
                   )}
-                  <span className="text-xs font-medium text-[#0a0a0a] truncate">{m.title}</span>
+                  <span className="text-[12.5px] font-medium text-[#0a0a0a] truncate">{m.title}</span>
                   {m.meetingTime && (
-                    <span className="text-[10px] text-[#666] shrink-0">{formatTime(m.meetingTime)}</span>
+                    <span className="text-[11px] text-[#666] shrink-0">{formatTime(m.meetingTime)}</span>
                   )}
                   {m.meetingUrl && (
                     <a
                       href={m.meetingUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[10px] font-semibold text-[#0070f3] hover:underline flex items-center gap-0.5"
+                      className="text-[11px] font-semibold text-[#0070f3] hover:underline flex items-center gap-0.5"
                     >
                       Join <ExternalLink className="w-2.5 h-2.5" />
                     </a>
@@ -802,24 +937,16 @@ export default function TasksPage() {
       )}
 
       {/* ── Stats row ───────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 sm:flex sm:items-center gap-px bg-[#f0f0f0] border border-[#eaeaea] rounded-xl mb-5 overflow-hidden">
+      <div className="card grid grid-cols-2 sm:grid-cols-4 sm:flex sm:items-center gap-px bg-line mb-5 overflow-hidden">
         {[
-          { value: statsOverdue, label: "Overdue", valueColor: statsOverdue > 0 ? "text-[#ef4444]" : "text-[#0a0a0a]" },
-          {
-            value: statsDueToday,
-            label: "Due Today",
-            valueColor: statsDueToday > 0 ? "text-[#f59e0b]" : "text-[#0a0a0a]",
-          },
-          { value: statsInProgress, label: "In Progress", valueColor: "text-[#0070f3]" },
-          {
-            value: statsMeetingsToday,
-            label: "Meetings Today",
-            valueColor: statsMeetingsToday > 0 ? "text-[#5c5fc9]" : "text-[#0a0a0a]",
-          },
+          { value: statsOverdue, label: "Overdue", valueColor: statsOverdue > 0 ? "text-ink-rose" : "text-fg" },
+          { value: statsDueToday, label: "Due today", valueColor: statsDueToday > 0 ? "text-ink-amber" : "text-fg" },
+          { value: statsInProgress, label: "In progress", valueColor: "text-brand-strong" },
+          { value: statsMeetingsToday, label: "Meetings today", valueColor: statsMeetingsToday > 0 ? "text-ink-indigo" : "text-fg" },
         ].map(({ value, label, valueColor }) => (
-          <div key={label} className="bg-white sm:flex-1 px-4 sm:px-5 py-3 text-center">
-            <p className={`text-xl font-bold tabular-nums leading-none ${valueColor}`}>{value}</p>
-            <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{label}</p>
+          <div key={label} className="bg-surface sm:flex-1 px-4 sm:px-5 py-3.5 text-center">
+            <p className={`text-[22px] font-bold tabular-nums leading-none ${valueColor}`}>{value}</p>
+            <p className="text-[11px] text-fg-muted mt-1.5 font-medium uppercase tracking-wide">{label}</p>
           </div>
         ))}
       </div>
@@ -828,16 +955,15 @@ export default function TasksPage() {
       <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
         <div className="flex items-center gap-2 flex-wrap">
           {/* View toggle */}
-          <div className="flex items-center gap-0.5 bg-[#f5f5f5] rounded-lg p-0.5">
+          <div className="segmented flex-wrap">
             {(["board", "completed", "followup"] as View[]).map((v) => {
               const Icon = VIEW_CONFIG[v].icon;
               return (
                 <button
                   key={v}
                   onClick={() => setView(v)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                    view === v ? "bg-white text-[#0a0a0a] shadow-sm" : "text-[#888] hover:text-[#333]"
-                  }`}
+                  aria-pressed={view === v}
+                  className="segmented-item inline-flex items-center gap-1.5"
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {VIEW_CONFIG[v].label}
@@ -848,14 +974,13 @@ export default function TasksPage() {
 
           {/* Filter tabs */}
           {view === "board" && (
-            <div className="flex items-center gap-0.5 bg-[#f5f5f5] rounded-lg p-0.5">
+            <div className="segmented flex-wrap">
               {filterTabs.map((f) => (
                 <button
                   key={f.key}
                   onClick={() => setFilter(f.key)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                    filter === f.key ? "bg-white text-[#0a0a0a] shadow-sm" : "text-[#888] hover:text-[#333]"
-                  }`}
+                  aria-pressed={filter === f.key}
+                  className="segmented-item"
                 >
                   {f.label}
                 </button>
@@ -865,65 +990,68 @@ export default function TasksPage() {
         </div>
 
         {/* Search */}
-        <input
-          type="text"
-          placeholder="Search tasks..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="text-xs border border-[#eaeaea] rounded-lg px-3 py-1.5 w-full sm:w-52 outline-none focus:border-[#999] bg-white transition-colors placeholder:text-[#bbb]"
-        />
+        <div className="relative w-full sm:w-64">
+          <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Search tasks"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="input h-8 w-full pl-8 rounded-full"
+          />
+        </div>
       </div>
 
       {/* ── Board view ───────────────────────────────────────────────── */}
       {view === "board" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
           {COLUMNS.map((col) => {
             const colCards = filtered.filter((c) => c.column === col.id);
             const isOver = dragOverCol === col.id;
+            const overdueCount = colCards.filter((c) => !c.dueDateTbd && c.dueDate && c.dueDate < TODAY).length;
             return (
-              <div
+              <section
                 key={col.id}
-                className="flex flex-col min-w-0"
                 onDragOver={(e) => handleDragOver(e, col.id)}
-                onDragLeave={() => setDragOverCol(null)}
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setDragOverCol(null);
+                }}
                 onDrop={(e) => handleDrop(e, col.id)}
+                className={`rounded-[18px] p-2.5 flex flex-col min-h-40 min-w-0 transition-colors ${
+                  isOver ? "bg-brand-tint ring-2 ring-brand/30" : "bg-surface-3/70"
+                }`}
               >
-                {/* Column header */}
-                <div className="flex items-center justify-between px-1 mb-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: col.dot }} />
-                    <span className="text-xs font-semibold text-[#0a0a0a]">{col.label}</span>
-                    <span className="text-[10px] font-medium text-[#999] bg-[#f5f5f5] px-1.5 py-0.5 rounded-full tabular-nums">
-                      {colCards.length}
+                <header className="flex items-center justify-between gap-2 px-1.5 pt-0.5 pb-2.5">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span className={`inline-flex items-center h-6 px-2.5 rounded-full text-[12.5px] font-semibold ${col.tone}`}>
+                      {col.label}
                     </span>
-                    {col.id !== "done" &&
-                      (() => {
-                        const oc = colCards.filter((c) => !c.dueDateTbd && c.dueDate && c.dueDate < TODAY).length;
-                        return oc > 0 ? (
-                          <span className="text-[9px] font-bold text-[#ef4444] bg-[#fef2f2] px-1.5 py-0.5 rounded-full tabular-nums">
-                            {oc} overdue
-                          </span>
-                        ) : null;
-                      })()}
+                    <span className="text-[13px] text-fg-muted tabular-nums">{colCards.length}</span>
+                    {overdueCount > 0 && (
+                      <span className="inline-flex items-center h-5 px-2 rounded-full bg-tint-rose text-ink-rose text-[11px] font-bold tabular-nums">
+                        {overdueCount} overdue
+                      </span>
+                    )}
                   </div>
                   <button
                     onClick={() => {
                       setDefaultCol(col.id);
                       setTaskDrawerOpen(true);
                     }}
-                    className="p-1 rounded-md hover:bg-[#f5f5f5] transition-colors"
-                    data-tip="Add task"
+                    data-tip={`Add to ${col.label}`}
+                    aria-label={`Add to ${col.label}`}
+                    className="btn btn-ghost btn-sm btn-icon w-7 h-7"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#999]" />
+                    <Plus />
                   </button>
-                </div>
+                </header>
 
-                {/* Drop zone */}
-                <div
-                  className={`flex-1 min-h-32 rounded-xl space-y-2.5 transition-colors ${
-                    isOver ? "bg-[#f0f7ff] ring-2 ring-[#0070f3] ring-inset rounded-xl" : ""
-                  }`}
-                >
+                <div className="space-y-2.5">
+                  {colCards.length === 0 && (
+                    <p className="text-[13px] text-fg-muted text-center py-8">
+                      {isOver ? "Drop it here" : "Nothing here."}
+                    </p>
+                  )}
                   {colCards.map((card) => (
                     <Card
                       key={card.id}
@@ -931,30 +1059,17 @@ export default function TasksPage() {
                       onDragStart={(e) => handleDragStart(e, card.id)}
                       onDragEnd={handleDragEnd}
                       isDragging={draggingId === card.id}
-                      isReadOnly={card.type === "ticket"}
+                      isReadOnly={card.type === "ticket" || !canEditTask(card)}
                       onClick={() => handleCardClick(card)}
+                      onToggleDone={
+                        card.type === "ticket" || !canEditTask(card)
+                          ? undefined
+                          : () => moveCard(card.id, "done")
+                      }
                     />
                   ))}
-
-                  {colCards.length === 0 && !isOver && (
-                    <div className="flex flex-col items-center justify-center py-8 rounded-xl border border-dashed border-[#e8e8e8]">
-                      <p className="text-[11px] text-[#ccc]">No items</p>
-                    </div>
-                  )}
-
-                  {/* Add in column footer */}
-                  <button
-                    onClick={() => {
-                      setDefaultCol(col.id);
-                      setTaskDrawerOpen(true);
-                    }}
-                    className="w-full flex items-center gap-1.5 text-[11px] text-[#bbb] hover:text-[#666] py-2 px-2 rounded-lg hover:bg-[#fafafa] transition-colors mt-1"
-                  >
-                    <Plus className="w-3 h-3" />
-                    Add task
-                  </button>
                 </div>
-              </div>
+              </section>
             );
           })}
         </div>
@@ -966,14 +1081,14 @@ export default function TasksPage() {
           <div className="flex items-center gap-2 mb-4">
             <CheckCircle2 className="w-4 h-4 text-[#22c55e]" />
             <h2 className="text-sm font-semibold text-[#0a0a0a]">Completed</h2>
-            <span className="text-[10px] font-medium text-[#999] bg-[#f5f5f5] px-1.5 py-0.5 rounded-full tabular-nums">
+            <span className="text-[11px] font-medium text-[#999] bg-[#f5f5f5] px-1.5 py-0.5 rounded-full tabular-nums">
               {completedCards.length}
             </span>
           </div>
           {completedCards.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 rounded-xl border border-dashed border-[#e8e8e8]">
               <CheckCircle2 className="w-7 h-7 text-[#e8e8e8] mb-2" />
-              <p className="text-xs text-[#bbb]">Nothing completed yet</p>
+              <p className="text-[12.5px] text-[#bbb]">Nothing completed yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -986,6 +1101,11 @@ export default function TasksPage() {
                   isDragging={false}
                   isReadOnly
                   onClick={() => handleCardClick(card)}
+                  onToggleDone={
+                    card.type === "ticket" || !canEditTask(card)
+                      ? undefined
+                      : () => moveCard(card.id, "in-progress")
+                  }
                 />
               ))}
             </div>
@@ -999,17 +1119,17 @@ export default function TasksPage() {
           <div className="flex items-center gap-2 mb-1.5">
             <Flag className="w-4 h-4 text-[#f59e0b]" />
             <h2 className="text-sm font-semibold text-[#0a0a0a]">Follow Up</h2>
-            <span className="text-[10px] font-medium text-[#999] bg-[#f5f5f5] px-1.5 py-0.5 rounded-full tabular-nums">
+            <span className="text-[11px] font-medium text-[#999] bg-[#f5f5f5] px-1.5 py-0.5 rounded-full tabular-nums">
               {followUpCards.length}
             </span>
           </div>
-          <p className="text-xs text-[#999] mb-4">
+          <p className="text-[12.5px] text-[#999] mb-4">
             Projects currently in the Follow Up phase: post-launch actions, client feedback, and handoff docs.
           </p>
           {followUpCards.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 rounded-xl border border-dashed border-[#e8e8e8]">
               <Flag className="w-7 h-7 text-[#e8e8e8] mb-2" />
-              <p className="text-xs text-[#bbb]">No projects in follow up</p>
+              <p className="text-[12.5px] text-[#bbb]">No projects in follow up</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">

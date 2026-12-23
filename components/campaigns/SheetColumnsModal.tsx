@@ -113,7 +113,7 @@ export default function SheetColumnsModal({
 
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
         <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4 shrink-0">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-[#0a0a0a] tracking-tight">Sheet &amp; columns</h2>
@@ -327,7 +327,7 @@ export default function SheetColumnsModal({
           <button
             onClick={save}
             disabled={saving}
-            className="flex items-center gap-1.5 text-[13px] font-medium bg-[#0a0a0a] text-white px-4 py-2 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save

@@ -100,7 +100,7 @@ export default function GdmsPage() {
             <button
               onClick={load}
               disabled={state === "loading"}
-              className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#0a0a0a] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+              className="btn btn-secondary btn-sm"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${state === "loading" ? "animate-spin" : ""}`} />
               Refresh
@@ -129,7 +129,7 @@ export default function GdmsPage() {
               <button
                 key={f}
                 onClick={() => setStatusFilter(f)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors capitalize ${
+                className={`text-[12.5px] font-medium px-3 py-1.5 rounded-full border transition-colors capitalize ${
                   statusFilter === f
                     ? "bg-[#0a0a0a] text-white border-[#0a0a0a]"
                     : "bg-white text-[#666] border-[#eaeaea] hover:border-[#ccc]"
@@ -142,7 +142,7 @@ export default function GdmsPage() {
         </div>
       )}
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         {state === "loading" && (
           <div className="py-20 text-center">
             <RefreshCw className="w-4 h-4 animate-spin text-[#ccc] mx-auto mb-3" />
@@ -154,7 +154,7 @@ export default function GdmsPage() {
           <div className="py-20 text-center">
             <AlertCircle className="w-5 h-5 text-[#f59e0b] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">GDMS credentials incomplete</p>
-            <p className="text-xs text-[#999] max-w-md mx-auto">
+            <p className="text-[12.5px] text-[#999] max-w-md mx-auto">
               Add{" "}
               {missing.map((k, i) => (
                 <span key={k}>
@@ -173,8 +173,8 @@ export default function GdmsPage() {
           <div className="py-20 text-center">
             <AlertCircle className="w-5 h-5 text-[#dc2626] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load devices</p>
-            <p className="text-xs text-[#999] mb-4 max-w-lg mx-auto">{error}</p>
-            <button onClick={load} className="text-xs text-[#0070f3] hover:underline font-medium">
+            <p className="text-[12.5px] text-[#999] mb-4 max-w-lg mx-auto">{error}</p>
+            <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline font-medium">
               Retry
             </button>
           </div>
@@ -183,7 +183,7 @@ export default function GdmsPage() {
         {state === "ok" && devices.length === 0 && (
           <div className="py-20 text-center">
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">No devices found</p>
-            <p className="text-xs text-[#999]">No Grandstream devices are enrolled in this GDMS account.</p>
+            <p className="text-[12.5px] text-[#999]">No Grandstream devices are enrolled in this GDMS account.</p>
           </div>
         )}
 
@@ -194,7 +194,7 @@ export default function GdmsPage() {
             {search.trim() ? (
               <>
                 <p className="text-sm font-medium text-[#0a0a0a] mb-1 px-4 wrap-break-word">No devices match “{search.trim()}”</p>
-                <p className="text-xs text-[#999]">
+                <p className="text-[12.5px] text-[#999]">
                   Searched {devices.length} enrolled device{devices.length === 1 ? "" : "s"}
                   {statusFilter !== "all" ? ` with status ${statusFilter}` : ""}.
                 </p>
@@ -202,7 +202,7 @@ export default function GdmsPage() {
             ) : (
               <>
                 <p className="text-sm font-medium text-[#0a0a0a] mb-1">No {statusFilter} devices</p>
-                <p className="text-xs text-[#999]">
+                <p className="text-[12.5px] text-[#999]">
                   None of the {devices.length} enrolled devices are {statusFilter}.
                 </p>
               </>
@@ -217,12 +217,12 @@ export default function GdmsPage() {
             <table className="w-full min-w-180">
               <thead>
                 <tr className="border-b border-[#eaeaea]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Device</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Model</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">MAC</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Site</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Firmware</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Device</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Model</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">MAC</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Site</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Firmware</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,7 +241,7 @@ export default function GdmsPage() {
                     <td className="px-5 py-3 text-sm text-[#666]">{d.siteName || "-"}</td>
                     <td className="px-5 py-3 text-sm text-[#666] font-mono">{d.firmwareVersion || "-"}</td>
                     <td className="px-5 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${STATUS_STYLES[d.status]}`}>
+                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${STATUS_STYLES[d.status]}`}>
                         {d.status}
                       </span>
                     </td>

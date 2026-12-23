@@ -122,20 +122,20 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
   if (state === "forbidden") return null;
 
   if (state === "loading") {
-    return <p className="text-sm text-[#999]">Loading invoices...</p>;
+    return <p className="text-sm text-fg-muted">Loading invoices...</p>;
   }
 
   if (state === "error") {
     return (
       <div className="bg-[#fef2f2] rounded-lg px-4 py-3 flex items-start gap-2">
         <AlertCircle className="w-3.5 h-3.5 text-[#b91c1c] mt-0.5 shrink-0" />
-        <span className="text-xs text-[#b91c1c]">{error}</span>
+        <span className="text-[12.5px] text-[#b91c1c]">{error}</span>
       </div>
     );
   }
 
   if (invoices.length === 0) {
-    return <p className="text-sm text-[#999]">No invoices on file for this customer in the last 13 months.</p>;
+    return <p className="text-sm text-fg-muted">No invoices on file for this customer in the last 13 months.</p>;
   }
 
   // The years and statuses actually present, so the dropdowns never offer a
@@ -169,7 +169,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
   const billed = shown.reduce((s, i) => s + i.net, 0);
 
   const chip = (active: boolean) =>
-    `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors border ${
+    `px-2.5 py-1 rounded-lg text-[12.5px] font-medium transition-colors border ${
       active
         ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
         : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -187,7 +187,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
           { label: "Still outstanding", value: usd(owed) },
         ].map((f) => (
           <div key={f.label} className="bg-[#fafafa] rounded-lg px-4 py-3">
-            <div className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{f.label}</div>
+            <div className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">{f.label}</div>
             <div className="text-sm font-medium text-[#0a0a0a] mt-1">{f.value}</div>
           </div>
         ))}
@@ -229,7 +229,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
         )}
 
         <div className="relative w-full sm:w-48 sm:ml-auto">
-          <Search className="w-3.5 h-3.5 text-[#999] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Invoice number…"
@@ -242,7 +242,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
         {filtered && (
           <button
             onClick={() => { setMoney("all"); setYear("all"); setStatus("all"); setSearch(""); }}
-            className="text-xs text-[#0070f3] hover:underline px-1"
+            className="text-[12.5px] text-[#0070f3] hover:underline px-1"
           >
             Clear
           </button>
@@ -260,13 +260,13 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
               {COLUMNS.map((h, i) => (
                 <th
                   key={h}
-                  className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
+                  className={`px-3 py-2 text-[11px] font-semibold uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
                 >
                   <button
                     onClick={() => sortOn(h)}
                     title={`Sort by ${h.toLowerCase()}`}
                     className={`inline-flex items-center gap-1 hover:text-[#0a0a0a] transition-colors ${
-                      sortBy === h ? "text-[#0a0a0a]" : "text-[#999]"
+                      sortBy === h ? "text-[#0a0a0a]" : "text-fg-muted"
                     }`}
                   >
                     {h}
@@ -281,21 +281,21 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
           <tbody>
             {shown.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-sm text-[#999]">
+                <td colSpan={7} className="px-3 py-6 text-center text-sm text-fg-muted">
                   No invoices match these filters.
                 </td>
               </tr>
             )}
             {shown.map((inv) => (
               <tr key={inv.number} className="border-b border-[#eaeaea] last:border-0">
-                <td className="px-3 py-2 font-mono text-xs text-[#0a0a0a]">#{inv.number}</td>
+                <td className="px-3 py-2 font-mono text-sm text-fg">#{inv.number}</td>
                 <td className="px-3 py-2 text-[#666]">{inv.date}</td>
-                <td className="px-3 py-2 text-xs text-[#999] whitespace-nowrap">
+                <td className="px-3 py-2 text-[12.5px] text-fg-muted whitespace-nowrap">
                   {inv.periodFrom} – {inv.periodTo}
                 </td>
                 <td className="px-3 py-2 text-[#666]">{inv.dueDate}</td>
                 <td className="px-3 py-2 text-right font-medium text-[#0a0a0a]">{usd(inv.net)}</td>
-                <td className={`px-3 py-2 text-right ${inv.open > 0 ? "font-semibold text-[#b91c1c]" : "text-[#999]"}`}>
+                <td className={`px-3 py-2 text-right ${inv.open > 0 ? "font-semibold text-[#b91c1c]" : "text-fg-muted"}`}>
                   {inv.open > 0 ? usd(inv.open) : "—"}
                 </td>
                 <td className="px-3 py-2 text-right">
@@ -311,7 +311,7 @@ export default function CustomerInvoices({ customerId }: { customerId: string })
 
       {/* What an invoice here does and does not tell you. Without this
           somebody opens one looking for the line items. */}
-      <p className="text-xs text-[#999] mt-3 flex items-start gap-1.5">
+      <p className="text-[12.5px] text-fg-muted mt-3 flex items-start gap-1.5">
         <FileText className="w-3 h-3 mt-0.5 shrink-0" />
         <span>
           Totals and payment status come from the RingLogix reseller portal. RingLogix does not

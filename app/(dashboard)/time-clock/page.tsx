@@ -186,17 +186,17 @@ export default function TimeClockPage() {
       </div>
 
       {error ? (
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-10 text-center">
+        <div className="card p-10 text-center">
           <p className="text-sm text-[#f31260]">{error}</p>
-          <p className="text-xs text-[#999] mt-1">
+          <p className="text-[12.5px] text-[#999] mt-1">
             If this is new, supabase/migration-time-clock.sql may not have been run yet.
           </p>
         </div>
       ) : shifts.length === 0 && !loading ? (
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-12 text-center">
+        <div className="card p-12 text-center">
           <Clock className="w-8 h-8 text-[#ddd] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#999]">Nothing on the clock in this period</p>
-          <p className="text-xs text-[#bbb] mt-1">
+          <p className="text-[12.5px] text-[#bbb] mt-1">
             Hours appear here as people clock in from their dashboard.
           </p>
         </div>
@@ -211,7 +211,7 @@ export default function TimeClockPage() {
                     {formatDuration(p.seconds)}
                   </p>
                   {p.open && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#17c964] bg-[#f0fdf4] rounded-full px-1.5 py-0.5">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#17c964] bg-[#f0fdf4] rounded-full px-1.5 py-0.5">
                       on the clock
                     </span>
                   )}
@@ -223,14 +223,14 @@ export default function TimeClockPage() {
             ))}
           </div>
 
-          <div className="bg-white border border-[#eaeaea] rounded-xl overflow-x-auto">
+          <div className="card overflow-x-auto">
             <table className="w-full min-w-160">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
                   {["Employee", "Date", "In", "Out", "Hours", "Note", ""].map((h, i) => (
                     <th
                       key={h || i}
-                      className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap"
+                      className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap"
                     >
                       {h}
                     </th>

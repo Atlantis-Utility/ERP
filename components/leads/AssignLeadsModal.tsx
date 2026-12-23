@@ -115,13 +115,13 @@ export default function AssignLeadsModal({
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
       dismissable={!saving}>
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-md flex flex-col">
+      <div className="card shadow-xl w-full max-w-md flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea]">
           <div>
             <p className="text-sm font-semibold text-[#0a0a0a]">
               {mode === "assign" ? "Assign leads" : "Share access"}
             </p>
-            <p className="text-xs text-[#999] mt-0.5">
+            <p className="text-[12.5px] text-[#999] mt-0.5">
               {count.toLocaleString()} lead{plural} selected
               {target.kind === "filters" && " (everything matching your filters)"}
             </p>
@@ -143,7 +143,7 @@ export default function AssignLeadsModal({
                   setMode(t.value);
                   setError("");
                 }}
-                className={`flex-1 flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+                className={`flex-1 flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-md transition-colors ${
                   mode === t.value ? "bg-white text-[#0a0a0a] shadow-sm" : "text-[#666] hover:text-[#0a0a0a]"
                 }`}
               >
@@ -155,14 +155,14 @@ export default function AssignLeadsModal({
         </div>
 
         <div className="p-5 space-y-4">
-          <p className="text-xs text-[#666] leading-relaxed">
+          <p className="text-sm text-[#666] leading-relaxed">
             {mode === "assign"
               ? "The owner is the one person responsible for working the lead. Assigning it makes the lead visible to them and hides it from everyone else except administrators."
               : "Sharing adds people alongside the owner. Read-only lets them see the lead without changing anything; edit lets them work it like the owner."}
           </p>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">
+            <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">
               {mode === "assign" ? "Owner" : "Give access to"}
             </label>
             <Select
@@ -178,16 +178,16 @@ export default function AssignLeadsModal({
                 <div
                   className={`w-6 h-6 rounded-full ${getAvatarColor(selected.name).bg} ${getAvatarColor(selected.name).text} flex items-center justify-center shrink-0`}
                 >
-                  <span className="text-[9px] font-semibold">{getInitials(selected.name)}</span>
+                  <span className="text-[11px] font-semibold">{getInitials(selected.name)}</span>
                 </div>
-                <span className="text-xs text-[#666] truncate">{selected.role || selected.email}</span>
+                <span className="text-sm text-[#666] truncate">{selected.role || selected.email}</span>
               </div>
             )}
           </div>
 
           {mode === "share" && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Access level</label>
+              <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Access level</label>
               <div className="space-y-1.5">
                 {[
                   {
@@ -214,7 +214,7 @@ export default function AssignLeadsModal({
                       className={`w-4 h-4 mt-0.5 shrink-0 ${level === opt.value ? "text-[#0070f3]" : "text-[#999]"}`}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-medium text-[#0a0a0a]">{opt.label}</span>
+                      <span className="block text-[12.5px] font-medium text-[#0a0a0a]">{opt.label}</span>
                       <span className="block text-[11px] text-[#999] mt-0.5">{opt.hint}</span>
                     </span>
                     {level === opt.value && <Check className="w-3.5 h-3.5 text-[#0070f3] shrink-0 mt-0.5" />}
@@ -233,20 +233,20 @@ export default function AssignLeadsModal({
             </div>
           )}
 
-          {error && <p className="text-xs text-[#f31260]">{error}</p>}
+          {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
         </div>
 
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#eaeaea]">
           <button
             onClick={onClose}
-            className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={saving || count === 0}
-            className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50 flex items-center gap-2"
+            className="btn btn-primary btn-sm"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {mode === "assign" ? "Assign" : "Grant access"}

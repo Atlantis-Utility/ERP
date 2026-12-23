@@ -131,14 +131,14 @@ export default function AddEmployeeDrawer({ open, onClose }: Props) {
         <>
           <button
             onClick={handleClose}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
             {saving ? "Saving..." : "Add Employee"}
           </button>
@@ -153,7 +153,7 @@ export default function AddEmployeeDrawer({ open, onClose }: Props) {
           </div>
         )}
 
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Basic Information</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Basic Information</p>
 
         <FormField label="Full Name" required error={errors.name}>
           <input
@@ -185,7 +185,7 @@ export default function AddEmployeeDrawer({ open, onClose }: Props) {
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Role</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Role</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -236,7 +236,7 @@ export default function AddEmployeeDrawer({ open, onClose }: Props) {
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Location</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Location</p>
         </div>
 
         <FormField label="Location" required error={errors.location}>

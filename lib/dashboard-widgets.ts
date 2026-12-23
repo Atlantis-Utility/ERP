@@ -26,7 +26,18 @@ export interface DashboardWidget {
 }
 
 export const DASHBOARD_WIDGETS: DashboardWidget[] = [
+  // Removed in December 2026 to declutter the page: timeline and activity
+  // (the bell in the top bar). Saved grants that still name them are
+  // harmless; nothing reads those keys any more.
+  //
+  // aging, due and mix went out in the same pass and came back: they are
+  // the three charts the dashboard was asked for, and without an entry
+  // here canSeeWidget answers false for every account, so the row renders
+  // for nobody however the grant list reads.
   { key: "schedule", label: "Today's Schedule", hint: "Their meetings and calls for today" },
+  { key: "aging", label: "Receivables Aging", hint: "How much is past due, and how long it has been past due", requires: "/billing" },
+  { key: "due", label: "The Week Ahead", hint: "Open work by the day it falls due" },
+  { key: "mix", label: "Project Mix", hint: "How the projects split across statuses", requires: "/projects" },
   { key: "leads", label: "Leads Progress", hint: "Their pipeline by stage, and the next follow-ups", requires: "/leads" },
   {
     key: "campaigns",
@@ -40,15 +51,13 @@ export const DASHBOARD_WIDGETS: DashboardWidget[] = [
     hint: "What they got through today, by outcome",
     requires: "/leads/campaigns",
   },
-  { key: "timeline", label: "Project Timeline", hint: "Projects across the months", requires: "/projects" },
   { key: "work", label: "My Tickets & Tasks", hint: "What's assigned to them, soonest first" },
   {
     key: "timeclock",
     label: "Time Clock",
     hint: "Clocking in and out, and what their day and week add up to",
   },
-  { key: "activity", label: "Recent Activity", hint: "The notification feed" },
-  { key: "kpis", label: "Headline numbers", hint: "Deadlines, overdue projects, unpaid customers, sites, meetings" },
+  { key: "kpis", label: "Headline numbers", hint: "Overdue projects, deadlines this week, customers past due, sites offline" },
   { key: "network", label: "Network", hint: "UniFi sites, offline counts and alerts", requires: "/sites" },
   {
     key: "billing",
@@ -83,7 +92,7 @@ export function availableWidgets(access: string[] | undefined): DashboardWidget[
 // The clock is in here for a different reason than the rest, and it is
 // also in GRANT_ONLY below: it isn't management's view of the business,
 // it's a thing you give to the people whose hours are being tracked.
-const BUSINESS_WIDE = new Set(["kpis", "network", "billing", "activity", "timeclock"]);
+const BUSINESS_WIDE = new Set(["kpis", "network", "billing", "timeclock"]);
 
 export function defaultDashboardWidgets(access: string[] | undefined): string[] {
   const keys = availableWidgets(access)

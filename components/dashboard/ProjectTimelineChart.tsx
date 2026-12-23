@@ -29,7 +29,7 @@ function CustomTooltip({ active, payload, label }: { active?: boolean; payload?:
   const nonZero = payload.filter((p) => p.value > 0);
   if (nonZero.length === 0) return null;
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-lg px-3 py-2 shadow-sm text-xs min-w-32">
+    <div className="bg-white border border-[#eaeaea] rounded-lg px-3 py-2 shadow-sm text-[12.5px] min-w-32">
       <p className="text-[#0a0a0a] font-medium mb-1">{label}</p>
       {nonZero.map((p) => {
         const series = TIMELINE_SERIES.find((s) => s.key === p.dataKey);

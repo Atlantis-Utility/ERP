@@ -318,7 +318,7 @@ export default function VaultPage() {
             <LiveIndicator state={liveState} />
             <button
               onClick={handleLock}
-              className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-3 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+              className="btn btn-secondary btn-sm"
               data-tip="Lock your vault for this session"
             >
               <Lock className="w-3.5 h-3.5" />
@@ -326,7 +326,7 @@ export default function VaultPage() {
             </button>
             <button
               onClick={() => setShowAdd(true)}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Key
@@ -377,14 +377,14 @@ export default function VaultPage() {
             <button
               key={t.key}
               onClick={() => setView(t.key)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
                 view === t.key
                   ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
                   : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
               }`}
             >
               {t.label}
-              <span className="text-[10px] tabular-nums opacity-70">{t.n}</span>
+              <span className="text-[11px] tabular-nums opacity-70">{t.n}</span>
             </button>
           ))}
         </div>
@@ -393,7 +393,7 @@ export default function VaultPage() {
       {categories.length > 1 && (
         <div className="lg:hidden -mx-1 px-1 mb-4 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
           <div className="flex items-center gap-1.5 w-max">
-            <span className="text-[10px] font-semibold text-[#bbb] uppercase tracking-widest pr-1 shrink-0">
+            <span className="text-[11px] font-semibold text-[#bbb] uppercase tracking-widest pr-1 shrink-0">
               Type
             </span>
             {categories.map((c) => {
@@ -402,12 +402,12 @@ export default function VaultPage() {
                 <button
                   key={c.value}
                   onClick={() => setCategoryFilter((on ? "all" : c.value) as "all" | VaultCategory)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap transition-colors ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium border whitespace-nowrap transition-colors ${
                     on ? "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]" : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
                   }`}
                 >
                   {c.label}
-                  <span className="text-[10px] tabular-nums opacity-70">{c.count}</span>
+                  <span className="text-[11px] tabular-nums opacity-70">{c.count}</span>
                 </button>
               );
             })}
@@ -420,7 +420,7 @@ export default function VaultPage() {
         <div className="relative flex-1 min-w-52 max-w-sm">
           <Search className="w-4 h-4 text-[#bbb] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
-            className="w-full border border-[#eaeaea] rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-[#0070f3] transition-colors bg-white"
+            className="input pl-9 pr-3 focus:outline-none"
             placeholder="Search by name, ID, email, website, company..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -431,7 +431,7 @@ export default function VaultPage() {
       {error && (
         <div className="flex items-center justify-between border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-sm rounded-lg px-4 py-3 mb-4">
           <span>{error}</span>
-          <button onClick={() => void load()} className="text-xs font-medium underline">Retry</button>
+          <button onClick={() => void load()} className="text-[12.5px] font-medium underline">Retry</button>
         </div>
       )}
 
@@ -451,7 +451,7 @@ export default function VaultPage() {
                   ? `No ${categoryLabel(categoryFilter).toLowerCase()} credentials here`
                   : "No matches"}
           </p>
-          <p className="text-xs text-[#999] mt-1">
+          <p className="text-[12.5px] text-[#999] mt-1">
             {entries.length === 0
               ? "Add your first company credential to get started."
               : folderById.has(view)
@@ -460,15 +460,15 @@ export default function VaultPage() {
           </p>
         </div>
       ) : (
-        <div className="border border-[#eaeaea] rounded-xl overflow-x-auto bg-white">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-160 text-sm">
             <thead>
               <tr className="border-b border-[#eaeaea] bg-[#fafafa] text-left">
-                <th className="px-4 py-2.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">Name</th>
-                <th className="px-4 py-2.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">ID / Email</th>
-                <th className="px-4 py-2.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">Company</th>
-                <th className="px-4 py-2.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">Access</th>
-                <th className="px-4 py-2.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">Updated</th>
+                <th className="px-4 py-2.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">Name</th>
+                <th className="px-4 py-2.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">ID / Email</th>
+                <th className="px-4 py-2.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">Company</th>
+                <th className="px-4 py-2.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">Access</th>
+                <th className="px-4 py-2.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">Updated</th>
               </tr>
             </thead>
             <tbody>
@@ -495,13 +495,13 @@ export default function VaultPage() {
                         <div className="min-w-0">
                           <p className="font-medium text-[#0a0a0a]">{entry.name}</p>
                           <div className="flex flex-wrap items-center gap-1 mt-1">
-                            <span className={`inline-block text-[10px] font-medium px-1.5 py-0.5 rounded ${cat.bg} ${cat.text}`}>
+                            <span className={`inline-block text-[11px] font-medium px-1.5 py-0.5 rounded ${cat.bg} ${cat.text}`}>
                               {categoryLabel(entry.category)}
                             </span>
                             {/* Only outside that folder's own view, where
                                 it would just repeat the rail. */}
                             {folder && view !== folder.id && (
-                              <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${folder.tone.bg} ${folder.tone.text}`}>
+                              <span className={`inline-flex items-center gap-1 text-[11px] font-medium px-1.5 py-0.5 rounded ${folder.tone.bg} ${folder.tone.text}`}>
                                 <Folder className="w-2.5 h-2.5" />
                                 {folder.name}
                               </span>
@@ -526,21 +526,21 @@ export default function VaultPage() {
                     <td className="px-4 py-3 text-[#666]">
                       {entry.isOwner ? (
                         entry.shareCount ? (
-                          <span className="flex items-center gap-1.5 text-xs">
+                          <span className="flex items-center gap-1.5 text-[12.5px]">
                             <Users className="w-3.5 h-3.5 text-[#bbb]" />
                             Shared ({entry.shareCount})
                           </span>
                         ) : (
-                          <span className="text-xs text-[#bbb]">Only you</span>
+                          <span className="text-[12.5px] text-[#bbb]">Only you</span>
                         )
                       ) : (
-                        <span className="flex items-center gap-1.5 text-xs">
+                        <span className="flex items-center gap-1.5 text-[12.5px]">
                           <Share2 className="w-3.5 h-3.5 text-[#bbb]" />
                           {entry.isAdminView ? entry.ownerName || "Another employee" : `Shared by ${entry.ownerName || "owner"}`}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-[#999] text-xs">{new Date(entry.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
+                    <td className="px-4 py-3 text-[#999] text-[12.5px]">{new Date(entry.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</td>
                   </tr>
                 );
               })}

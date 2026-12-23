@@ -138,9 +138,9 @@ export default function WanHealthBar({ issues, isOffline = false }: { issues: Ui
             </div>
           )}
           <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[#2a2a2a]">
-            <span className="text-[10px] text-[#666] tabular-nums">{fmtTime(tooltipData.start)}</span>
-            <span className="text-[10px] text-[#444]">–</span>
-            <span className="text-[10px] text-[#666] tabular-nums">{fmtTime(tooltipData.end)}</span>
+            <span className="text-[11px] text-[#666] tabular-nums">{fmtTime(tooltipData.start)}</span>
+            <span className="text-[11px] text-[#444]">–</span>
+            <span className="text-[11px] text-[#666] tabular-nums">{fmtTime(tooltipData.end)}</span>
           </div>
         </div>
       )}
@@ -166,9 +166,9 @@ export default function WanHealthBar({ issues, isOffline = false }: { issues: Ui
 
       {/* Time labels */}
       <div className="flex items-center justify-between mt-1">
-        <span className="text-[9px] text-[#bbb] tabular-nums">{fmtTime(t15h)}</span>
-        <span className="text-[9px] text-[#bbb] tabular-nums">{fmtTime(t7h)}</span>
-        <span className="text-[9px] text-[#bbb]">Now</span>
+        <span className="text-[11px] text-[#bbb] tabular-nums">{fmtTime(t15h)}</span>
+        <span className="text-[11px] text-[#bbb] tabular-nums">{fmtTime(t7h)}</span>
+        <span className="text-[11px] text-[#bbb]">Now</span>
       </div>
 
       {/* Legend */}
@@ -176,7 +176,7 @@ export default function WanHealthBar({ issues, isOffline = false }: { issues: Ui
         {legend.map((item) => (
           <div key={item.label} className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-            <span className="text-[10px] text-[#999] font-medium">{item.label}</span>
+            <span className="text-[11px] text-[#999] font-medium">{item.label}</span>
           </div>
         ))}
       </div>

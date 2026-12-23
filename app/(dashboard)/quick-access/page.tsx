@@ -313,16 +313,14 @@ export default function QuickAccessPage() {
       />
 
       {/* Tabs */}
-      <div className="border-b border-[#eaeaea] mb-6 flex gap-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <div className="tab-rail mb-6" role="tablist">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              activeTab === tab.key
-                ? "border-[#0a0a0a] text-[#0a0a0a]"
-                : "border-transparent text-[#666] hover:text-[#0a0a0a]"
-            }`}
+            aria-selected={activeTab === tab.key}
+            role="tab"
+            className="segmented-item"
           >
             {tab.label}
           </button>

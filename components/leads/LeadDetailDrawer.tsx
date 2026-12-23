@@ -34,10 +34,10 @@ import { useDraft } from "@/lib/use-draft";
 // Matches FormField's own label styling (components/ui/FormField.tsx), so
 // the read-only view mode and the editable form don't look like two
 // different design systems stitched together.
-const viewLabelClass = "text-xs font-medium text-[#444] uppercase tracking-wider mb-1.5";
+const viewLabelClass = "text-[12.5px] font-medium text-[#444] uppercase tracking-wider mb-1.5";
 // Section header style, exactly matching the "PROJECT DETAILS" / "OWNERSHIP"
 // groupings in the Edit Project drawer (app/(dashboard)/projects/[id]/page.tsx).
-const sectionLabelClass = "text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3";
+const sectionLabelClass = "text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3";
 
 type EditFormState = {
   status: LeadStatus;
@@ -422,14 +422,14 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
           <>
             <button
               onClick={cancelEditing}
-              className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+              className="btn btn-secondary btn-sm"
             >
               Cancel
             </button>
             <button
               onClick={saveEdits}
               disabled={savingEdits}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+              className="btn btn-primary btn-sm"
             >
               {savingEdits && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Save Changes
@@ -443,12 +443,12 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
           here, that only lives on the table row). */}
       <div className="flex items-center justify-end gap-2 pb-4 border-b border-[#f0f0f0] mb-5 -mt-1">
         {accessLevel === "viewer" && (
-          <span className="flex items-center gap-1 mr-auto text-[10px] font-semibold px-2 py-1 rounded-full bg-[#f1f1f1] text-[#666]">
+          <span className="flex items-center gap-1 mr-auto text-[11px] font-semibold px-2 py-1 rounded-full bg-[#f1f1f1] text-[#666]">
             <Eye className="w-2.5 h-2.5" /> READ-ONLY
           </span>
         )}
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap ${STATUS_STYLES[lead.status]}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold whitespace-nowrap ${STATUS_STYLES[lead.status]}`}
         >
           {(() => {
             const Icon = STATUS_ICONS[lead.status];
@@ -460,7 +460,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
           <>
             <button
               onClick={startEditing}
-              className="flex items-center gap-1.5 text-sm font-medium bg-[#0a0a0a] text-white px-3 py-1.5 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary btn-sm"
             >
               <Pencil className="w-3.5 h-3.5" />
               Edit
@@ -673,7 +673,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                   </div>
                 )}
                 {!canAssign && (
-                  <p className="text-[10px] text-[#999] mt-1">Only an administrator can reassign a lead.</p>
+                  <p className="text-[11px] text-[#999] mt-1">Only an administrator can reassign a lead.</p>
                 )}
               </FormField>
               <FormField label="Follow Up By">
@@ -690,7 +690,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                   </div>
                   {overdue && (
                     <span
-                      className="flex items-center gap-1 text-[10px] font-medium text-[#f31260] shrink-0"
+                      className="flex items-center gap-1 text-[11px] font-medium text-[#f31260] shrink-0"
                       data-tip="Follow-up date has passed"
                     >
                       <AlertTriangle className="w-3 h-3" /> Overdue
@@ -712,13 +712,13 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
               <div className="flex items-center flex-wrap gap-1.5">
                 {lead.priority && (
                   <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${PRIORITY_STYLES[lead.priority]}`}
+                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${PRIORITY_STYLES[lead.priority]}`}
                   >
                     {lead.priority.toUpperCase()} PRIORITY
                   </span>
                 )}
                 {lead.tags?.map((t) => (
-                  <span key={t} className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f5f5f5] text-[#666]">
+                  <span key={t} className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f5f5f5] text-[#666]">
                     {t}
                   </span>
                 ))}
@@ -734,7 +734,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
 
             {lead.nextStep && (
               <div className="px-3 py-2.5 rounded-lg bg-[#eff6ff]">
-                <p className="text-[10px] font-semibold text-[#0070f3] uppercase tracking-widest mb-1">Next step</p>
+                <p className="text-[11px] font-semibold text-[#0070f3] uppercase tracking-widest mb-1">Next step</p>
                 <p className="text-sm text-[#0a0a0a]">{lead.nextStep}</p>
               </div>
             )}
@@ -779,7 +779,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                         year: "numeric",
                       })
                     : "No date set"}
-                  {overdue && <span className="ml-1.5 text-[10px] font-medium">(Overdue)</span>}
+                  {overdue && <span className="ml-1.5 text-[11px] font-medium">(Overdue)</span>}
                 </p>
               </div>
             </div>
@@ -797,12 +797,12 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
         <div className="flex items-center gap-2 mb-3">
           <MessageSquare className="w-4 h-4 text-[#999]" />
           <p className="text-sm font-semibold text-[#0a0a0a]">Notes</p>
-          <span className="text-xs text-[#999]">({visibleNotes.length})</span>
+          <span className="text-[12.5px] text-[#999]">({visibleNotes.length})</span>
         </div>
 
         <div className="space-y-3 mb-4">
           {visibleNotes.length === 0 && (
-            <p className="text-xs text-[#999]">No notes yet, private notes stay just for you unless you share them.</p>
+            <p className="text-[12.5px] text-[#999]">No notes yet, private notes stay just for you unless you share them.</p>
           )}
           {visibleNotes.map((n) => {
             const isMine = n.authorId === myId;
@@ -815,10 +815,10 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                     <div
                       className={`w-6 h-6 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
                     >
-                      <span className="text-[9px] font-semibold">{getInitials(n.authorName)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(n.authorName)}</span>
                     </div>
-                    <p className="text-xs font-medium text-[#0a0a0a] truncate">{isMine ? "You" : n.authorName}</p>
-                    <p className="text-[10px] text-[#bbb] shrink-0">{formatTimestamp(n.updatedAt)}</p>
+                    <p className="text-[12.5px] font-medium text-[#0a0a0a] truncate">{isMine ? "You" : n.authorName}</p>
+                    <p className="text-[11px] text-[#bbb] shrink-0">{formatTimestamp(n.updatedAt)}</p>
                   </div>
                   {isMine && (
                     <div className="flex items-center gap-1 shrink-0 relative">
@@ -832,7 +832,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                                 data-tip={e.name}
                                 className={`w-4.5 h-4.5 rounded-full ${c.bg} ${c.text} border border-white flex items-center justify-center`}
                               >
-                                <span className="text-[7px] font-semibold">{getInitials(e.name)}</span>
+                                <span className="text-[11px] font-semibold">{getInitials(e.name)}</span>
                               </div>
                             );
                           })}
@@ -854,7 +854,7 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                       </button>
                       {shareOpenFor === n.id && (
                         <div className="absolute right-0 top-full mt-1 w-56 bg-white border border-[#eaeaea] rounded-xl shadow-lg z-20 p-2">
-                          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest px-2 py-1.5">
+                          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest px-2 py-1.5">
                             Share with
                           </p>
                           <div className="max-h-48 overflow-y-auto space-y-0.5">
@@ -872,9 +872,9 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
                                     <div
                                       className={`w-5 h-5 rounded-full ${c.bg} ${c.text} flex items-center justify-center shrink-0`}
                                     >
-                                      <span className="text-[8px] font-semibold">{getInitials(e.name)}</span>
+                                      <span className="text-[11px] font-semibold">{getInitials(e.name)}</span>
                                     </div>
-                                    <span className="text-xs text-[#0a0a0a] flex-1 truncate">{e.name}</span>
+                                    <span className="text-sm text-[#0a0a0a] flex-1 truncate">{e.name}</span>
                                     {checked && <Check className="w-3.5 h-3.5 text-[#0070f3] shrink-0" />}
                                   </button>
                                 );
@@ -905,14 +905,14 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string; 
             <button
               onClick={handleAddNote}
               disabled={savingNote || !newNoteBody.trim()}
-              className="self-end flex items-center gap-2 text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50"
+              className="btn btn-primary btn-sm self-end"
             >
               {savingNote && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Add Note
             </button>
           </div>
         ) : (
-          <p className="text-xs text-[#999]">
+          <p className="text-[12.5px] text-[#999]">
             Notes are attributed to an employee record, and your login isn&apos;t linked to one yet.
           </p>
         )}

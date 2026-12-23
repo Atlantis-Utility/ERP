@@ -69,7 +69,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     if (firstAllowedPage(authUser.access) === null) {
       return (
         <div className="flex items-center justify-center min-h-screen bg-[#fafafa] p-4">
-          <div className="w-full max-w-sm bg-white border border-[#eaeaea] rounded-2xl p-8 shadow-sm text-center">
+          <div className="card w-full max-w-sm p-8 text-center">
             <p className="text-base font-semibold text-[#0a0a0a] mb-1">You&apos;re signed in</p>
             <p className="text-sm text-[#666]">
               Nobody has given this account access to any pages yet. Ask an administrator to grant them on the

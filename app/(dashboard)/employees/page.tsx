@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/layout/Header";
 import ExportMenu from "@/components/ui/ExportMenu";
 import { subscribeEmployees } from "@/lib/db/employees";
-import { getAvatarColor, getInitials, formatDate } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
+import PersonAvatar from "@/components/ui/PersonAvatar";
 import { Search, Plus } from "lucide-react";
 import type { Employee, EmployeeStatus } from "@/lib/mock-data";
 import AddEmployeeDrawer from "@/components/employees/AddEmployeeDrawer";
@@ -90,7 +91,7 @@ export default function EmployeesPage() {
             <ExportMenu data={exportData} disabled={filtered.length === 0} />
             <button
               onClick={() => setDrawerOpen(true)}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Employee
@@ -125,29 +126,29 @@ export default function EmployeesPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl overflow-x-auto">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-140">
           <thead>
             <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Employee
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Role
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Access
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Status
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Location
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Start Date
               </th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                 Actions
               </th>
             </tr>
@@ -161,7 +162,6 @@ export default function EmployeesPage() {
               </tr>
             ) : (
               filtered.map((emp) => {
-                const colors = getAvatarColor(emp.name);
                 const status = statusConfig[emp.status];
                 return (
                   <tr
@@ -171,16 +171,17 @@ export default function EmployeesPage() {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div
-                          className={`w-8 h-8 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
-                        >
-                          <span className="text-xs font-semibold">
-                            {getInitials(emp.name)}
-                          </span>
-                        </div>
+                        <PersonAvatar
+                          name={emp.name}
+                          email={emp.email}
+                          avatar={emp.avatar}
+                          gender={emp.gender}
+                          size="md"
+                          tip={false}
+                        />
                         <div>
                           <p className="text-sm font-medium text-[#0a0a0a]">{emp.name}</p>
-                          <p className="text-xs text-[#999]">{emp.email}</p>
+                          <p className="text-[12.5px] text-[#999]">{emp.email}</p>
                         </div>
                       </div>
                     </td>
@@ -188,13 +189,13 @@ export default function EmployeesPage() {
                       <span className="text-sm text-[#444]">{emp.role}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full bg-[#f5f5f5] text-[#444]">
+                      <span className="inline-flex items-center text-[12.5px] font-medium px-2.5 py-1 rounded-full bg-[#f5f5f5] text-[#444]">
                         {emp.accessRole ?? "Contributor"}
                       </span>
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${status.bg} ${status.text}`}
+                        className={`inline-flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 py-1 rounded-full ${status.bg} ${status.text}`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
                         {status.label}
@@ -212,7 +213,7 @@ export default function EmployeesPage() {
                           e.stopPropagation();
                           router.push(`/employees/${emp.id}`);
                         }}
-                        className="text-xs font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
+                        className="text-[12.5px] font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
                       >
                         View
                       </button>
@@ -225,7 +226,7 @@ export default function EmployeesPage() {
         </table>
       </div>
 
-      <p className="text-xs text-[#999] mt-3">
+      <p className="text-[12.5px] text-[#999] mt-3">
         Showing {filtered.length} of {employees.length} employees
       </p>
 

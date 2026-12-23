@@ -55,7 +55,7 @@ export default function Drawer({
         <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-4 sm:py-5 border-b border-[#eaeaea] shrink-0">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-[#0a0a0a] wrap-break-word">{title}</h2>
-            {subtitle && <p className="text-xs text-[#999] mt-0.5 wrap-break-word">{subtitle}</p>}
+            {subtitle && <p className="text-[12.5px] text-[#999] mt-0.5 wrap-break-word">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}

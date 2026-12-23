@@ -88,7 +88,7 @@ export default function LeadsAccessModal({ actor, onClose }: { actor: ActivityAc
 
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-xl max-h-[85vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-xl max-h-[85vh] flex flex-col">
         <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-[#0a0a0a] tracking-tight">Lead access</h2>
@@ -120,7 +120,7 @@ export default function LeadsAccessModal({ actor, onClose }: { actor: ActivityAc
             <button
               onClick={() => employeeId && grant(employeeId, level, "new")}
               disabled={!employeeId || busyId === "new"}
-              className="flex items-center gap-1.5 text-[13px] font-medium bg-[#0a0a0a] text-white px-3.5 py-2 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40 shrink-0"
+              className="btn btn-primary btn-sm shrink-0"
             >
               {busyId === "new" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
               Add

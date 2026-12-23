@@ -226,14 +226,14 @@ export default function EditCustomerDetailsDrawer({
         <>
           <button
             onClick={onClose}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -241,7 +241,7 @@ export default function EditCustomerDetailsDrawer({
       }
     >
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Business</p>
+        <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-3">Business</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField label="Address">
@@ -264,7 +264,7 @@ export default function EditCustomerDetailsDrawer({
 
         <div className="pt-2 border-t border-[#f7f7f7]">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Office Hours</p>
+            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest">Office Hours</p>
             {/* No API behind this - it is the search somebody would have
                 typed themselves, one click away, with the hours to copy
                 across sitting on the result. */}
@@ -277,7 +277,7 @@ export default function EditCustomerDetailsDrawer({
               Look them up on Google Maps <ExternalLink className="w-3 h-3" />
             </a>
           </div>
-          <p className="text-[10px] text-[#bbb] mb-3">
+          <p className="text-[11px] text-fg-muted mb-3">
             Shown on the customer as &quot;Open now&quot; or &quot;Closed&quot;. Leave a day unticked for closed.
           </p>
 
@@ -295,10 +295,10 @@ export default function EditCustomerDetailsDrawer({
                     }
                     className="w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
                   />
-                  <span className="text-[13px] text-[#444]">{DAY_NAMES[i].slice(0, 3)}</span>
+                  <span className="text-sm text-[#444]">{DAY_NAMES[i].slice(0, 3)}</span>
                 </label>
                 {d.closed ? (
-                  <span className="text-[12px] text-[#bbb]">Closed</span>
+                  <span className="text-[12px] text-fg-muted">Closed</span>
                 ) : (
                   <>
                     <input
@@ -307,7 +307,7 @@ export default function EditCustomerDetailsDrawer({
                       onChange={(e) => setDay(i, { open: e.target.value })}
                       className="text-sm border border-[#eaeaea] rounded-lg px-2 py-1.5 outline-none focus:border-[#0070f3] transition-colors"
                     />
-                    <span className="text-[12px] text-[#999]">to</span>
+                    <span className="text-[12px] text-fg-muted">to</span>
                     <input
                       type="time"
                       value={d.close}
@@ -340,7 +340,7 @@ export default function EditCustomerDetailsDrawer({
             <button
               type="button"
               onClick={() => setHours(emptyHours())}
-              className="text-[11px] font-medium text-[#999] hover:text-[#f31260] transition-colors"
+              className="text-[11px] font-medium text-fg-muted hover:text-[#f31260] transition-colors"
             >
               Clear
             </button>
@@ -359,7 +359,7 @@ export default function EditCustomerDetailsDrawer({
         </div>
 
         <div className="flex items-center justify-between gap-3 mb-3 pt-2 border-t border-[#f7f7f7]">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Internet Service</p>
+          <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest">Internet Service</p>
           {/* The question you have open while filling these in. */}
           <IspLookupLink address={address} label="Who serves this address?" />
         </div>
@@ -394,10 +394,10 @@ export default function EditCustomerDetailsDrawer({
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1">
+          <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-1">
             Provider accounts
           </p>
-          <p className="text-[10px] text-[#bbb] mb-3">
+          <p className="text-[11px] text-fg-muted mb-3">
             What the circuit is billed under — the number you quote when you ring them. One customer
             can hold several. Blank rows aren&apos;t saved.
           </p>
@@ -406,11 +406,11 @@ export default function EditCustomerDetailsDrawer({
             {ispAccounts.map((a, i) => (
               <div key={a.id} className="border border-[#eaeaea] rounded-lg p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-[#444]">Account {i + 1}</p>
+                  <p className="text-[12.5px] font-medium text-[#444]">Account {i + 1}</p>
                   <button
                     type="button"
                     onClick={() => setIspAccounts((prev) => prev.filter((x) => x.id !== a.id))}
-                    className="text-[11px] font-medium text-[#999] hover:text-[#f31260] transition-colors"
+                    className="text-[11px] font-medium text-fg-muted hover:text-[#f31260] transition-colors"
                   >
                     Remove
                   </button>
@@ -465,14 +465,14 @@ export default function EditCustomerDetailsDrawer({
 
         <div className="border-t border-[#f7f7f7] pt-4">
           <div className="flex items-center justify-between mb-1">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Static IPs</p>
+            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest">Static IPs</p>
             {billedStaticIps > 0 && (
-              <p className="text-[10px] text-[#999]">
+              <p className="text-[11px] text-fg-muted">
                 Invoice bills {billedStaticIps} static IP{billedStaticIps > 1 ? "s" : ""}
               </p>
             )}
           </div>
-          <p className="text-[10px] text-[#bbb] mb-3">
+          <p className="text-[11px] text-fg-muted mb-3">
             UniFi only reports the WAN address, mask, gateway and DNS are entered by hand. Blank rows aren&apos;t saved.
           </p>
 
@@ -480,11 +480,11 @@ export default function EditCustomerDetailsDrawer({
             {staticIps.map((s, i) => (
               <div key={s.id} className="border border-[#eaeaea] rounded-lg p-3 space-y-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-medium text-[#444]">Static IP {i + 1}</p>
+                  <p className="text-[12.5px] font-medium text-[#444]">Static IP {i + 1}</p>
                   <button
                     type="button"
                     onClick={() => setStaticIps((prev) => prev.filter((x) => x.id !== s.id))}
-                    className="text-[10px] text-[#f31260] hover:text-[#d00050] transition-colors"
+                    className="text-[11px] text-[#f31260] hover:text-[#d00050] transition-colors"
                   >
                     Remove
                   </button>
@@ -556,7 +556,7 @@ export default function EditCustomerDetailsDrawer({
                     is why it sits behind a line of its own rather than in
                     the fields everybody fills in. */}
                 <div className="border-t border-dashed border-[#eaeaea] pt-3">
-                  <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">
+                  <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-2">
                     SIM - fixed wireless only
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -618,7 +618,7 @@ export default function EditCustomerDetailsDrawer({
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Points of Contact</p>
+          <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-3">Points of Contact</p>
         </div>
 
         <div className="space-y-3">
@@ -626,15 +626,15 @@ export default function EditCustomerDetailsDrawer({
           <div className="border border-[#eaeaea] rounded-lg p-3 space-y-2 bg-[#fafafa]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-medium text-[#444]">RingLogix Contact</p>
+                <p className="text-[12.5px] font-medium text-[#444]">RingLogix Contact</p>
                 {mainContactId === DEFAULT_CONTACT_ID && (
-                  <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
+                  <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setMainContactId(DEFAULT_CONTACT_ID)}
-                className={`flex items-center gap-1.5 text-[10px] transition-colors select-none ${mainContactId === DEFAULT_CONTACT_ID ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
+                className={`flex items-center gap-1.5 text-[11px] transition-colors select-none ${mainContactId === DEFAULT_CONTACT_ID ? "text-[#0070f3]" : "text-fg-muted hover:text-[#555]"}`}
               >
                 <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${mainContactId === DEFAULT_CONTACT_ID ? "border-[#0070f3]" : "border-[#d4d4d4] hover:border-[#999]"}`}>
                   {mainContactId === DEFAULT_CONTACT_ID && <div className="w-1.5 h-1.5 rounded-full bg-[#0070f3]" />}
@@ -643,23 +643,23 @@ export default function EditCustomerDetailsDrawer({
               </button>
             </div>
             <p className="text-sm text-[#0a0a0a]">{defaultContact.name || "-"}</p>
-            <p className="text-xs text-[#666]">{defaultContact.email || "-"} · {defaultContact.phone ? formatPhone(defaultContact.phone) : "-"}</p>
+            <p className="text-sm text-fg-muted">{defaultContact.email || "-"} · {defaultContact.phone ? formatPhone(defaultContact.phone) : "-"}</p>
           </div>
 
           {contacts.map((contact) => (
             <div key={contact.id} className="border border-[#eaeaea] rounded-lg p-3 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <p className="text-xs font-medium text-[#444]">Contact</p>
+                  <p className="text-[12.5px] font-medium text-[#444]">Contact</p>
                   {contact.id === mainContactId && (
-                    <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
+                    <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
                   )}
                 </div>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setMainContactId(contact.id)}
-                    className={`flex items-center gap-1.5 text-[10px] transition-colors select-none ${contact.id === mainContactId ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
+                    className={`flex items-center gap-1.5 text-[11px] transition-colors select-none ${contact.id === mainContactId ? "text-[#0070f3]" : "text-fg-muted hover:text-[#555]"}`}
                   >
                     <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${contact.id === mainContactId ? "border-[#0070f3]" : "border-[#d4d4d4] hover:border-[#999]"}`}>
                       {contact.id === mainContactId && <div className="w-1.5 h-1.5 rounded-full bg-[#0070f3]" />}
@@ -669,7 +669,7 @@ export default function EditCustomerDetailsDrawer({
                   <button
                     type="button"
                     onClick={() => removeContact(contact.id)}
-                    className="text-[10px] text-[#f31260] hover:text-[#d00050] transition-colors"
+                    className="text-[11px] text-[#f31260] hover:text-[#d00050] transition-colors"
                   >
                     Remove
                   </button>

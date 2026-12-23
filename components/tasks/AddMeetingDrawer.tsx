@@ -133,13 +133,13 @@ export default function AddMeetingDrawer({ open, onClose, onAdd }: Props) {
         <>
           <button
             onClick={handleClose}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors"
+            className="btn btn-primary btn-sm"
           >
             Schedule Meeting
           </button>
@@ -147,7 +147,7 @@ export default function AddMeetingDrawer({ open, onClose, onAdd }: Props) {
       }
     >
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Meeting Details</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">Meeting Details</p>
 
         <FormField label="Meeting Title" required error={errors.title}>
           <input
@@ -170,21 +170,21 @@ export default function AddMeetingDrawer({ open, onClose, onAdd }: Props) {
 
         {/* Platform picker */}
         <div>
-          <p className="text-xs font-medium text-[#444] mb-2">Platform</p>
+          <p className="text-[12.5px] font-medium text-[#444] mb-2">Platform</p>
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map((p) => (
               <button
                 key={p.value}
                 type="button"
                 onClick={() => set("platform", p.value)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-[12.5px] font-medium transition-colors ${
                   form.platform === p.value
                     ? "border-[#0070f3] bg-[#e8f2ff] text-[#0070f3]"
                     : "border-[#eaeaea] text-[#666] hover:border-[#ccc]"
                 }`}
               >
                 <span
-                  className="w-4 h-4 rounded text-white text-[9px] font-bold flex items-center justify-center shrink-0"
+                  className="w-4 h-4 rounded text-white text-[11px] font-bold flex items-center justify-center shrink-0"
                   style={{ backgroundColor: p.color }}
                 >
                   {PLATFORM_LETTERS[p.value]}
@@ -254,7 +254,7 @@ export default function AddMeetingDrawer({ open, onClose, onAdd }: Props) {
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
             Attendees
             {form.attendees.length > 0 && (
               <span className="ml-2 normal-case font-normal text-[#0070f3]">
@@ -284,17 +284,17 @@ export default function AddMeetingDrawer({ open, onClose, onAdd }: Props) {
                     selected ? "text-white" : colors.text
                   } flex items-center justify-center shrink-0`}
                 >
-                  <span className="text-[10px] font-semibold">{getInitials(emp.name)}</span>
+                  <span className="text-[11px] font-semibold">{getInitials(emp.name)}</span>
                 </div>
                 <div className="min-w-0">
                   <p
-                    className={`text-xs font-medium truncate ${
+                    className={`text-[12.5px] font-medium truncate ${
                       selected ? "text-[#0070f3]" : "text-[#0a0a0a]"
                     }`}
                   >
                     {emp.name}
                   </p>
-                  <p className="text-[10px] text-[#999] truncate">{emp.department}</p>
+                  <p className="text-[11px] text-[#999] truncate">{emp.department}</p>
                 </div>
               </button>
             );

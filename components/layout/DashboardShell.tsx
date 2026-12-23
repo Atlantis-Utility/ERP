@@ -122,7 +122,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             <Link href={notificationsHref} className="relative p-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors" aria-label="Notifications">
               <Bell className="w-4 h-4 text-[#666]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0a0a0a] text-white text-[8px] font-bold flex items-center justify-center leading-none">
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0a0a0a] text-white text-[11px] font-bold flex items-center justify-center leading-none">
                   {unreadCount > 9 ? "9+" : unreadCount}
                 </span>
               )}
@@ -148,7 +148,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           <Link href={notificationsHref} className="relative p-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors" aria-label="Notifications">
             <Bell className="w-4 h-4 text-[#666]" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0a0a0a] text-white text-[8px] font-bold flex items-center justify-center leading-none">
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#0a0a0a] text-white text-[11px] font-bold flex items-center justify-center leading-none">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
@@ -159,11 +159,11 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               className="flex items-center gap-2 rounded-lg hover:bg-[#f5f5f5] px-1.5 py-1 transition-colors"
             >
               <div className="w-7 h-7 rounded-full bg-[#0a0a0a] flex items-center justify-center shrink-0">
-                <span className="text-white text-[10px] font-semibold">{displayName.charAt(0).toUpperCase()}</span>
+                <span className="text-white text-[11px] font-semibold">{displayName.charAt(0).toUpperCase()}</span>
               </div>
               <div className="hidden lg:block text-left">
                 <p className="text-sm font-medium text-[#0a0a0a] leading-none">{displayName}</p>
-                <p className="text-xs text-[#999] mt-0.5 leading-none">{userEmail}</p>
+                <p className="text-[12.5px] text-[#999] mt-0.5 leading-none">{userEmail}</p>
               </div>
               <ChevronDown className={`w-3.5 h-3.5 text-[#999] transition-transform ${profileOpen ? "rotate-180" : ""}`} />
             </button>
@@ -172,8 +172,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-[#eaeaea] rounded-xl shadow-lg z-50 overflow-hidden">
                 {/* Header */}
                 <div className="px-4 py-3 border-b border-[#f5f5f5]">
-                  <p className="text-xs font-semibold text-[#0a0a0a] truncate">{displayName}</p>
-                  <p className="text-[10px] text-[#999] truncate mt-0.5">{userEmail}</p>
+                  <p className="text-[12.5px] font-semibold text-[#0a0a0a] truncate">{displayName}</p>
+                  <p className="text-[11px] text-[#999] truncate mt-0.5">{userEmail}</p>
                 </div>
                 {/* Items */}
                 <div className="py-1">

@@ -236,10 +236,10 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
   return (
     <div className="space-y-6">
       {error && (
-        <div className="border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-xs rounded-lg px-3 py-2.5">{error}</div>
+        <div className="border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-[12.5px] rounded-lg px-3 py-2.5">{error}</div>
       )}
       {!emailConfigured && (
-        <div className="border border-[#eaeaea] bg-[#fafafa] text-[#666] text-xs rounded-lg px-3 py-2.5">
+        <div className="border border-[#eaeaea] bg-[#fafafa] text-[#666] text-[12.5px] rounded-lg px-3 py-2.5">
           Email isn&rsquo;t set up on this server, so outside links can&rsquo;t be sent yet.
         </div>
       )}
@@ -250,21 +250,21 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
             <CheckCircle2 className="w-4 h-4 text-[#17c964] mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-[#0a0a0a]">Secure link sent to {sent.email}</p>
-              <p className="text-xs text-[#666] mt-0.5">
+              <p className="text-sm text-[#666] mt-0.5">
                 If it doesn&rsquo;t arrive, copy the link and send it another way. This is the only time it can be copied.
               </p>
               <div className="flex items-center gap-2 mt-3 bg-white border border-[#eaeaea] rounded-lg pl-3 pr-1.5 py-1.5">
                 <Link2 className="w-3.5 h-3.5 text-[#999] shrink-0" />
-                <span className="flex-1 min-w-0 truncate font-mono text-xs text-[#444]">{sent.url}</span>
+                <span className="flex-1 min-w-0 truncate font-mono text-sm text-[#444]">{sent.url}</span>
                 <button
                   onClick={copyLink}
-                  className="shrink-0 flex items-center gap-1 text-xs font-medium text-[#0a0a0a] px-2 py-1 rounded-md hover:bg-[#f5f5f5] transition-colors"
+                  className="shrink-0 flex items-center gap-1 text-[12.5px] font-medium text-[#0a0a0a] px-2 py-1 rounded-md hover:bg-[#f5f5f5] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#17c964]" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <button onClick={() => setSent(null)} className="text-xs font-medium text-[#0070f3] hover:underline mt-3">
+              <button onClick={() => setSent(null)} className="text-[12.5px] font-medium text-[#0070f3] hover:underline mt-3">
                 Share with someone else
               </button>
             </div>
@@ -326,7 +326,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
                 </div>
                 {customMode === "duration" ? (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-[#666] shrink-0">Expires in</span>
+                    <span className="text-sm text-[#666] shrink-0">Expires in</span>
                     <input
                       type="number"
                       inputMode="numeric"
@@ -375,7 +375,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
           </div>
 
           <div className="border border-[#eaeaea] rounded-xl p-3.5 bg-[#fafafa]">
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-2">They&rsquo;ll see</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-2">They&rsquo;ll see</p>
             <div className="flex flex-wrap gap-1.5">
               {entry.website && <Included>Website</Included>}
               {entry.accountId && <Included>Username / ID</Included>}
@@ -385,7 +385,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
               {includeNotes && entry.notes && <Included>Notes</Included>}
             </div>
             {entry.notes && (
-              <label className="flex items-center gap-2 mt-3 text-xs text-[#666] cursor-pointer select-none">
+              <label className="flex items-center gap-2 mt-3 text-sm text-[#666] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={includeNotes}
@@ -395,10 +395,10 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
                 Include the notes on this entry
               </label>
             )}
-            <p className="text-[10px] text-[#999] mt-2.5">Phone numbers, contacts and tags stay internal.</p>
+            <p className="text-[11px] text-[#999] mt-2.5">Phone numbers, contacts and tags stay internal.</p>
           </div>
 
-          <label className="flex items-start gap-2 text-xs text-[#444] cursor-pointer select-none">
+          <label className="flex items-start gap-2 text-sm text-[#444] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={notifyOwner}
@@ -407,14 +407,14 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
             />
             <span>
               Email me when they open it
-              <span className="block text-[10px] text-[#999] mt-0.5">
+              <span className="block text-[11px] text-[#999] mt-0.5">
                 Once, the first time they view the details. Every open is tracked below either way.
               </span>
             </span>
           </label>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className={`text-xs ${expiryProblem ? "text-[#f31260]" : "text-[#666]"}`}>
+            <p className={`text-[12.5px] ${expiryProblem ? "text-[#f31260]" : "text-[#666]"}`}>
               {expiryProblem ?? (
                 <>
                   Expires <span className="font-medium text-[#0a0a0a]">{formatWhen(expiresAt!, now)}</span>
@@ -426,7 +426,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
             <button
               onClick={handleSend}
               disabled={!canSend}
-              className="shrink-0 flex items-center justify-center gap-1.5 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-40"
+              className="btn btn-primary btn-sm shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
               {sending ? "Sending…" : "Send secure link"}
@@ -436,7 +436,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
       )}
 
       <div>
-        <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
+        <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
           Outside links {active.length > 0 && `· ${active.length} active`}
         </p>
         {loading ? (
@@ -444,7 +444,7 @@ export default function VaultExternalSharePanel({ entry }: { entry: VaultEntryMe
             <div className="w-4 h-4 border-2 border-[#0a0a0a] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : shares.length === 0 ? (
-          <p className="text-xs text-[#bbb]">No links sent outside the organization yet.</p>
+          <p className="text-[12.5px] text-[#bbb]">No links sent outside the organization yet.</p>
         ) : (
           <div className="space-y-1.5">
             {[...active, ...past].map((s) => (
@@ -495,14 +495,14 @@ function ShareRow({ share, onRevoke }: { share: VaultExternalShareInfo; onRevoke
     <div className={`border border-[#eaeaea] rounded-lg ${share.status === "active" ? "" : "opacity-75"}`}>
       <div className="flex items-center gap-3 px-3 pt-2.5">
         <div className={`w-7 h-7 rounded-full ${c.bg} ${c.text} flex items-center justify-center shrink-0`}>
-          <span className="text-[10px] font-semibold">{getInitials(who)}</span>
+          <span className="text-[11px] font-semibold">{getInitials(who)}</span>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 min-w-0">
             <p className="text-sm text-[#0a0a0a] truncate">{who}</p>
-            <span className={`shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${status.className}`}>{status.label}</span>
+            <span className={`shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded-full ${status.className}`}>{status.label}</span>
           </div>
-          <p className="text-[10px] text-[#999] truncate flex items-center gap-1">
+          <p className="text-[11px] text-[#999] truncate flex items-center gap-1">
             {share.recipientName && <span className="truncate">{share.recipientEmail} ·</span>}
             <Send className="w-2.5 h-2.5 shrink-0" /> Sent {stamp(share.createdAt)}
             {share.createdByName && <span className="truncate">by {share.createdByName}</span>}
@@ -532,7 +532,7 @@ function ShareRow({ share, onRevoke }: { share: VaultExternalShareInfo; onRevoke
               data-tip={done ? `First ${stamp(first!.at)}${count > 1 ? `, last ${stamp(last!.at)}` : ""}` : undefined}
               className={`rounded-md px-2 py-1.5 border ${done ? "border-[#bbf7d0] bg-[#f0fdf4]" : "border-[#f0f0f0] bg-[#fafafa]"}`}
             >
-              <p className={`flex items-center gap-1 text-[10px] font-medium ${done ? "text-[#15803d]" : "text-[#999]"}`}>
+              <p className={`flex items-center gap-1 text-[11px] font-medium ${done ? "text-[#15803d]" : "text-[#999]"}`}>
                 {done ? <Check className="w-3 h-3 shrink-0" /> : <Icon className="w-3 h-3 shrink-0" />}
                 <span className="truncate">{label}</span>
                 {count > 1 && <span className="shrink-0 text-[#15803d]/70">×{count}</span>}
@@ -579,7 +579,7 @@ function ShareRow({ share, onRevoke }: { share: VaultExternalShareInfo; onRevoke
 
 function Label({ children, optional }: { children: React.ReactNode; optional?: boolean }) {
   return (
-    <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
+    <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
       {children}
       {optional && <span className="normal-case tracking-normal text-[#bbb]"> (optional)</span>}
     </p>
@@ -591,7 +591,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
+      className={`text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors ${
         active ? "bg-[#0a0a0a] text-white border-[#0a0a0a]" : "bg-white text-[#444] border-[#eaeaea] hover:border-[#d4d4d4]"
       }`}
     >

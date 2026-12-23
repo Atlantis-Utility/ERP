@@ -32,7 +32,7 @@ function formatTimestamp(iso: string): string {
 function Avatar({ name, size = "sm", ring = false }: { name: string; size?: "sm" | "md"; ring?: boolean }) {
   const c = getAvatarColor(name);
   const box = size === "md" ? "w-6 h-6" : "w-5 h-5";
-  const text = size === "md" ? "text-[9px]" : "text-[8px]";
+  const text = size === "md" ? "text-[11px]" : "text-[11px]";
   return (
     <div
       data-tip={name}
@@ -245,7 +245,7 @@ export default function NotesPage() {
             <ExportMenu data={exportData} disabled={filteredNotes.length === 0} />
             <button
               onClick={handleCreate}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary btn-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               New Note
@@ -268,7 +268,7 @@ export default function NotesPage() {
         </div>
       )}
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl flex h-[calc(100vh-220px)] min-h-120 overflow-hidden">
+      <div className="card flex h-[calc(100vh-220px)] min-h-120 overflow-hidden">
         {/* List pane — below md only one pane is on screen at a time, so the
             list steps aside once a note is open. */}
         <div className={`w-full md:w-75 lg:w-85 shrink-0 border-r border-[#eaeaea] flex-col ${selected ? "hidden md:flex" : "flex"}`}>
@@ -281,14 +281,14 @@ export default function NotesPage() {
                 <button
                   key={t.key}
                   onClick={() => setFilter(t.key)}
-                  className={`flex-1 text-xs font-medium py-1.5 rounded-md transition-all ${
+                  className={`flex-1 text-[12.5px] font-medium py-1.5 rounded-md transition-all ${
                     filter === t.key
                       ? "bg-[#0a0a0a] text-white"
                       : "text-[#888] hover:text-[#0a0a0a]"
                   }`}
                 >
                   {t.label}
-                  <span className={`ml-1.5 text-[10px] font-semibold tabular-nums ${filter === t.key ? "opacity-60" : "text-[#ccc]"}`}>
+                  <span className={`ml-1.5 text-[11px] font-semibold tabular-nums ${filter === t.key ? "opacity-60" : "text-[#ccc]"}`}>
                     {t.count}
                   </span>
                 </button>
@@ -316,7 +316,7 @@ export default function NotesPage() {
                       ? "No notes yet"
                       : "Nothing shared with you"}
                 </p>
-                <p className="text-xs text-[#999]">
+                <p className="text-[12.5px] text-[#999]">
                   {search.trim()
                     ? `Nothing matches “${search.trim()}”.`
                     : filter === "mine"
@@ -344,11 +344,11 @@ export default function NotesPage() {
                         <p className={`text-[13px] truncate mb-1 ${active ? "font-semibold text-[#0a0a0a]" : "font-medium text-[#333]"}`}>
                           {n.title || "Untitled note"}
                         </p>
-                        <p className="text-xs text-[#999] line-clamp-2 leading-relaxed mb-2">
+                        <p className="text-[12.5px] text-[#999] line-clamp-2 leading-relaxed mb-2">
                           {n.body || "No content"}
                         </p>
                         <div className="flex items-center gap-2">
-                          <p className="text-[10px] text-[#bbb] tabular-nums">{formatTimestamp(n.updatedAt)}</p>
+                          <p className="text-[11px] text-[#bbb] tabular-nums">{formatTimestamp(n.updatedAt)}</p>
                           <div className="ml-auto flex items-center gap-1.5">
                             {filter === "shared" ? (
                               <Avatar name={n.authorName || "Unknown"} />
@@ -382,12 +382,12 @@ export default function NotesPage() {
                   <StickyNoteIcon className="w-5 h-5 text-[#ccc]" />
                 </div>
                 <p className="text-sm font-medium text-[#0a0a0a] mb-1">No note selected</p>
-                <p className="text-xs text-[#999] mb-4 max-w-[260px] mx-auto">
+                <p className="text-[12.5px] text-[#999] mb-4 max-w-[260px] mx-auto">
                   Pick one from the list, or start a new note.
                 </p>
                 <button
                   onClick={handleCreate}
-                  className="inline-flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#0a0a0a] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+                  className="btn btn-secondary btn-sm"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   New Note
@@ -449,12 +449,12 @@ export default function NotesPage() {
 
                       {shareOpen && (
                         <div className="absolute right-0 top-full mt-2 w-64 bg-white border border-[#eaeaea] rounded-xl shadow-lg z-20 p-1.5">
-                          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider px-2.5 py-2">
+                          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider px-2.5 py-2">
                             Share with
                           </p>
                           <div className="max-h-64 overflow-y-auto space-y-0.5">
                             {employees.filter((e) => e.id !== myId).length === 0 ? (
-                              <p className="text-xs text-[#999] px-2.5 py-3 text-center">No teammates yet</p>
+                              <p className="text-[12.5px] text-[#999] px-2.5 py-3 text-center">No teammates yet</p>
                             ) : (
                               employees.filter((e) => e.id !== myId).map((e) => {
                                 const checked = selected.recipientIds.includes(e.id);

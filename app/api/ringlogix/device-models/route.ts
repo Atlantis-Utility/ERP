@@ -3,6 +3,7 @@ import { getDeviceModels, isConfigured } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
 import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
+import { mirrored, mirroredJson } from "@/lib/ringlogix-mirrored";
 
 export async function GET(req: NextRequest) {
   const denied = await denyUnlessEmployee();
@@ -11,13 +12,13 @@ export async function GET(req: NextRequest) {
   if (!isConfigured()) return NextResponse.json({ error: "not_configured" }, { status: 503 });
   const p = req.nextUrl.searchParams;
   try {
-    const data = await runFresh(wantsFresh(req), () =>
-      getDeviceModels({
-        brand: p.get("brand") ?? undefined,
-        model: p.get("model") ?? undefined,
-      }),
-    );
-    return NextResponse.json(data);
+    const brand = p.get("brand") ?? undefined;
+    const model = p.get("model") ?? undefined;
+    const scope = [brand ?? "", model ?? ""].filter(Boolean).join("/");
+    const r = await mirrored("device-models", scope, () => runFresh(true, () => getDeviceModels({ brand, model })), {
+      fresh: wantsFresh(req),
+    });
+    return mirroredJson(r);
   } catch (err) {
     return ringlogixFailure(err);
   }

@@ -89,6 +89,15 @@ create table ticket_reviews ( -- post-close "how did we do" review request, sent
   responded_at   timestamptz
 );
 
+create table ringlogix_mirror ( -- our own copy of what the RingLogix API returns, refreshed every 30m by app/api/cron/ringlogix-mirror; the list pages read this instead of going upstream
+  key        text primary key,          -- "dids" or "subscribers:277215" - object plus scope
+  object     text not null,             -- the family, so the cron can refresh one kind
+  scope      text not null default '',  -- the domain, '' when the payload is the whole fleet
+  payload    jsonb not null,            -- exactly what the API returned
+  row_count  integer,                   -- length when the payload is a list
+  synced_at  timestamptz not null default now()
+);
+
 create table ringlogix_customers ( -- cached snapshot of the RingLogix reseller portal customer list, refreshed every 3h by app/api/cron/ringlogix-sync
   id           text primary key, -- RingLogix customer/domain id
   parent_id    text,
@@ -233,6 +242,7 @@ alter table customer_unifi_sites enable row level security;
 alter table customer_profiles enable row level security;
 alter table notes enable row level security;
 alter table ringlogix_customers enable row level security;
+alter table ringlogix_mirror enable row level security; -- no policy on purpose: service role only, so the only path to it is an API route that ran denyUnlessEmployee()
 alter table ticket_reviews enable row level security;
 
 create policy "authenticated read/write" on employees

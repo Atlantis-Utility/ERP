@@ -8,7 +8,8 @@ import {
   type StoredVerdict,
 } from "../db/email-intel";
 import {
-  buildCustomerIndex, classifyByRules, domainOf, type CustomerIndex, type ProfileContact,
+  buildCustomerIndex, classifyByRules, domainOf, OUR_DOMAIN,
+  type CustomerIndex, type ProfileContact,
 } from "./match";
 import {
   classifySenders, summarizeDay, isAnalysisConfigured, takeUsage,
@@ -74,8 +75,8 @@ function hashId(s: string): string {
  * The business day a digest belongs to, in Pacific time.
  *
  * Not UTC. The cron fires at 13:00 UTC, which is still the previous evening
- * in California - so a UTC key titled the first run "Mailbox digest -
- * 2026-12-17" over a summary that was plainly about the 16th. The id is
+ * in California - so a UTC key titled the first run for the 17th over a
+ * summary that was plainly about the 16th. The id is
  * derived from this too, so getting it wrong would also mean two digests for
  * one working day whenever a run straddled midnight UTC.
  *
@@ -88,6 +89,57 @@ const PT_DAY = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 const dayKey = (d: Date) => PT_DAY.format(d);
+
+/**
+ * The colleagues on a thread, as addresses a login can be matched against.
+ *
+ * Only company addresses survive. An external one can never match a login,
+ * so keeping it would widen nothing and would write a customer's address
+ * into a field that exists purely to answer "may this person see the card".
+ *
+ * The mailbox owner is dropped too: they reach the card through `assignees`
+ * already, and listing them here would say nothing new.
+ */
+function colleaguesOnThread(m: GraphMessage | undefined, mailbox: string): string[] {
+  if (!m) return [];
+  const mine = mailbox.trim().toLowerCase();
+  const seen = new Set<string>();
+  for (const a of [m.from, ...m.toRecipients, ...m.ccRecipients]) {
+    const addr = a?.address?.trim().toLowerCase();
+    if (!addr || addr === mine) continue;
+    if (!addr.endsWith(`@${OUR_DOMAIN}`)) continue;
+    seen.add(addr);
+  }
+  return [...seen];
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** 1 -> "1st", 11 -> "11th", 22 -> "22nd". The teens are the exception. */
+function ordinal(n: number): string {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
+/** "2026-12-12" -> "12th Dec 2026", for anything a person reads. */
+function prettyDay(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  return `${ordinal(d)} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** An ISO instant as "2nd Dec 2026 at 23:17", in Pacific time. */
+function prettyMoment(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "America/Los_Angeles",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+  return `${prettyDay(dayKey(d))} at ${time}`;
+}
 
 interface SenderSighting {
   address: string;
@@ -449,6 +501,7 @@ export async function runMailboxAnalysis(
           ? `conv:${cited.conversationId}`
           : `subj:${item.evidence_subject.trim().toLowerCase()}`;
         const id = `email-action-${hashId(`${mailbox}|${key}`)}`;
+        const participants = colleaguesOnThread(cited, mailbox);
         // Never rewrite a card somebody may have moved or edited.
         if (await taskExists(sb, id)) continue;
 
@@ -470,6 +523,12 @@ export async function runMailboxAnalysis(
           dueDate: "",
           dueDateTbd: true,
           tags: ["email", item.state === "waiting_on_us" ? "needs-reply" : "awaiting-them"],
+          // Whoever else at Atlantis was on this thread can see the card it
+          // produced - read-only, enforced in
+          // supabase/migration-task-visibility.sql. Without this a task
+          // raised off a mail three people were copied on would be visible
+          // to exactly one of them.
+          ...(participants.length ? { participants } : {}),
           ...(item.company ? { company: item.company } : {}),
           ...(employee ? { createdBy: employee.employeeId } : {}),
         };
@@ -482,23 +541,23 @@ export async function runMailboxAnalysis(
       const digestCard: KanbanCard = {
         id: digestId,
         type: "task",
-        title: `Mailbox digest - ${today}`,
+        title: `Mailbox digest — ${prettyDay(today)}`,
         description: [
           summary.summary,
           "",
-          "— What the sync did —",
-          `Done: ${result.autoAdded.length} contact(s) added${
+          "Activity",
+          `• Contacts added: ${result.autoAdded.length}${
             result.autoAdded.length ? ` (${result.autoAdded.map((a) => a.customer).join(", ")})` : ""
           }`,
-          `In progress: ${result.queuedForReview} awaiting your review on the Review page`,
-          `Left: ${result.actionItems} action item(s) raised as cards`,
-          `Skipped: ${result.skipped} known or automated sender(s)`,
+          `• Awaiting your review: ${result.queuedForReview}`,
+          `• Action items raised: ${result.actionItems}`,
+          `• Senders skipped as known or automated: ${result.skipped}`,
           ...(doneItems.length
-            ? ["", "— Concluded in this window —", ...doneItems.map((i) => `• ${i.title}`)]
+            ? ["", "Concluded in this window", ...doneItems.map((i) => `• ${i.title}`)]
             : []),
-          ...(notes.length ? ["", "— Notes —", ...notes.map((n) => `• ${n}`)] : []),
+          ...(notes.length ? ["", "Notes", ...notes.map((n) => `• ${n}`)] : []),
           "",
-          `${received.length} received, ${sent.length} sent since ${windowFrom.slice(0, 16).replace("T", " ")}.`,
+          `Covers ${received.length} received and ${sent.length} sent messages since ${prettyMoment(windowFrom)}.`,
         ].join("\n"),
         column: "review",
         priority: "low",

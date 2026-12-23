@@ -100,7 +100,7 @@ export default function LeadAccessPanel({
               setAdding(true);
               setError("");
             }}
-            className="flex items-center gap-1 text-xs font-medium text-[#666] hover:text-[#0a0a0a] transition-colors"
+            className="flex items-center gap-1 text-[12.5px] font-medium text-[#666] hover:text-[#0a0a0a] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Share
           </button>
@@ -116,7 +116,7 @@ export default function LeadAccessPanel({
               <div
                 className={`w-7 h-7 rounded-full ${ownerColors.bg} ${ownerColors.text} flex items-center justify-center shrink-0`}
               >
-                <span className="text-[10px] font-semibold">{getInitials(ownerName)}</span>
+                <span className="text-[11px] font-semibold">{getInitials(ownerName)}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium text-[#0a0a0a] truncate">{ownerName}</p>
@@ -129,7 +129,7 @@ export default function LeadAccessPanel({
           ) : (
             <>
               <div className="w-7 h-7 rounded-full bg-[#f5f5f5] flex items-center justify-center shrink-0">
-                <span className="text-[10px] font-semibold text-[#bbb]">-</span>
+                <span className="text-[11px] font-semibold text-[#bbb]">-</span>
               </div>
               <p className="text-[13px] text-[#999] flex-1 truncate">Unassigned</p>
               <span className="text-[11px] text-[#bbb] shrink-0">Administrators only</span>
@@ -150,7 +150,7 @@ export default function LeadAccessPanel({
               <div
                 className={`w-7 h-7 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
               >
-                <span className="text-[10px] font-semibold">{getInitials(name)}</span>
+                <span className="text-[11px] font-semibold">{getInitials(name)}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium text-[#0a0a0a] truncate">{name}</p>
@@ -206,14 +206,14 @@ export default function LeadAccessPanel({
                   setEmployeeId("");
                   setError("");
                 }}
-                className="text-xs text-[#999] hover:text-[#0a0a0a] px-2 py-1 transition-colors"
+                className="text-[12.5px] text-[#999] hover:text-[#0a0a0a] px-2 py-1 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => employeeId && grant(employeeId, level, "new")}
                 disabled={!employeeId || busyId === "new"}
-                className="flex items-center gap-1.5 text-xs font-medium bg-[#0a0a0a] text-white px-3 py-1.5 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+                className="btn btn-primary btn-sm"
               >
                 {busyId === "new" && <Loader2 className="w-3 h-3 animate-spin" />}
                 Share
@@ -237,7 +237,7 @@ export default function LeadAccessPanel({
         </p>
       )}
 
-      {error && <p className="text-xs text-[#f31260] mt-2">{error}</p>}
+      {error && <p className="text-[12.5px] text-[#f31260] mt-2">{error}</p>}
     </div>
   );
 }

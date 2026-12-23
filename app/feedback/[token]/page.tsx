@@ -78,8 +78,8 @@ export default function FeedbackPage({ params }: { params: Promise<{ token: stri
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#fafafa] px-4">
-      <div className="w-full max-w-md bg-white border border-[#eaeaea] rounded-xl p-8 text-center">
-        <p className="text-xs font-semibold text-[#999] uppercase tracking-wide mb-1">Atlantis Utility</p>
+      <div className="card w-full max-w-md p-8 text-center">
+        <p className="text-[12.5px] font-semibold text-[#999] uppercase tracking-wide mb-1">Atlantis Utility</p>
 
         {view === "loading" && <p className="text-sm text-[#666] mt-6">Loading…</p>}
         {view === "not_found" && <p className="text-sm text-[#666] mt-6">This feedback link isn&apos;t valid.</p>}
@@ -160,7 +160,7 @@ export default function FeedbackPage({ params }: { params: Promise<{ token: stri
                     Leave a Google review
                   </a>
                 ) : (
-                  <p className="text-xs text-[#999]">(Review link not configured yet.)</p>
+                  <p className="text-[12.5px] text-[#999]">(Review link not configured yet.)</p>
                 )}
               </>
             )}

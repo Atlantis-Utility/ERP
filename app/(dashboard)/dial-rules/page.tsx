@@ -136,7 +136,7 @@ export default function DialRulesPage() {
             <ExportMenu data={exportData} disabled={rules.length === 0} />
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-[#0070f3] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#005fcc] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Rule
@@ -146,9 +146,9 @@ export default function DialRulesPage() {
       />
 
       {/* Domain + Plan selector */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-4 mb-5 flex flex-wrap items-end gap-3">
+      <div className="card p-4 mb-5 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 w-45">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
           <Select
             value={domain}
             onChange={setDomain}
@@ -157,7 +157,7 @@ export default function DialRulesPage() {
           />
         </div>
         <div className="flex flex-col gap-1 w-45">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Dial Plan</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Dial Plan</label>
           <Select
             value={selectedPlan}
             onChange={setSelectedPlan}
@@ -169,7 +169,7 @@ export default function DialRulesPage() {
         <button
           onClick={load}
           disabled={!domain || !selectedPlan || state === "loading"}
-          className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+          className="btn btn-secondary btn-sm"
         >
           <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
           Load
@@ -178,7 +178,7 @@ export default function DialRulesPage() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <GitBranch className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -186,12 +186,12 @@ export default function DialRulesPage() {
             {state === "ok" ? rules.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Rules</p>
-          <p className="text-xs text-[#999]">Dial plan routing rules</p>
+          <p className="text-[12.5px] text-[#999]">Dial plan routing rules</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">Dial Rules</p>
         </div>
@@ -214,7 +214,7 @@ export default function DialRulesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -222,8 +222,8 @@ export default function DialRulesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -239,13 +239,13 @@ export default function DialRulesPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Match Rule</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">To User</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">To Host</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Application</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Parameter</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Days</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Time</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Match Rule</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">To User</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">To Host</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Application</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Parameter</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Days</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Time</th>
                 </tr>
               </thead>
               <tbody>
@@ -263,7 +263,7 @@ export default function DialRulesPage() {
                     <td className="px-4 py-3 text-sm text-[#666]">{r.to_host || "-"}</td>
                     <td className="px-4 py-3">
                       {r.responder ? (
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#f1f1f1] text-[#666]">{r.responder}</span>
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#f1f1f1] text-[#666]">{r.responder}</span>
                       ) : (
                         <span className="text-sm text-[#999]">-</span>
                       )}
@@ -284,7 +284,7 @@ export default function DialRulesPage() {
       {/* Add Rule Modal */}
       {showModal && (
         <Overlay onDismiss={() => setShowModal(false)} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-md">
+          <div className="card shadow-xl w-full max-w-md">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea]">
               <p className="text-sm font-semibold text-[#0a0a0a]">Add Dial Rule</p>
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="p-1 rounded-lg hover:bg-[#f5f5f5] transition-colors text-[#999]">
@@ -293,7 +293,7 @@ export default function DialRulesPage() {
             </div>
             <div className="p-5 space-y-3">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Match Rule *</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Match Rule *</label>
                 <input
                   type="text"
                   placeholder="e.g. ^1([0-9]{10})$"
@@ -303,7 +303,7 @@ export default function DialRulesPage() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Destination User (to_user)</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Destination User (to_user)</label>
                 <input
                   type="text"
                   placeholder="e.g. 1\\1"
@@ -312,11 +312,11 @@ export default function DialRulesPage() {
                   className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full font-mono"
                 />
               </div>
-              {saveError && <p className="text-xs text-[#f31260]">{saveError}</p>}
+              {saveError && <p className="text-[12.5px] text-[#f31260]">{saveError}</p>}
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#eaeaea]">
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors">Cancel</button>
-              <button onClick={addRule} disabled={saving} className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50 flex items-center gap-2">
+              <button onClick={addRule} disabled={saving} className="btn btn-primary btn-sm">
                 {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Add Rule
               </button>

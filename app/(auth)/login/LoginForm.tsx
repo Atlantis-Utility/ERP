@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import BrandMark from "@/components/ui/BrandMark";
 
 /**
  * Two buttons, one for each place our people have an account.
@@ -142,15 +143,11 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
     <div className="w-full max-w-sm">
       {/* Logo */}
       <div className="flex items-center gap-2.5 justify-center mb-8">
-        <div className="w-8 h-8 rounded-xl bg-[#0a0a0a] flex items-center justify-center shrink-0">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-            <path d="M8 2L14 13H2L8 2Z" fill="white" fillOpacity="0.9" />
-          </svg>
-        </div>
-        <span className="text-[17px] font-semibold text-[#0a0a0a] tracking-tight">Atlantis Utility</span>
+        <BrandMark size={32} />
+        <span className="font-display text-[19px] font-bold text-fg tracking-[-0.015em]">Atlantis Utility</span>
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-2xl p-8 shadow-sm">
+      <div className="card p-8">
         {forgot ? (
           sent ? (
             <>
@@ -189,7 +186,7 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+                  className="btn btn-primary btn-sm w-full"
                 >
                   {busy ? "Sending…" : "Send the link"}
                 </button>
@@ -216,7 +213,7 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
                 type="button"
                 onClick={handleMicrosoft}
                 disabled={msBusy}
-                className="w-full flex items-center gap-3 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-secondary btn-sm w-full disabled:cursor-not-allowed"
               >
                 {msBusy ? (
                   <span className="w-4.5 h-4.5 border-2 border-[#ccc] border-t-[#0a0a0a] rounded-full animate-spin shrink-0" />
@@ -235,7 +232,7 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
               {zohoEnabled && (
                 <a
                   href="/api/auth/zoho/start"
-                  className="w-full flex items-center gap-3 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+                  className="btn btn-secondary btn-sm w-full"
                 >
                   {/* Zoho's mark, drawn rather than fetched, so the sign-in
                       page doesn't need a third party to render itself. */}
@@ -300,7 +297,7 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="w-full bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2.5 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+                    className="btn btn-primary btn-sm w-full"
                   >
                     {busy ? "Signing in…" : "Sign in"}
                   </button>
@@ -321,13 +318,13 @@ export default function LoginForm({ zohoEnabled }: { zohoEnabled: boolean }) {
         )}
 
         {message && (
-          <p className="mt-4 text-xs text-[#f31260] bg-[#fff0f3] border border-[#fecdd3] rounded-lg px-3 py-2">
+          <p className="mt-4 text-[12.5px] text-[#f31260] bg-[#fff0f3] border border-[#fecdd3] rounded-lg px-3 py-2">
             {message}
           </p>
         )}
       </div>
 
-      <p className="text-center text-xs text-[#999] mt-5">Atlantis Utility &copy; {new Date().getFullYear()}</p>
+      <p className="text-center text-[12.5px] text-[#999] mt-5">Atlantis Utility &copy; {new Date().getFullYear()}</p>
     </div>
   );
 }

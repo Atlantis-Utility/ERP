@@ -60,7 +60,7 @@ export default function StatusPicker({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-1.5 text-xs font-medium rounded-full pl-2 pr-1.5 py-1 transition-colors disabled:opacity-60 ${STATUS_STYLES[value]}`}
+        className={`flex items-center gap-1.5 text-[12.5px] font-medium rounded-full pl-2 pr-1.5 py-1 transition-colors disabled:opacity-60 ${STATUS_STYLES[value]}`}
       >
         {CurrentIcon && <CurrentIcon className="w-3 h-3 shrink-0" />}
         <span className="whitespace-nowrap">{STATUS_LABELS[value] ?? value}</span>

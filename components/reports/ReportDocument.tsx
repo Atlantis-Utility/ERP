@@ -31,14 +31,14 @@ export default function ReportDocument({
         <div className="flex items-center gap-2">
           <button
             onClick={onDownloadWord}
-            className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             <FileType className="w-4 h-4" />
             Download Word
           </button>
           <button
             onClick={onDownloadPdf}
-            className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+            className="btn btn-primary btn-sm"
           >
             <Download className="w-4 h-4" />
             Download PDF
@@ -47,7 +47,7 @@ export default function ReportDocument({
       </div>
 
       {/* Document */}
-      <div className="max-w-4xl mx-auto bg-white border border-[#eaeaea] rounded-2xl shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div className="card max-w-4xl mx-auto shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
         <div className="h-1.5 bg-gradient-to-r from-[#0a0a0a] to-[#333]" />
         <div className="p-10 md:p-14">
           {/* Letterhead */}
@@ -57,7 +57,7 @@ export default function ReportDocument({
               <p className="text-[11px] text-[#999] mt-0.5">Internal Operations Report</p>
             </div>
             <div className="text-right shrink-0">
-              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">{reportLabel}</p>
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">{reportLabel}</p>
               <p className="text-[11px] text-[#bbb] mt-1">
                 Generated {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
               </p>

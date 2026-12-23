@@ -57,9 +57,9 @@ function AppearanceTab({ onSave }: { onSave: (msg: string) => void }) {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-6">
+      <div className="card p-6">
         <p className="text-sm font-semibold text-[#0a0a0a] mb-1">Theme</p>
-        <p className="text-xs text-[#999] mb-5">Choose how Atlantis Utility looks for you.</p>
+        <p className="text-[12.5px] text-[#999] mb-5">Choose how Atlantis Utility looks for you.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-sm">
           {/* Light */}
@@ -74,7 +74,7 @@ function AppearanceTab({ onSave }: { onSave: (msg: string) => void }) {
             <div className="w-full h-16 rounded-lg bg-white border border-[#eaeaea] flex items-center justify-center shadow-sm">
               <Sun className="w-5 h-5 text-[#888]" />
             </div>
-            <span className="text-xs font-medium text-[#0a0a0a]">Light</span>
+            <span className="text-[12.5px] font-medium text-[#0a0a0a]">Light</span>
             {theme === "light" && (
               <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#0a0a0a] flex items-center justify-center">
                 <Check className="w-2.5 h-2.5 text-white" />
@@ -94,7 +94,7 @@ function AppearanceTab({ onSave }: { onSave: (msg: string) => void }) {
             <div className="w-full h-16 rounded-lg bg-[#1a1a1a] border border-[#333] flex items-center justify-center">
               <Moon className="w-5 h-5 text-[#888]" />
             </div>
-            <span className="text-xs font-medium text-[#0a0a0a]">Dark</span>
+            <span className="text-[12.5px] font-medium text-[#0a0a0a]">Dark</span>
             {theme === "dark" && (
               <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#0a0a0a] flex items-center justify-center">
                 <Check className="w-2.5 h-2.5 text-white" />
@@ -107,7 +107,7 @@ function AppearanceTab({ onSave }: { onSave: (msg: string) => void }) {
         <div className="mt-6 pt-5 border-t border-[#f4f4f4] flex items-center justify-between">
           <div>
             <p className="text-sm font-medium text-[#0a0a0a]">Dark mode</p>
-            <p className="text-xs text-[#999] mt-0.5">Toggle between light and dark appearance</p>
+            <p className="text-[12.5px] text-[#999] mt-0.5">Toggle between light and dark appearance</p>
           </div>
           <button
             data-toggle
@@ -163,17 +163,17 @@ function TeamTab({ onSave }: { onSave: (msg: string) => void }) {
   // gating on it showed this panel to the whole company.
   if (authUser?.employeeAccessRole !== "Administrator") {
     return (
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-8 text-center">
+      <div className="card p-8 text-center">
         <p className="text-sm text-[#999]">Only admins can view and manage access.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+    <div className="card overflow-hidden">
       <div className="px-5 py-4 border-b border-[#f4f4f4]">
         <p className="text-sm font-semibold text-[#0a0a0a]">Admin Access</p>
-        <p className="text-[10px] text-[#999] mt-0.5">Manage who has admin access to this workspace. Only admins can change this.</p>
+        <p className="text-[11px] text-[#999] mt-0.5">Manage who has admin access to this workspace. Only admins can change this.</p>
       </div>
       {profiles.length === 0 ? (
         <p className="text-sm text-[#999] text-center py-8">No users yet.</p>
@@ -183,7 +183,7 @@ function TeamTab({ onSave }: { onSave: (msg: string) => void }) {
           <thead>
             <tr className="border-b border-[#f4f4f4] bg-[#fafafa]">
               {["User", "Email", "Admin Access", ""].map((h) => (
-                <th key={h} className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">{h}</th>
+                <th key={h} className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">{h}</th>
               ))}
             </tr>
           </thead>
@@ -198,19 +198,19 @@ function TeamTab({ onSave }: { onSave: (msg: string) => void }) {
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-full ${isSelf ? "bg-[#0a0a0a]" : colors.bg} ${isSelf ? "text-white" : colors.text} flex items-center justify-center shrink-0`}>
-                        <span className="text-xs font-semibold">{initials}</span>
+                        <span className="text-[12.5px] font-semibold">{initials}</span>
                       </div>
                       <div>
                         <p className="text-sm font-medium text-[#0a0a0a]">
                           {profile.displayName || profile.email.split("@")[0]}
-                          {isSelf && <span className="ml-1.5 text-[10px] text-[#999]">(you)</span>}
+                          {isSelf && <span className="ml-1.5 text-[11px] text-[#999]">(you)</span>}
                         </p>
                       </div>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-sm text-[#666]">{profile.email}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${
+                    <span className={`inline-flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 py-1 rounded-full ${
                       profile.isAdmin
                         ? "bg-[#0a0a0a] text-white"
                         : "bg-[#f5f5f5] text-[#666]"
@@ -221,12 +221,12 @@ function TeamTab({ onSave }: { onSave: (msg: string) => void }) {
                   </td>
                   <td className="px-4 py-3">
                     {isSelf ? (
-                      <span className="text-xs text-[#ccc]">Cannot change own access</span>
+                      <span className="text-[12.5px] text-[#ccc]">Cannot change own access</span>
                     ) : (
                       <button
                         onClick={() => toggleAdmin(profile)}
                         disabled={toggling}
-                        className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+                        className={`flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
                           profile.isAdmin
                             ? "border-[#fecaca] text-[#dc2626] hover:bg-[#fef2f2]"
                             : "border-[#eaeaea] text-[#0a0a0a] hover:bg-[#f5f5f5]"
@@ -277,16 +277,14 @@ export default function SettingsPage() {
       {/* Tabs. Team and Website forms are an administrator's, so they
           aren't offered to anyone else: a tab that only ever says "you
           can't see this" is worse than no tab. */}
-      <div className="border-b border-[#eaeaea] mb-6 flex gap-0 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <div className="tab-rail mb-6" role="tablist">
         {TABS.filter((tab) => !tab.adminOnly || isAdministrator).map((tab) => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`shrink-0 whitespace-nowrap px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              activeTab === tab.key
-                ? "border-[#0a0a0a] text-[#0a0a0a]"
-                : "border-transparent text-[#666] hover:text-[#0a0a0a]"
-            }`}
+            aria-selected={activeTab === tab.key}
+            role="tab"
+            className="segmented-item"
           >
             {tab.label}
           </button>

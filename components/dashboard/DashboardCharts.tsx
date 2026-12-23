@@ -25,9 +25,9 @@ const tooltipStyle = {
 
 export default function DashboardCharts({ monthlyData }: { monthlyData: MonthlyPoint[] }) {
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl p-5 mb-6">
+    <div className="card p-5 mb-6">
       <p className="text-sm font-semibold text-[#0a0a0a]">Revenue Overview</p>
-      <p className="text-xs text-[#999] mt-0.5 mb-4">Monthly revenue vs expenses, 2025</p>
+      <p className="text-[12.5px] text-[#999] mt-0.5 mb-4">Monthly revenue vs expenses, 2025</p>
       <ResponsiveContainer width="100%" height={280}>
         <AreaChart data={monthlyData} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <defs>

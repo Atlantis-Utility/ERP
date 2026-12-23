@@ -143,7 +143,7 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
 
   return (
     <div className="fixed inset-0 z-150 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm px-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl border border-[#eaeaea] shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="card shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-base font-semibold text-[#0a0a0a]">New Ticket</h2>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-[#f5f5f5] text-[#999] transition-colors"><X className="w-4 h-4" /></button>
@@ -155,7 +155,7 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
             const cfg = SOURCE_CONFIG[s];
             return (
               <button key={s} onClick={() => setSource(s)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${source === s ? "bg-[#0a0a0a] text-white border-[#0a0a0a]" : "bg-white text-[#666] border-[#eaeaea] hover:border-[#ccc]"}`}>
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium border transition-colors ${source === s ? "bg-[#0a0a0a] text-white border-[#0a0a0a]" : "bg-white text-[#666] border-[#eaeaea] hover:border-[#ccc]"}`}>
                 {cfg.icon} {cfg.label}
               </button>
             );
@@ -164,30 +164,30 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Subject <span className="text-red-500">*</span></label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Subject <span className="text-red-500">*</span></label>
             <input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Brief description of the issue" className={inputClass} />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Customer Name <span className="text-red-500">*</span></label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Customer Name <span className="text-red-500">*</span></label>
             <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Full name" className={inputClass} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Email</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Email</label>
               <input value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} placeholder="customer@email.com" type="email" className={inputClass} />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Phone</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Phone</label>
               <input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} placeholder="(805) 555-0100" type="tel" className={inputClass} />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Description</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Description</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Detailed description…" className={inputClass + " resize-none"} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Priority</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Priority</label>
               <Select
                 value={priority}
                 onChange={(v) => setPriority(v as TicketPriority)}
@@ -195,7 +195,7 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Assignee</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Assignee</label>
               <Select
                 value={assigneeId}
                 onChange={setAssigneeId}
@@ -207,7 +207,7 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Status</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Status</label>
             <Select
               value={status}
               onChange={(v) => setStatus(v as TicketStatus)}
@@ -217,8 +217,8 @@ function NewTicketDrawer({ employees, onSave, onClose }: NewTicketDrawerProps) {
         </div>
 
         <div className="flex gap-2 mt-6">
-          <button onClick={onClose} disabled={saving} className="flex-1 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] py-2.5 rounded-xl hover:bg-[#fafafa] transition-colors disabled:opacity-50">Cancel</button>
-          <button onClick={handleSave} disabled={saving || !subject.trim() || !customerName.trim()} className="flex-1 bg-[#0a0a0a] text-white text-sm font-medium py-2.5 rounded-xl hover:bg-[#333] transition-colors disabled:opacity-50">
+          <button onClick={onClose} disabled={saving} className="btn btn-secondary btn-sm flex-1">Cancel</button>
+          <button onClick={handleSave} disabled={saving || !subject.trim() || !customerName.trim()} className="btn btn-primary btn-sm flex-1">
             {saving ? "Creating…" : "Create Ticket"}
           </button>
         </div>
@@ -267,7 +267,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl border border-[#eaeaea] shadow-2xl w-full max-w-md p-6"
+        className="card shadow-2xl w-full max-w-md p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between mb-5">
@@ -275,7 +275,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
             <h2 className="text-base font-semibold text-[#0a0a0a] leading-snug truncate">
               {ticket.subject}
             </h2>
-            <p className="text-xs text-[#999] mt-0.5 truncate">{ticket.from}</p>
+            <p className="text-[12.5px] text-[#999] mt-0.5 truncate">{ticket.from}</p>
           </div>
           <button
             onClick={onClose}
@@ -287,7 +287,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Status</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Status</label>
             <Select
               value={status}
               onChange={(v) => setStatus(v as TicketStatus)}
@@ -296,7 +296,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Priority</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Priority</label>
             <Select
               value={priority}
               onChange={(v) => setPriority(v as TicketPriority)}
@@ -305,7 +305,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Assignee</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Assignee</label>
             <Select
               value={assigneeId}
               onChange={setAssigneeId}
@@ -317,7 +317,7 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#444] mb-1.5">Notes</label>
+            <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
@@ -332,14 +332,14 @@ function AssignModal({ ticket, employees, onSave, onClose }: AssignModalProps) {
           <button
             onClick={onClose}
             disabled={saving}
-            className="flex-1 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] py-2.5 rounded-xl hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+            className="btn btn-secondary btn-sm flex-1"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex-1 bg-[#0a0a0a] text-white text-sm font-medium py-2.5 rounded-xl hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm flex-1"
           >
             {saving ? "Saving…" : "Save"}
           </button>
@@ -704,7 +704,7 @@ export default function TicketsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowNewTicket(true)}
-                className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-3 py-2 rounded-lg hover:bg-[#222] transition-colors"
+                className="btn btn-primary hover:bg-[#222]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 New Ticket
@@ -776,7 +776,7 @@ export default function TicketsPage() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+              className={`text-[12.5px] font-medium px-3 py-1.5 rounded-full border transition-colors ${
                 statusFilter === s
                   ? "bg-[#0a0a0a] text-white border-[#0a0a0a]"
                   : "bg-white text-[#666] border-[#eaeaea] hover:border-[#ccc]"
@@ -803,14 +803,14 @@ export default function TicketsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl overflow-x-auto">
+      <div className="card overflow-x-auto">
         {filtered.length === 0 ? (
           <div className="py-20 text-center">
             <TicketCheck className="w-8 h-8 text-[#ddd] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#999]">
               {unified.length === 0 ? "No tickets yet" : "No tickets match your filters"}
             </p>
-            <p className="text-xs text-[#bbb] mt-1">
+            <p className="text-[12.5px] text-[#bbb] mt-1">
               {unified.length === 0
                 ? "Emails to ticket@atlantisutility.com or manually created tickets will appear here"
                 : "Try adjusting the search or filter"}
@@ -820,13 +820,13 @@ export default function TicketsPage() {
           <table className="w-full min-w-200">
             <thead>
               <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Subject</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Source</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Priority</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Assignee</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Received</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Subject</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Source</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Priority</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Assignee</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Received</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -849,12 +849,12 @@ export default function TicketsPage() {
                           {ticket.ticketNumber ? `#${ticket.ticketNumber} ` : ""}{ticket.subject}
                         </p>
                         {isTicketUnread(ticket.id) && (
-                          <span className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#dcfce7] text-[#16a34a]">
+                          <span className="shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-[#dcfce7] text-[#16a34a]">
                             New
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#999] truncate mt-0.5">
+                      <p className="text-[12.5px] text-[#999] truncate mt-0.5">
                         {ticket.fromName || ticket.from}
                         {/* A thread is one ticket; this is how you can tell
                             it is a thread, and that the name beside it is
@@ -865,17 +865,17 @@ export default function TicketsPage() {
                       </p>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full ${sourceCfg.color}`}>
+                      <span className={`inline-flex items-center gap-1 text-[12.5px] font-medium px-2.5 py-1 rounded-full ${sourceCfg.color}`}>
                         {sourceCfg.icon} {sourceCfg.label}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${statusCfg.bg} ${statusCfg.text}`}>
+                      <span className={`inline-flex items-center text-[12.5px] font-medium px-2.5 py-1 rounded-full ${statusCfg.bg} ${statusCfg.text}`}>
                         {statusCfg.label}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${priorityCfg.bg} ${priorityCfg.text}`}>
+                      <span className={`inline-flex items-center text-[12.5px] font-medium px-2.5 py-1 rounded-full ${priorityCfg.bg} ${priorityCfg.text}`}>
                         {priorityCfg.label}
                       </span>
                     </td>
@@ -890,7 +890,7 @@ export default function TicketsPage() {
                     <td className="px-4 py-3">
                       <button
                         onClick={(e) => { e.stopPropagation(); setAssignModal(ticket); }}
-                        className="text-xs font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
+                        className="text-[12.5px] font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
                       >
                         Assign
                       </button>
@@ -904,7 +904,7 @@ export default function TicketsPage() {
       </div>
 
       <div className="flex items-center justify-between mt-3">
-        <p className="text-xs text-[#999]">
+        <p className="text-[12.5px] text-[#999]">
           Showing {filtered.length} of {unified.length} tickets
           {emailTotal != null && emailTotal > emailTickets.length ? ` · ${emailTotal} email threads in inbox` : ""}
         </p>
@@ -912,7 +912,7 @@ export default function TicketsPage() {
           <button
             onClick={handleLoadMore}
             disabled={loadingMore}
-            className="flex items-center gap-1.5 text-xs font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-[12.5px] font-medium border border-[#eaeaea] text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-3 h-3 ${loadingMore ? "animate-spin" : ""}`} />
             {loadingMore ? "Loading…" : "Load more email tickets"}

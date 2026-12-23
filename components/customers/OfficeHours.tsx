@@ -47,7 +47,7 @@ export default function OfficeHours({
 
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">Office Hours</p>
+      <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">Office Hours</p>
 
       {!filled ? (
         <div className="flex flex-wrap items-center gap-2">
@@ -61,7 +61,7 @@ export default function OfficeHours({
             Look them up <ExternalLink className="w-3 h-3" />
           </a>
           {onEdit && (
-            <button onClick={onEdit} className="text-[11px] font-medium text-[#999] hover:text-[#0a0a0a] transition-colors">
+            <button onClick={onEdit} className="text-[11px] font-medium text-fg-muted hover:text-[#0a0a0a] transition-colors">
               and add them
             </button>
           )}
@@ -86,7 +86,7 @@ export default function OfficeHours({
               const isToday = line.indexes.includes(today);
               return (
                 <div key={line.days} className="flex items-baseline gap-2 text-[11px]">
-                  <span className={`w-20 shrink-0 ${isToday ? "text-[#0a0a0a] font-medium" : "text-[#999]"}`}>
+                  <span className={`w-20 shrink-0 ${isToday ? "text-[#0a0a0a] font-medium" : "text-fg-muted"}`}>
                     {line.days}
                   </span>
                   <span className={isToday ? "text-[#0a0a0a] font-medium" : "text-[#666]"}>{line.hours}</span>
@@ -95,7 +95,7 @@ export default function OfficeHours({
             })}
           </div>
 
-          {hours.note.trim() && <p className="text-[11px] text-[#999] mt-1.5">{hours.note}</p>}
+          {hours.note.trim() && <p className="text-[11px] text-fg-muted mt-1.5">{hours.note}</p>}
         </>
       )}
     </div>

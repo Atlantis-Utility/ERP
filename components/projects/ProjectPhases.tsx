@@ -231,13 +231,13 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
   const progress = computeProgress(phases);
 
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+    <div className="card overflow-hidden">
       {/* Section header */}
       <div className="px-5 py-4 border-b border-[#f1f1f1]">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-sm font-semibold text-[#0a0a0a]">Project Phases</p>
-            <p className="text-xs text-[#999] mt-0.5">
+            <p className="text-[12.5px] text-[#999] mt-0.5">
               {completedCount} of {PHASE_DEFS.length} phases complete
             </p>
           </div>
@@ -268,7 +268,7 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
               style={{ width: `${progress}%`, backgroundColor: progress === 100 ? "#17c964" : "#0070f3" }}
             />
           </div>
-          <span className="text-xs font-semibold tabular-nums text-[#0a0a0a] shrink-0">{progress}%</span>
+          <span className="text-[12.5px] font-semibold tabular-nums text-[#0a0a0a] shrink-0">{progress}%</span>
         </div>
       </div>
 
@@ -319,17 +319,17 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-medium text-[#0a0a0a]">{def.label}</span>
-                      <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
                         {sc.label}
                       </span>
                       {phase.attachments.length > 0 && (
-                        <span className="text-[10px] text-[#999] bg-[#f7f7f7] border border-[#eaeaea] px-1.5 py-0.5 rounded-full">
+                        <span className="text-[11px] text-[#999] bg-[#f7f7f7] border border-[#eaeaea] px-1.5 py-0.5 rounded-full">
                           {phase.attachments.length} item{phase.attachments.length !== 1 ? "s" : ""}
                         </span>
                       )}
                     </div>
                     {!isOpen && (
-                      <p className="text-xs text-[#999] mt-0.5 truncate max-w-md">
+                      <p className="text-[12.5px] text-[#999] mt-0.5 truncate max-w-md">
                         {phase.description
                           ? phase.description
                           : <span className="italic text-[#ccc]">{def.hint.slice(0, 58)}…</span>
@@ -344,7 +344,7 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
                   <div className="mt-2 border border-[#eaeaea] rounded-xl overflow-hidden shadow-sm">
                     {/* Status */}
                     <div className="flex items-center gap-3 px-4 py-3 bg-[#fafafa] border-b border-[#f1f1f1] flex-wrap">
-                      <span className="text-[10px] font-semibold text-[#999] uppercase tracking-wider shrink-0">Status</span>
+                      <span className="text-[11px] font-semibold text-[#999] uppercase tracking-wider shrink-0">Status</span>
                       <div className="flex flex-wrap gap-1.5">
                         {(["not-started", "in-progress", "completed", "blocked"] as PhaseStatus[]).map((s) => {
                           const c = phaseSC[s];
@@ -352,7 +352,7 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
                             <button
                               key={s}
                               onClick={() => updatePhase(def.id, { status: s })}
-                              className={`text-[10px] font-medium px-2.5 py-1 rounded-full border transition-all ${
+                              className={`text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all ${
                                 phase.status === s
                                   ? `${c.bg} ${c.text} border-current`
                                   : "bg-white text-[#bbb] border-[#eaeaea] hover:text-[#555] hover:border-[#bbb]"
@@ -367,8 +367,8 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
 
                     {/* Description */}
                     <div className="px-4 pt-4 pb-3 border-b border-[#f7f7f7]">
-                      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">Description</p>
-                      <p className="text-[10px] text-[#ccc] italic mb-2 leading-relaxed">{def.hint}</p>
+                      <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider mb-1">Description</p>
+                      <p className="text-[11px] text-[#ccc] italic mb-2 leading-relaxed">{def.hint}</p>
                       <textarea
                         className={`${fieldCls} resize-none`}
                         rows={3}
@@ -380,7 +380,7 @@ export default function ProjectPhases({ projectId, initialProject, onProgressCha
 
                     {/* Attachments */}
                     <div className="px-4 pt-3 pb-4">
-                      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-3">
+                      <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider mb-3">
                         Attachments
                         {phase.attachments.length > 0 && (
                           <span className="ml-1.5 normal-case font-normal text-[#bbb]">
@@ -488,7 +488,7 @@ function StoredFileItem({ att, onRemove }: { att: Attachment; onRemove: () => vo
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-[#0a0a0a] truncate">{att.label || att.fileName}</span>
           {att.fileSize !== undefined && (
-            <span className="text-[10px] text-[#999] shrink-0">{formatFileSize(att.fileSize)}</span>
+            <span className="text-[11px] text-[#999] shrink-0">{formatFileSize(att.fileSize)}</span>
           )}
           {!loading && objectUrl && (
             <a
@@ -501,9 +501,9 @@ function StoredFileItem({ att, onRemove }: { att: Attachment; onRemove: () => vo
               <Download className="w-3 h-3" />
             </a>
           )}
-          {loading && <span className="text-[10px] text-[#bbb]">Loading…</span>}
+          {loading && <span className="text-[11px] text-[#bbb]">Loading…</span>}
         </div>
-        {att.content && <p className="text-xs text-[#999] mt-0.5">{att.content}</p>}
+        {att.content && <p className="text-[12.5px] text-[#999] mt-0.5">{att.content}</p>}
         {isImage && objectUrl && (
           <img
             src={objectUrl}
@@ -538,25 +538,25 @@ function AttachmentItem({ attachment: att, onRemove }: { attachment: Attachment;
         {att.type === "contact" ? (
           <div>
             <p className="text-sm font-medium text-[#0a0a0a] leading-snug">{att.contactName}</p>
-            {att.contactRole && <p className="text-xs text-[#999]">{att.contactRole}</p>}
+            {att.contactRole && <p className="text-[12.5px] text-[#999]">{att.contactRole}</p>}
             <div className="flex flex-wrap gap-3 mt-1">
               {att.contactEmail && (
-                <a href={`mailto:${att.contactEmail}`} className="text-xs text-[#0070f3] hover:underline">
+                <a href={`mailto:${att.contactEmail}`} className="text-[12.5px] text-[#0070f3] hover:underline">
                   {att.contactEmail}
                 </a>
               )}
               {att.contactPhone && (
-                <a href={`tel:${att.contactPhone}`} className="text-xs text-[#444] hover:text-[#0070f3] transition-colors">
+                <a href={`tel:${att.contactPhone}`} className="text-sm text-[#444] hover:text-[#0070f3] transition-colors">
                   {formatPhone(att.contactPhone)}
                 </a>
               )}
             </div>
           </div>
         ) : att.type === "note" ? (
-          <p className="text-xs text-[#444] leading-relaxed whitespace-pre-wrap">{att.content}</p>
+          <p className="text-sm text-[#444] leading-relaxed whitespace-pre-wrap">{att.content}</p>
         ) : att.type === "media" && att.url && isImageUrl(att.url) ? (
           <div>
-            <p className="text-xs font-medium text-[#0a0a0a] mb-1.5">{att.label}</p>
+            <p className="text-[12.5px] font-medium text-[#0a0a0a] mb-1.5">{att.label}</p>
             <img
               src={att.url}
               alt={att.label}
@@ -581,14 +581,14 @@ function AttachmentItem({ attachment: att, onRemove }: { attachment: Attachment;
           </div>
         )}
         {att.content && att.type !== "note" && att.type !== "file" && (
-          <p className="text-xs text-[#999] mt-0.5">{att.content}</p>
+          <p className="text-[12.5px] text-[#999] mt-0.5">{att.content}</p>
         )}
         {att.type === "media" && att.url && !isImageUrl(att.url) && (
           <a
             href={att.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-[#0070f3] hover:underline flex items-center gap-1 mt-0.5"
+            className="text-[12.5px] text-[#0070f3] hover:underline flex items-center gap-1 mt-0.5"
           >
             Open link <ExternalLink className="w-2.5 h-2.5" />
           </a>
@@ -647,7 +647,7 @@ function AddForm({ adding, onFormChange, onFileSelect, onSave, onCancel }: AddFo
       <div className="flex items-center justify-between px-3 py-2.5 bg-[#fafafa] border-b border-[#eaeaea]">
         <div className="flex items-center gap-1.5">
           <span style={{ color: cfg.color }}><AttIcon type={type} /></span>
-          <span className="text-xs font-semibold" style={{ color: cfg.color }}>Add {cfg.label}</span>
+          <span className="text-[12.5px] font-semibold" style={{ color: cfg.color }}>Add {cfg.label}</span>
         </div>
         <button onClick={onCancel} className="p-1 rounded text-[#bbb] hover:text-[#444] hover:bg-[#eaeaea] transition-colors">
           <X className="w-3.5 h-3.5" />
@@ -691,7 +691,7 @@ function AddForm({ adding, onFormChange, onFileSelect, onSave, onCancel }: AddFo
               >
                 <Upload className="w-5 h-5 mx-auto mb-2 text-[#bbb]" />
                 <p className="text-sm font-medium text-[#666]">Click to browse</p>
-                <p className="text-xs text-[#bbb] mt-0.5">or drag & drop any file</p>
+                <p className="text-[12.5px] text-[#bbb] mt-0.5">or drag & drop any file</p>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -749,13 +749,13 @@ function AddForm({ adding, onFormChange, onFileSelect, onSave, onCancel }: AddFo
         )}
 
         <div className="flex items-center justify-end gap-2 pt-1">
-          <button onClick={onCancel} className="text-xs text-[#666] px-3 py-1.5 rounded-lg border border-[#eaeaea] hover:bg-[#fafafa] transition-colors">
+          <button onClick={onCancel} className="text-sm text-[#666] px-3 py-1.5 rounded-lg border border-[#eaeaea] hover:bg-[#fafafa] transition-colors">
             Cancel
           </button>
           <button
             onClick={() => onSave(selectedFile)}
             disabled={!canSave}
-            className="text-xs font-medium text-white px-3 py-1.5 rounded-lg transition-opacity disabled:opacity-40"
+            className="text-[12.5px] font-medium text-white px-3 py-1.5 rounded-lg transition-opacity disabled:opacity-40"
             style={{ backgroundColor: cfg.color }}
           >
             {type === "file" && selectedFile ? "Upload File" : `Add ${cfg.label}`}

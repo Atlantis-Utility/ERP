@@ -25,12 +25,13 @@ import { withScheme, formatDate, formatPhone } from "@/lib/utils";
 import { useAuth } from "@/lib/auth-context";
 import { CUSTOMER_BILLING, hasPageOption } from "@/lib/page-options";
 import IspLogo from "@/components/unifi/IspLogo";
+import CustomerProfileHeader from "@/components/customers/CustomerProfileHeader";
 import {
   findBilledIsp, ISP_PROVIDERS, serviceMonthlyTotal, formatSpeed, type BilledIsp,
 } from "@/lib/isp-accounts";
 import { canonicalIsp } from "@/lib/isp-match";
 import {
-  ArrowLeft, RefreshCw, AlertCircle, Building2, Phone, User,
+  ArrowLeft, RefreshCw, AlertCircle, Phone, User,
   Smartphone, ListOrdered, Wifi, Router, Pencil, FolderKanban, ArrowUpRight,
   ChevronLeft, ChevronRight, Mail, Network, Images,
   PhoneCall, PhoneIncoming, PhoneOutgoing, PhoneMissed, ArrowLeftRight,
@@ -130,7 +131,36 @@ interface Subscriber {
   scope?: string;
   presence?: string;
   account_status?: string;
+  /**
+   * What the extension is for. Empty for a person; `system-…` for
+   * everything the PBX builds out of a subscriber row: auto attendants
+   * (`system-aa`), queues, ring groups and park slots (`system-queue`),
+   * time-of-day routes (`system-tod`), inbound routes, AI agents
+   * (`system-flowbot`) and the API user (`system-user`). Read off a real
+   * domain; scope is no help, since nearly all of these say "Basic User".
+   */
+  srv_code?: string;
 }
+
+const SYSTEM_EXTENSION_LABELS: Record<string, string> = {
+  "system-aa": "Auto attendant",
+  "system-queue": "Queue / ring group",
+  "system-tod": "Time-of-day route",
+  "system-inbound-route": "Inbound route",
+  "system-flowbot": "AI agent",
+  "system-user": "API user",
+};
+
+function isInternalExtension(s: Subscriber): boolean {
+  return (s.srv_code ?? "").startsWith("system-");
+}
+
+function extensionKind(s: Subscriber): string {
+  if (!isInternalExtension(s)) return "User";
+  return SYSTEM_EXTENSION_LABELS[s.srv_code!] ?? "Internal";
+}
+
+type ExtensionFilter = "users" | "internal" | "all";
 
 interface DIDNumber {
   matchrule?: string;
@@ -249,7 +279,7 @@ function Field({
 }) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">{label}</p>
+      <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">{label}</p>
       <div className="flex items-center gap-1.5">
         {href && value ? (
           <a
@@ -269,7 +299,7 @@ function Field({
         )}
         {copy && value && <CopyButton value={value} label={label} />}
       </div>
-      {hint && <p className="text-[10px] text-[#bbb] mt-0.5 truncate">{hint}</p>}
+      {hint && <p className="text-[11px] text-fg-muted mt-0.5 truncate">{hint}</p>}
     </div>
   );
 }
@@ -293,8 +323,8 @@ function DeviceGroupHeader({
     <div className="flex items-center gap-2.5 px-5 py-3 bg-[#fafafa] border-b border-[#eaeaea] first:border-t-0">
       <Icon className="w-3.5 h-3.5 text-[#666] shrink-0" />
       <p className="text-[11px] font-semibold text-[#0a0a0a] uppercase tracking-wider">{title}</p>
-      <span className="text-[11px] font-medium text-[#999] tabular-nums">{count}</span>
-      <span className="ml-auto text-[10px] text-[#bbb]">{source}</span>
+      <span className="text-[11px] font-medium text-fg-muted tabular-nums">{count}</span>
+      <span className="ml-auto text-[11px] text-fg-muted">{source}</span>
     </div>
   );
 }
@@ -302,8 +332,8 @@ function DeviceGroupHeader({
 function DeviceStatus({ online, label }: { online: boolean; label: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
-        online ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#f1f1f1] text-[#999]"
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+        online ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#f1f1f1] text-fg-muted"
       }`}
     >
       {label}
@@ -321,7 +351,7 @@ function currency(n: number) {
 function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount: number }) {
   const short = billedCount > 0 && ips.length < billedCount;
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl mb-6">
+    <div className="card mb-6">
       <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#eaeaea]">
         <div className="flex items-center gap-2">
           <Network className="w-4 h-4 text-[#0070f3]" />
@@ -335,7 +365,7 @@ function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount
       </div>
 
       {ips.length === 0 ? (
-        <p className="text-xs text-[#999] px-5 py-6 text-center">
+        <p className="text-[12.5px] text-fg-muted px-5 py-6 text-center">
           Billed for {billedCount} static IP{billedCount > 1 ? "s" : ""}, none recorded yet. Add them from Edit.
         </p>
       ) : (
@@ -344,7 +374,7 @@ function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount
             <thead>
               <tr className="border-b border-[#eaeaea]">
                 {["IP Address", "Subnet Mask", "Gateway", "DNS", "Circuit"].map((h) => (
-                  <th key={h} className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">{h}</th>
+                  <th key={h} className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -357,7 +387,7 @@ function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount
                       <span className="text-sm font-mono font-medium text-[#0a0a0a]">{s.ip || "-"}</span>
                       {s.ip && <CopyButton value={s.ip} label="IP address" />}
                     </div>
-                    {s.notes && <p className="text-[10px] text-[#bbb] mt-0.5">{s.notes}</p>}
+                    {s.notes && <p className="text-[11px] text-fg-muted mt-0.5">{s.notes}</p>}
                   </td>
                   <td className="px-5 py-3 text-sm font-mono text-[#666]">{s.subnetMask || "-"}</td>
                   <td className="px-5 py-3 text-sm font-mono text-[#666]">{s.gateway || "-"}</td>
@@ -383,8 +413,8 @@ function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount
                           .filter((f) => f.value)
                           .map((f) => (
                             <div key={f.label} className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#999]">{f.label}</span>
-                              <span className={`text-xs text-[#444] ${f.mono ? "font-mono" : ""}`}>{f.value}</span>
+                              <span className="text-[11px] font-semibold uppercase tracking-wider text-fg-muted">{f.label}</span>
+                              <span className={`text-sm text-fg ${f.mono ? "font-mono" : ""}`}>{f.value}</span>
                               {f.copy && <CopyButton value={f.value} label={f.label} />}
                             </div>
                           ))}
@@ -407,13 +437,13 @@ function StaticIpCard({ ips, billedCount }: { ips: StaticIpConfig[]; billedCount
 // what Atlantis pays — not what the customer is charged.
 function BilledIspCard({ billed }: { billed: BilledIsp }) {
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl mb-6">
+    <div className="card mb-6">
       <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#eaeaea]">
         <div className="flex items-center gap-2">
           <Wifi className="w-4 h-4 text-[#0070f3]" />
           <p className="text-sm font-semibold text-[#0a0a0a]">Internet Service</p>
         </div>
-        <p className="text-[11px] text-[#999] truncate">Billed as “{billed.customer}”</p>
+        <p className="text-[11px] text-fg-muted truncate">Billed as “{billed.customer}”</p>
       </div>
 
       {billed.services.map((s, i) => {
@@ -429,30 +459,30 @@ function BilledIspCard({ billed }: { billed: BilledIsp }) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm font-medium text-[#0a0a0a]">{provider.name}</p>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
                     s.role === "backup" ? "bg-[#fff8e6] text-[#b45309]" : "bg-[#e8f2ff] text-[#0070f3]"
                   }`}>
                     {s.role === "backup" ? "Backup" : "Primary"}
                   </span>
                 </div>
-                <p className="text-xs text-[#666] mt-1">{[speed, s.plan].filter(Boolean).join(" · ")}</p>
-                {s.address && <p className="text-[11px] text-[#999] mt-0.5">{s.address}</p>}
-                {s.note && <p className="text-[11px] text-[#bbb] mt-0.5">{s.note}</p>}
+                <p className="text-sm text-fg-muted mt-1">{[speed, s.plan].filter(Boolean).join(" · ")}</p>
+                {s.address && <p className="text-[11px] text-fg-muted mt-0.5">{s.address}</p>}
+                {s.note && <p className="text-[11px] text-fg-muted mt-0.5">{s.note}</p>}
               </div>
             </div>
 
             <div className="text-right shrink-0">
               <p className="text-sm font-semibold text-[#0a0a0a]">
                 {currency(serviceMonthlyTotal(s))}
-                <span className="text-[11px] font-normal text-[#999]">/mo</span>
+                <span className="text-[11px] font-normal text-fg-muted">/mo</span>
               </p>
-              <p className="text-[10px] text-[#999] mt-0.5">our cost</p>
+              <p className="text-[11px] text-fg-muted mt-0.5">our cost</p>
               <p className="text-[11px] text-[#666] mt-1.5">
                 {s.staticIps > 0
                   ? `${s.staticIps} static IP${s.staticIps > 1 ? "s" : ""} @ ${currency(s.staticIpRate)}`
                   : "No static IPs"}
               </p>
-              <p className="text-[10px] text-[#bbb] mt-0.5">
+              <p className="text-[11px] text-fg-muted mt-0.5">
                 Invoice #{provider.invoice.number} · {provider.invoice.servicePeriod}
               </p>
             </div>
@@ -479,20 +509,20 @@ function ContactCarousel({ contacts, mainContactId }: { contacts: ContactCardDat
   return (
     <div className="border border-[#eaeaea] rounded-xl p-4 bg-[#fafafa] w-full max-w-xs flex flex-col">
       <div className="flex items-center justify-between mb-3">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">
+        <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">
           Contact{contacts.length > 1 ? ` (${index + 1}/${contacts.length})` : ""}
         </p>
         {contacts.length > 1 && (
           <div className="flex items-center gap-1">
             <button
               onClick={() => setIndex((i) => (i - 1 + contacts.length) % contacts.length)}
-              className="p-1 rounded-md text-[#999] hover:bg-[#eee] hover:text-[#0a0a0a] transition-colors"
+              className="p-1 rounded-md text-fg-muted hover:bg-[#eee] hover:text-[#0a0a0a] transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setIndex((i) => (i + 1) % contacts.length)}
-              className="p-1 rounded-md text-[#999] hover:bg-[#eee] hover:text-[#0a0a0a] transition-colors"
+              className="p-1 rounded-md text-fg-muted hover:bg-[#eee] hover:text-[#0a0a0a] transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -504,18 +534,18 @@ function ContactCarousel({ contacts, mainContactId }: { contacts: ContactCardDat
         <div className="flex items-center gap-2 mb-1">
           <p className="text-sm font-semibold text-[#0a0a0a] truncate">{current.name || "-"}</p>
           {current.id === mainContactId && (
-            <span className="shrink-0 text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
+            <span className="shrink-0 text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
           )}
         </div>
-        {current.designation && <p className="text-xs text-[#999] mb-3">{current.designation}</p>}
+        {current.designation && <p className="text-[12.5px] text-fg-muted mb-3">{current.designation}</p>}
 
         <div className="space-y-1.5 mt-3">
-          <div className="flex items-center gap-1.5 text-xs text-[#666]">
+          <div className="flex items-center gap-1.5 text-sm text-fg-muted">
             <Phone className="w-3 h-3 shrink-0" />
             <span className="truncate">{current.phone ? formatPhone(current.phone) : "-"}</span>
             {current.phone && <CopyButton value={current.phone} label="phone" />}
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-[#666]">
+          <div className="flex items-center gap-1.5 text-sm text-fg-muted">
             <Mail className="w-3 h-3 shrink-0" />
             <span className="truncate">{current.email || "-"}</span>
             {current.email && <CopyButton value={current.email} label="email" />}
@@ -544,7 +574,7 @@ function DirectionIcon({ call }: { call: CallRecord }) {
   if (call.voicemail) return <Voicemail className="w-3.5 h-3.5 text-[#92400e]" />;
   if (call.direction === "inbound") return <PhoneIncoming className="w-3.5 h-3.5 text-[#15803d]" />;
   if (call.direction === "outbound") return <PhoneOutgoing className="w-3.5 h-3.5 text-[#0070f3]" />;
-  return <ArrowLeftRight className="w-3.5 h-3.5 text-[#999]" />;
+  return <ArrowLeftRight className="w-3.5 h-3.5 text-fg-muted" />;
 }
 
 function callWhen(ms: number): string {
@@ -653,7 +683,7 @@ function SectionPending({
 }) {
   if (status === "loading") {
     return (
-      <div className="flex items-center justify-center gap-2 py-10 text-sm text-[#999]">
+      <div className="flex items-center justify-center gap-2 py-10 text-sm text-fg-muted">
         <RefreshCw className="w-4 h-4 animate-spin" />
         Loading…
       </div>
@@ -666,7 +696,7 @@ function SectionPending({
       <div className="py-10 text-center px-6">
         <AlertCircle className="w-5 h-5 text-[#f5a524] mx-auto mb-2" />
         <p className="text-sm font-medium text-[#0a0a0a] mb-1">RingLogix won&apos;t let us read this</p>
-        <p className="text-xs text-[#999] max-w-sm mx-auto leading-relaxed">
+        <p className="text-[12.5px] text-fg-muted max-w-sm mx-auto leading-relaxed">
           {detail ?? "The API user's permissions were refused."}{" "}
           Nothing here is wrong with the customer — the API user&apos;s scope has to be fixed in
           the RingLogix portal.
@@ -677,14 +707,14 @@ function SectionPending({
   return (
     <div className="py-10 text-center">
       <p className="text-sm text-[#f31260] mb-2">Failed to load.</p>
-      <button onClick={onRetry} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+      <button onClick={onRetry} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
     </div>
   );
 }
 
 function GenericTable({ rows, emptyLabel }: { rows: GenericRow[]; emptyLabel: string }) {
   if (rows.length === 0) {
-    return <p className="text-sm text-[#999] px-5 py-6 text-center">{emptyLabel}</p>;
+    return <p className="text-sm text-fg-muted px-5 py-6 text-center">{emptyLabel}</p>;
   }
   const columns = Object.keys(rows[0]).slice(0, 6);
   return (
@@ -693,7 +723,7 @@ function GenericTable({ rows, emptyLabel }: { rows: GenericRow[]; emptyLabel: st
         <thead>
           <tr className="border-b border-[#eaeaea]">
             {columns.map((col) => (
-              <th key={col} className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">
+              <th key={col} className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">
                 {col.replace(/_/g, " ")}
               </th>
             ))}
@@ -745,6 +775,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   const [gdmsRes, setGdmsRes] = useState<ResourceState<GdmsRow>>(emptyResource);
   const [unifiDevicesRes, setUnifiDevicesRes] = useState<ResourceState<UnifiRow>>(emptyResource);
   const [subscribersRes, setSubscribersRes] = useState<ResourceState<Subscriber>>(emptyResource);
+  const [extensionFilter, setExtensionFilter] = useState<ExtensionFilter>("users");
   const [phoneNumbersRes, setPhoneNumbersRes] = useState<ResourceState<DIDNumber>>(emptyResource);
   const [queuesRes, setQueuesRes] = useState<ResourceState<GenericRow>>(emptyResource);
   const [callsRes, setCallsRes] = useState<ResourceState<RawCdr>>(emptyResource);
@@ -978,9 +1009,9 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
       return {
         filename: base,
         title: `${customer?.company ?? "Customer"} — Extensions`,
-        headers: ["Ext", "Name", "Login", "Email", "Scope", "Status"],
-        rows: subscribers.map((sub) => [
-          sub.user ?? "", [sub.first_name, sub.last_name].filter(Boolean).join(" "),
+        headers: ["Ext", "Type", "Name", "Login", "Email", "Scope", "Status"],
+        rows: visibleSubscribers.map((sub) => [
+          sub.user ?? "", extensionKind(sub), [sub.first_name, sub.last_name].filter(Boolean).join(" "),
           sub.subscriber_login ?? "", sub.email ?? "",
           sub.scope ?? "", sub.account_status ?? "",
         ]),
@@ -1116,7 +1147,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
       return (
         <div>
           <Header title="Customer" subtitle={id} actions={backAction} />
-          <div className="flex items-center justify-center py-32 text-sm text-[#999]">
+          <div className="flex items-center justify-center py-32 text-sm text-fg-muted">
             <RefreshCw className="w-4 h-4 animate-spin mr-2" />
             Loading customer…
           </div>
@@ -1127,15 +1158,15 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
     return (
       <div>
         <Header title="Customer" subtitle={id} actions={backAction} />
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-12 text-center">
+        <div className="card p-12 text-center">
           <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">
             {state === "unconfigured" && "Portal login not configured"}
             {state === "notfound" && "Customer not found"}
             {state === "error" && "Failed to load"}
           </p>
-          {state === "error" && <p className="text-xs text-[#999] mb-4">{error}</p>}
-          <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+          {state === "error" && <p className="text-[12.5px] text-fg-muted mb-4">{error}</p>}
+          <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
         </div>
       </div>
     );
@@ -1176,6 +1207,11 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
   // problem and a Retry won't change the answer.
   const hardwareDenied = hardwareSources.find((r) => r.status === "denied")?.detail;
   const subscribers = subscribersRes.items;
+  const internalExtensionCount = subscribers.filter(isInternalExtension).length;
+  const userExtensionCount = subscribers.length - internalExtensionCount;
+  const visibleSubscribers =
+    extensionFilter === "all" ? subscribers
+    : subscribers.filter((s) => isInternalExtension(s) === (extensionFilter === "internal"));
   const queues = queuesRes.items;
   const recordings = recordingsRes.items;
   const voicemails = voicemailRes.items;
@@ -1251,44 +1287,44 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
 
   return (
     <div>
-      <Header
-        title={customer.company}
-        subtitle={`Domain ${customer.id}`}
+      <CustomerProfileHeader
+        customerId={customer.id}
+        company={customer.company}
+        muted={!open}
+        meta={[`Domain ${customer.id}`, `Territory ${customer.parentId}`, overlay?.address]
+          .filter(Boolean)
+          .join(" · ")}
+        badge={
+          <span className={`badge ${open ? "badge-green" : "badge-rose"}`}>
+            {open ? "Active" : (customer.status || "Unknown")}
+          </span>
+        }
+        stats={[
+          ...(phoneNumbersRes.status === "ok"
+            ? [{ label: phoneNumbers.length === 1 ? "number" : "numbers", value: String(phoneNumbers.length) }]
+            : []),
+          ...(subscribersRes.status === "ok"
+            ? [{ label: subscribers.length === 1 ? "extension" : "extensions", value: String(subscribers.length) }]
+            : []),
+          ...(!hardwareLoading && hardwareCount > 0
+            ? [{ label: hardwareCount === 1 ? "device" : "devices", value: String(hardwareCount) }]
+            : []),
+          ...(customer.balance ? [{ label: "balance", value: customer.balance }] : []),
+        ]}
         actions={
           <>
             <LiveIndicator state={liveState} />
             <ExportMenu data={exportData} disabled={exportData().rows.length === 0} label="Export tab" />
-            {backAction}
+            <button onClick={() => setEditOpen(true)} className="btn btn-primary">
+              <Pencil className="w-3.5 h-3.5" />
+              Edit
+            </button>
           </>
         }
       />
 
       {/* Overview */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-6 mb-6">
-        <div className="flex items-start justify-between flex-wrap gap-3 mb-6">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#e8f2ff] flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5 text-[#0070f3]" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-[#0a0a0a] leading-tight">{customer.company}</h2>
-              <p className="text-xs text-[#999] mt-0.5">Domain {customer.id} · Territory {customer.parentId}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${open ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fdeaea] text-[#f31260]"}`}>
-              {open ? "Active" : (customer.status || "Unknown")}
-            </span>
-            <button
-              onClick={() => setEditOpen(true)}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-              Edit
-            </button>
-          </div>
-        </div>
-
+      <div className="card p-6 mb-6">
         {ongoingProject && (
           <Link
             href={`/projects/${ongoingProject.id}`}
@@ -1299,15 +1335,15 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               <p className="text-sm text-[#0a0a0a] truncate">
                 Ongoing project: <span className="font-medium">{ongoingProject.name}</span>
               </p>
-              <span className={`shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${statusConfig[ongoingProject.status].bg} ${statusConfig[ongoingProject.status].text}`}>
+              <span className={`shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${statusConfig[ongoingProject.status].bg} ${statusConfig[ongoingProject.status].text}`}>
                 {statusConfig[ongoingProject.status].label}
               </span>
             </div>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#999] group-hover:text-[#0a0a0a] transition-colors shrink-0" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-fg-muted group-hover:text-[#0a0a0a] transition-colors shrink-0" />
           </Link>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-5 border-t border-[#f0f0f0]">
+        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-6 ${ongoingProject ? "pt-5 border-t border-line-soft" : ""}`}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
             <Field
               label="Internet Service Provider"
@@ -1327,7 +1363,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 you ring the provider about this customer. */}
             {(overlay?.ispAccounts ?? []).length > 0 && (
               <div className="min-w-0 sm:col-span-2">
-                <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">
+                <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-1">
                   Provider {(overlay?.ispAccounts ?? []).length === 1 ? "account" : "accounts"}
                 </p>
                 <div className="space-y-1.5">
@@ -1341,7 +1377,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                       <span className="text-sm font-medium text-[#0a0a0a] tabular-nums">{a.accountNumber}</span>
                       {a.accountNumber && <CopyButton value={a.accountNumber} label="Account number" />}
                       {(a.serviceAddress || a.notes) && (
-                        <span className="text-[11px] text-[#999] truncate" data-tip={[a.serviceAddress, a.notes].filter(Boolean).join(" · ")}>
+                        <span className="text-[11px] text-fg-muted truncate" data-tip={[a.serviceAddress, a.notes].filter(Boolean).join(" · ")}>
                           {[a.serviceAddress, a.notes].filter(Boolean).join(" · ")}
                         </span>
                       )}
@@ -1429,8 +1465,8 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
       />
 
       {/* Numbers / Extensions / Call Queues / Devices / Network */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
-        <div className="flex items-center gap-1 px-3 pt-2 border-b border-[#eaeaea] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+      <div className="card">
+        <div className="tab-rail" role="tablist">
           {TABS.map((tab) => {
             const count =
               tab.key === "numbers" ? (phoneNumbersRes.status === "ok" ? phoneNumbers.length : null) :
@@ -1448,14 +1484,14 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
             return (
               <button
                 key={tab.key}
+                role="tab"
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                  isActive ? "border-[#0070f3] text-[#0a0a0a]" : "border-transparent text-[#666] hover:text-[#0a0a0a]"
-                }`}
+                aria-selected={isActive}
+                className="segmented-item inline-flex items-center gap-1.5"
               >
                 <tab.icon className="w-3.5 h-3.5" />
                 {tab.label}
-                {count !== null && <span className="text-xs text-[#999]">({count})</span>}
+                {count !== null && <span className="tab-count">{count}</span>}
               </button>
             );
           })}
@@ -1469,14 +1505,14 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               onRetry={loadSections}
             />
           ) : phoneNumbers.length === 0 ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">No phone numbers assigned.</p>
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">No phone numbers assigned.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-140">
                 <thead>
                   <tr className="border-b border-[#eaeaea]">
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Numbers</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Description</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Numbers</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Description</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1508,24 +1544,56 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               onRetry={loadSections}
             />
           ) : subscribers.length === 0 ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">No extensions found.</p>
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">No extensions found.</p>
           ) : (
+            <>
+            <div className="px-5 py-3 border-b border-line">
+              <div className="segmented">
+                {([
+                  { value: "users", label: "Users", n: userExtensionCount },
+                  { value: "internal", label: "Internal", n: internalExtensionCount },
+                  { value: "all", label: "All", n: subscribers.length },
+                ] as const).map((f) => (
+                  <button
+                    key={f.value}
+                    onClick={() => setExtensionFilter(f.value)}
+                    aria-pressed={extensionFilter === f.value}
+                    className="segmented-item"
+                  >
+                    {f.label} <span className="text-fg-muted">{f.n}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            {visibleSubscribers.length === 0 ? (
+              <p className="text-sm text-fg-muted px-5 py-6 text-center">
+                {extensionFilter === "users" ? "No user extensions — only internal ones." : "No internal extensions."}
+              </p>
+            ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-140">
                 <thead>
                   <tr className="border-b border-[#eaeaea]">
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Ext</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Name</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Login</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Email</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Scope</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Ext</th>
+                    {extensionFilter !== "users" && (
+                      <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Type</th>
+                    )}
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Name</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Login</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Email</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Scope</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {subscribers.map((s, i) => (
-                    <tr key={i} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors">
+                  {visibleSubscribers.map((s, i) => (
+                    <tr key={s.user ?? i} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors">
                       <td className="px-5 py-3 text-sm font-medium text-[#0a0a0a]">{s.user || "-"}</td>
+                      {extensionFilter !== "users" && (
+                        <td className="px-5 py-3">
+                          <span className={`badge ${isInternalExtension(s) ? "badge-neutral" : "badge-brand"}`}>{extensionKind(s)}</span>
+                        </td>
+                      )}
                       <td className="px-5 py-3 text-sm text-[#666]">{[s.first_name, s.last_name].filter(Boolean).join(" ") || "-"}</td>
                       <td className="px-5 py-3 text-sm text-[#666]">{s.subscriber_login || "-"}</td>
                       <td className="px-5 py-3 text-sm text-[#666]">{s.email || "-"}</td>
@@ -1536,6 +1604,8 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 </tbody>
               </table>
             </div>
+            )}
+            </>
           )
         )}
 
@@ -1559,7 +1629,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               onRetry={loadSections}
             />
           ) : hardwareCount === 0 ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">
               No devices on file for this customer, in RingLogix, GDMS or UniFi.
             </p>
           ) : (
@@ -1575,7 +1645,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                           {["MAC Address", "Model", "Extensions", "Status", "Notes"].map((h) => (
                             <th
                               key={h}
-                              className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3"
+                              className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3"
                             >
                               {h}
                             </th>
@@ -1602,12 +1672,12 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                                   </span>
                                   {d.mac && <CopyButton value={d.mac.toUpperCase()} label="MAC address" />}
                                 </div>
-                                {reg?.user_agent && <p className="text-[10px] text-[#bbb] mt-0.5">{reg.user_agent}</p>}
+                                {reg?.user_agent && <p className="text-[11px] text-fg-muted mt-0.5">{reg.user_agent}</p>}
                               </td>
                               <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{d.model || "-"}</td>
                               <td className="px-5 py-3">
                                 {lines.length === 0 ? (
-                                  <span className="text-sm text-[#ccc]">Not assigned</span>
+                                  <span className="text-sm text-fg-muted">Not assigned</span>
                                 ) : (
                                   <div className="flex flex-wrap gap-1">
                                     {lines.map((ext) => (
@@ -1621,7 +1691,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                                   </div>
                                 )}
                                 {reg?.sub_fullname && (
-                                  <p className="text-[10px] text-[#bbb] mt-1">{reg.sub_fullname}</p>
+                                  <p className="text-[11px] text-fg-muted mt-1">{reg.sub_fullname}</p>
                                 )}
                               </td>
                               <td className="px-5 py-3 whitespace-nowrap">
@@ -1638,7 +1708,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                     </table>
                   </div>
                   {devicesRes.status === "ok" && unprovisioned.length > 0 && (
-                    <p className="text-[11px] text-[#999] px-5 py-3 border-t border-[#f4f4f4]">
+                    <p className="text-[11px] text-fg-muted px-5 py-3 border-t border-[#f4f4f4]">
                       {unprovisioned.length} other registration{unprovisioned.length === 1 ? "" : "s"} on this account
                       with no device in inventory: softphones, apps, and extensions that answer calls without a phone.
                     </p>
@@ -1657,7 +1727,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                           {["Device", "Model", "IP Address", "Firmware", "Status"].map((h) => (
                             <th
                               key={h}
-                              className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3"
+                              className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3"
                             >
                               {h}
                             </th>
@@ -1673,7 +1743,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                             <td className="px-5 py-3">
                               <p className="text-sm font-medium text-[#0a0a0a]">{d.name || "-"}</p>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[11px] font-mono text-[#999]">{d.mac}</span>
+                                <span className="text-[11px] font-mono text-fg-muted">{d.mac}</span>
                                 <CopyButton value={d.mac} label="MAC address" />
                               </div>
                             </td>
@@ -1709,7 +1779,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                           {["Device", "Model", "IP Address", "Firmware", "Status"].map((h) => (
                             <th
                               key={h}
-                              className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3"
+                              className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3"
                             >
                               {h}
                             </th>
@@ -1726,7 +1796,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                               <p className="text-sm font-medium text-[#0a0a0a]">{d.name || d.shortname || "-"}</p>
                               {d.mac && (
                                 <div className="flex items-center gap-1.5">
-                                  <span className="text-[11px] font-mono text-[#999]">{d.mac.toUpperCase()}</span>
+                                  <span className="text-[11px] font-mono text-fg-muted">{d.mac.toUpperCase()}</span>
                                   <CopyButton value={d.mac.toUpperCase()} label="MAC address" />
                                 </div>
                               )}
@@ -1734,7 +1804,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                             <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">
                               {d.model || d.shortname || "-"}
                               {d.productLine && d.productLine !== "network" && (
-                                <span className="ml-1.5 text-[10px] text-[#bbb] capitalize">{d.productLine}</span>
+                                <span className="ml-1.5 text-[11px] text-fg-muted capitalize">{d.productLine}</span>
                               )}
                             </td>
                             <td className="px-5 py-3 text-sm font-mono text-[#666] whitespace-nowrap">{d.ip || "-"}</td>
@@ -1753,7 +1823,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 </>
               )}
               {(hardwareLoading || hardwareMissing.length > 0) && (
-                <p className="text-[11px] text-[#999] px-5 py-3 border-t border-[#f4f4f4] flex items-center gap-2">
+                <p className="text-[11px] text-fg-muted px-5 py-3 border-t border-[#f4f4f4] flex items-center gap-2">
                   {hardwareLoading ? (
                     <>
                       <RefreshCw className="w-3 h-3 animate-spin" />
@@ -1798,7 +1868,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               onRetry={() => retryHeavy("calls")}
             />
           ) : calls.length === 0 ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">
               No calls on record for this customer.
             </p>
           ) : (
@@ -1806,12 +1876,12 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               <table className="w-full min-w-140">
                 <thead>
                   <tr className="border-b border-[#eaeaea]">
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">When</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Call</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Ext</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Duration</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Talk</th>
-                    <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Result</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">When</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Call</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Ext</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Duration</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Talk</th>
+                    <th className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">Result</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1828,7 +1898,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                                 {other.number ? formatPhone(other.number) : "Unknown"}
                               </div>
                               {other.name && (
-                                <div className="text-xs text-[#999] truncate">{other.name}</div>
+                                <div className="text-[12.5px] text-fg-muted truncate">{other.name}</div>
                               )}
                             </div>
                           </div>
@@ -1838,7 +1908,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                         <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{formatDuration(c.talkSec)}</td>
                         <td className="px-5 py-3 text-sm">
                           <span
-                            className={`inline-block px-2 py-0.5 rounded-md text-xs font-medium ${
+                            className={`inline-block px-2 py-0.5 rounded-md text-[12.5px] font-medium ${
                               c.missed ? "bg-[#fef2f2] text-[#b91c1c]"
                                 : c.voicemail ? "bg-[#fff7e6] text-[#92400e]"
                                 : c.answered ? "bg-[#f0fdf4] text-[#15803d]"
@@ -1866,7 +1936,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
             />
           ) : (
             <>
-              <div className="px-5 py-3 border-b border-[#f7f7f7] text-xs text-[#999]">
+              <div className="px-5 py-3 border-b border-[#f7f7f7] text-[12.5px] text-fg-muted">
                 {/* Said plainly: "none of the 183 calls we looked at were
                     recorded" is a different answer to "no recordings", and
                     the old wording gave the second for both. */}
@@ -1879,7 +1949,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                 ten minutes rather than on the page&apos;s normal beat. Use Refresh for sooner.
               </div>
               {recordings.length === 0 ? (
-                <p className="text-sm text-[#999] px-5 py-6 text-center">
+                <p className="text-sm text-fg-muted px-5 py-6 text-center">
                   No recorded calls in this window.
                 </p>
               ) : (
@@ -1895,7 +1965,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                               {other.number ? formatPhone(other.number) : "Unknown"}
                               {other.name ? ` · ${other.name}` : ""}
                             </div>
-                            <div className="text-xs text-[#999]">
+                            <div className="text-[12.5px] text-fg-muted">
                               {callWhen(call.startedAt)}
                               {call.extension ? ` · ext ${call.extension}` : ""}
                               {` · ${formatDuration(recording.seconds)}`}
@@ -1928,7 +1998,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               onRetry={() => retryHeavy("voicemail")}
             />
           ) : voicemails.length === 0 ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">
               No voicemail in any mailbox on this domain.
             </p>
           ) : (
@@ -1943,7 +2013,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                           {v.fromNumber ? formatPhone(v.fromNumber) : "Unknown caller"}
                           {v.fromName ? ` · ${v.fromName}` : ""}
                         </div>
-                        <div className="text-xs text-[#999] truncate">
+                        <div className="text-[12.5px] text-fg-muted truncate">
                           {v.recordedAt}
                           {` · ${v.mailboxName || "ext"} ${v.mailbox}`}
                           {` · ${formatDuration(v.seconds)}`}
@@ -1954,7 +2024,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                     <audio controls preload="none" src={v.playUrl} className="h-9 max-w-full" />
                   </div>
                   {v.transcription && (
-                    <p className="text-xs text-[#666] mt-2 bg-[#fafafa] rounded-md px-3 py-2">
+                    <p className="text-sm text-fg-muted mt-2 bg-[#fafafa] rounded-md px-3 py-2">
                       {v.transcription}
                     </p>
                   )}
@@ -1966,7 +2036,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
 
         {activeTab === "billing" && (
           !canSeeBilling ? (
-            <p className="text-sm text-[#999] px-5 py-6 text-center">
+            <p className="text-sm text-fg-muted px-5 py-6 text-center">
               Balances are a separate permission. Ask an administrator for the billing option.
             </p>
           ) : (
@@ -1979,7 +2049,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                   { label: "Domain", value: customer.id },
                 ].map((f) => (
                   <div key={f.label} className="bg-[#fafafa] rounded-lg px-4 py-3">
-                    <div className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{f.label}</div>
+                    <div className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">{f.label}</div>
                     <div className="text-sm font-medium text-[#0a0a0a] mt-1 truncate">{f.value}</div>
                   </div>
                 ))}
@@ -1990,13 +2060,13 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                   and this is nothing of the kind. */}
               <div>
                 <h3 className="text-sm font-semibold text-[#0a0a0a] mb-1">Usage on record</h3>
-                <p className="text-xs text-[#999] mb-3">
+                <p className="text-[12.5px] text-fg-muted mb-3">
                   Added up from this customer&apos;s call records
                   {usage.from ? ` (${callWhen(usage.from)} to ${callWhen(usage.to)})` : ""}.
                   These are calls that happened, not rated charges.
                 </p>
                 {callsRes.status === "loading" ? (
-                  <p className="text-sm text-[#999]">Loading call records...</p>
+                  <p className="text-sm text-fg-muted">Loading call records...</p>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {[
@@ -2007,7 +2077,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                       { label: "Missed", value: String(usage.missed) },
                     ].map((f) => (
                       <div key={f.label} className="bg-[#eff6ff] rounded-lg px-4 py-3">
-                        <div className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{f.label}</div>
+                        <div className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">{f.label}</div>
                         <div className="text-sm font-medium text-[#0a0a0a] mt-1">{f.value}</div>
                       </div>
                     ))}
@@ -2022,7 +2092,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
                   under /Reports/ instead. */}
               <div>
                 <h3 className="text-sm font-semibold text-[#0a0a0a] mb-1">Invoices</h3>
-                <p className="text-xs text-[#999] mb-3">
+                <p className="text-[12.5px] text-fg-muted mb-3">
                   Raised by RingLogix against this account, newest first.
                 </p>
                 <CustomerInvoices customerId={id} />
@@ -2033,7 +2103,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
               <div className="bg-[#fff7e6] rounded-lg px-4 py-3">
                 <div className="flex items-start gap-2">
                   <AlertCircle className="w-3.5 h-3.5 text-[#92400e] mt-0.5 shrink-0" />
-                  <div className="text-xs text-[#92400e]">
+                  <div className="text-[12.5px] text-[#92400e]">
                     <span className="font-semibold">No line items.</span>{" "}
                     RingLogix gives the invoice total, the period and whether it was paid, but
                     not the charges that make it up: the fields for subscriptions, calls and

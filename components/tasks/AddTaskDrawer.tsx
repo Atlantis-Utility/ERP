@@ -47,6 +47,26 @@ export interface KanbanCard {
   /** Only set for email-sourced tickets, manual tickets have no working detail route to link to. */
   ticketId?: string;
   /**
+   * Employee *names* this task has been shared with, beyond its assignees.
+   *
+   * Sharing grants the same read and write an assignee has without making
+   * somebody responsible for the work, which is the distinction the assignee
+   * list could not express. Names rather than ids, to match `assignees` and
+   * the comparison in lib/visibility.ts.
+   */
+  sharedWith?: string[];
+  /**
+   * Company email addresses that were on the thread this card came from:
+   * sender, To and CC.
+   *
+   * Read-only: being copied on the mail that raised a task is enough to see
+   * the task and never enough to edit or delete it. Only company addresses
+   * are kept - an external one can never match a login, so storing it would
+   * widen nothing and would write a customer's address into a field for no
+   * reason.
+   */
+  participants?: string[];
+  /**
    * Employee id of whoever created the card. Read-level fallback: the tasks
    * policy (supabase/migration-record-access.sql) lets you see a task you're
    * assigned to *or* created, so raising a task before deciding who owns it
@@ -140,13 +160,13 @@ export default function AddTaskDrawer({ open, onClose, onAdd, defaultColumn }: P
         <>
           <button
             onClick={handleClose}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors"
+            className="btn btn-primary btn-sm"
           >
             Create Task
           </button>
@@ -154,7 +174,7 @@ export default function AddTaskDrawer({ open, onClose, onAdd, defaultColumn }: P
       }
     >
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Task Details</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">Task Details</p>
 
         <FormField label="Title" required error={errors.title}>
           <input
@@ -204,14 +224,14 @@ export default function AddTaskDrawer({ open, onClose, onAdd, defaultColumn }: P
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-medium text-[#444]">
+            <span className="text-[12.5px] font-medium text-[#444]">
               Due Date
               {!form.dueDateTbd && <span className="text-[#f31260] ml-0.5">*</span>}
             </span>
             <button
               type="button"
               onClick={() => set("dueDateTbd", !form.dueDateTbd)}
-              className="flex items-center gap-1.5 text-[10px] text-[#999] hover:text-[#555] transition-colors select-none"
+              className="flex items-center gap-1.5 text-[11px] text-[#999] hover:text-[#555] transition-colors select-none"
             >
               <div
                 className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
@@ -243,7 +263,7 @@ export default function AddTaskDrawer({ open, onClose, onAdd, defaultColumn }: P
         </FormField>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
             Assign To
             {form.assignees.length > 0 && (
               <span className="ml-2 normal-case font-normal text-[#0070f3]">{form.assignees.length} selected</span>
@@ -269,13 +289,13 @@ export default function AddTaskDrawer({ open, onClose, onAdd, defaultColumn }: P
                     selected ? "text-white" : colors.text
                   } flex items-center justify-center shrink-0`}
                 >
-                  <span className="text-[10px] font-semibold">{getInitials(emp.name)}</span>
+                  <span className="text-[11px] font-semibold">{getInitials(emp.name)}</span>
                 </div>
                 <div className="min-w-0">
-                  <p className={`text-xs font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
+                  <p className={`text-[12.5px] font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
                     {emp.name}
                   </p>
-                  <p className="text-[10px] text-[#999] truncate">{emp.department}</p>
+                  <p className="text-[11px] text-[#999] truncate">{emp.department}</p>
                 </div>
               </button>
             );

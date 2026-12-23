@@ -36,6 +36,16 @@ export interface Employee {
    * read because a field was missing.
    */
   emailIntel?: boolean;
+  /**
+   * The face this person shows (lib/avatars.ts). Unset means the default
+   * for `gender`, chosen by email so it stays the same everywhere.
+   */
+  avatar?: string;
+  /**
+   * Only ever set by the person or an administrator, and only used to pick
+   * a default avatar. Never inferred from a name.
+   */
+  gender?: "woman" | "man" | "unspecified";
   salary: number;
   department?: string;
   manager?: string;

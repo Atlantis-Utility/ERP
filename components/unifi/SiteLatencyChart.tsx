@@ -71,7 +71,7 @@ function CustomTooltip({ active, payload, label }: {
   const hasDown = payload.find((p) => p.dataKey === "downShade")?.value;
 
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-lg px-3 py-2 shadow-sm text-xs">
+    <div className="bg-white border border-[#eaeaea] rounded-lg px-3 py-2 shadow-sm text-[12.5px]">
       <p className="text-[#999] mb-1">{label}</p>
       {latency != null && <p className="text-[#06b6d4] font-medium">Avg: {latency} ms</p>}
       {maxLatency != null && <p className="text-[#93c5fd]">Max: {maxLatency} ms</p>}

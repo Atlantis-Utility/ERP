@@ -136,21 +136,21 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
         <p className="text-sm font-medium text-[#0a0a0a]">
           {status.hasPasskey ? "Verify your Microsoft account to reset your passkey" : "Verify your Microsoft account to set up your vault"}
         </p>
-        <p className="text-xs text-[#999] mt-1 max-w-xs">
+        <p className="text-[12.5px] text-[#999] mt-1 max-w-xs">
           {status.hasPasskey
             ? "Resetting a passkey without knowing the old one requires re-confirming it's really you."
             : "Your passkey protects this vault, we confirm it's really you before you set the first one."}
         </p>
-        {error && <p className="text-xs text-[#f31260] mt-3">{error}</p>}
+        {error && <p className="text-[12.5px] text-[#f31260] mt-3">{error}</p>}
         <button
           onClick={handleVerifyMicrosoft}
           disabled={busy}
-          className="mt-4 flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+          className="btn btn-primary btn-sm mt-4"
         >
           Continue with Microsoft
         </button>
         {forgotMode && (
-          <button onClick={() => setForgotMode(false)} className="mt-3 text-xs text-[#999] hover:text-[#666] underline">
+          <button onClick={() => setForgotMode(false)} className="mt-3 text-[12.5px] text-[#999] hover:text-[#666] underline">
             Cancel
           </button>
         )}
@@ -165,7 +165,7 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
           <KeyRound className="w-4 h-4 text-[#0070f3]" />
           <p className="text-sm font-semibold text-[#0a0a0a]">{status.hasPasskey ? "Set a new passkey" : "Create your vault passkey"}</p>
         </div>
-        <p className="text-xs text-[#999] mb-4">
+        <p className="text-[12.5px] text-[#999] mb-4">
           {status.hasPasskey
             ? "This replaces your old passkey, you'll use it to unlock your vault from now on."
             : "Only you know this, it unlocks your vault and can't be recovered by anyone else without re-verifying your Microsoft account."}
@@ -190,11 +190,11 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
               onKeyDown={(e) => { if (e.key === "Enter") handleCreatePasskey(); }}
             />
           </FormField>
-          {error && <p className="text-xs text-[#f31260]">{error}</p>}
+          {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
           <button
             onClick={handleCreatePasskey}
             disabled={busy}
-            className="w-full bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm w-full"
           >
             {busy ? "Saving…" : "Save Passkey"}
           </button>
@@ -209,8 +209,8 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
       <div className="flex flex-col items-center justify-center text-center border border-dashed border-[#eaeaea] rounded-xl py-20 max-w-md mx-auto">
         <Lock className="w-8 h-8 text-[#f31260] mb-3" />
         <p className="text-sm font-medium text-[#0a0a0a]">Vault temporarily locked</p>
-        <p className="text-xs text-[#999] mt-1">Too many incorrect attempts. Try again shortly, or reset your passkey below.</p>
-        <button onClick={() => setForgotMode(true)} className="mt-4 text-xs text-[#0070f3] hover:underline">
+        <p className="text-[12.5px] text-[#999] mt-1">Too many incorrect attempts. Try again shortly, or reset your passkey below.</p>
+        <button onClick={() => setForgotMode(true)} className="mt-4 text-[12.5px] text-[#0070f3] hover:underline">
           Forgot your passkey?
         </button>
       </div>
@@ -224,7 +224,7 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
         <Lock className="w-4 h-4 text-[#666]" />
         <p className="text-sm font-semibold text-[#0a0a0a]">Enter your vault passkey</p>
       </div>
-      <p className="text-xs text-[#999] mb-4">Unlock to view your stored credentials for this session.</p>
+      <p className="text-[12.5px] text-[#999] mb-4">Unlock to view your stored credentials for this session.</p>
       <div className="space-y-3">
         <FormField label="Passkey">
           <input
@@ -237,15 +237,15 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
             onKeyDown={(e) => { if (e.key === "Enter") handleUnlock(); }}
           />
         </FormField>
-        {error && <p className="text-xs text-[#f31260]">{error}</p>}
+        {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
         <button
           onClick={handleUnlock}
           disabled={busy}
-          className="w-full bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+          className="btn btn-primary btn-sm w-full"
         >
           {busy ? "Unlocking…" : "Unlock"}
         </button>
-        <button onClick={() => setForgotMode(true)} className="w-full text-xs text-[#999] hover:text-[#666] underline">
+        <button onClick={() => setForgotMode(true)} className="w-full text-[12.5px] text-[#999] hover:text-[#666] underline">
           Forgot your passkey?
         </button>
       </div>

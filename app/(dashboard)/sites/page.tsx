@@ -147,7 +147,7 @@ function SiteCard({ site }: { site: UiEnrichedSite }) {
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusDot}`} />
           {statusLabel}
           {isOffline && offlineDuration && (
-            <span className="text-[10px] font-normal opacity-75">· {offlineDuration}</span>
+            <span className="text-[11px] font-normal opacity-75">· {offlineDuration}</span>
           )}
         </span>
       </div>
@@ -165,14 +165,14 @@ function SiteCard({ site }: { site: UiEnrichedSite }) {
             <IspLogo ispName={ispLabel} size={16} className="shrink-0" />
             <span className="text-[11px] text-[#555] font-medium truncate">{ispLabel}</span>
             {reseller && reseller.name !== ispLabel && (
-              <span className="text-[10px] text-[#bbb] shrink-0">via {reseller.name}</span>
+              <span className="text-[11px] text-[#bbb] shrink-0">via {reseller.name}</span>
             )}
           </div>
         ) : (
           <span className="text-[11px] text-[#bbb]">No ISP</span>
         )}
         {hasAlert && (
-          <span className="flex items-center gap-1 text-[10px] font-semibold text-[#f59e0b] shrink-0">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-[#f59e0b] shrink-0">
             <AlertTriangle className="w-3 h-3" />
             {c.criticalNotification} alert{c.criticalNotification !== 1 ? "s" : ""}
           </span>
@@ -187,7 +187,7 @@ function SiteCard({ site }: { site: UiEnrichedSite }) {
           </span>
           <span className="text-[#bbb]">devices</span>
           {c.offlineDevice > 0 && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#dc2626] bg-[#fef2f2] border border-[#fecaca] px-1.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#dc2626] bg-[#fef2f2] border border-[#fecaca] px-1.5 py-0.5 rounded-full">
               {c.offlineDevice} offline
             </span>
           )}
@@ -297,14 +297,14 @@ export default function SitesPage() {
             <ExportMenu data={exportData} disabled={filtered.length === 0} />
             <div className="flex items-center gap-3">
               {lastUpdated && (
-                <span className="text-xs text-[#aaa]">
+                <span className="text-[12.5px] text-[#aaa]">
                   Updated {lastUpdated.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                 </span>
               )}
               <button
                 onClick={() => load(false)}
                 disabled={state === "loading"}
-                className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-xs font-medium text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[12.5px] font-medium text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${state === "loading" ? "animate-spin" : ""}`} />
                 Refresh
@@ -333,7 +333,7 @@ export default function SitesPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+              className={`px-3 py-1.5 rounded-md text-[12.5px] font-medium transition-all ${
                 tab === t.id
                   ? "bg-white text-[#111] shadow-sm"
                   : "text-[#888] hover:text-[#333]"
@@ -341,7 +341,7 @@ export default function SitesPage() {
             >
               {t.label}
               {state === "ok" && (
-                <span className={`ml-1.5 text-[10px] tabular-nums ${tab === t.id ? "text-[#999]" : "text-[#bbb]"}`}>
+                <span className={`ml-1.5 text-[11px] tabular-nums ${tab === t.id ? "text-[#999]" : "text-[#bbb]"}`}>
                   {t.count}
                 </span>
               )}
@@ -372,7 +372,7 @@ export default function SitesPage() {
             placeholder="Search sites..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="text-xs border border-[#eaeaea] rounded-lg px-3 py-1.5 w-full sm:w-48 outline-none focus:border-[#999] bg-white transition-colors placeholder:text-[#bbb]"
+            className="text-[12.5px] border border-[#eaeaea] rounded-lg px-3 py-1.5 w-full sm:w-48 outline-none focus:border-[#999] bg-white transition-colors placeholder:text-[#bbb]"
           />
         </div>
       </div>
@@ -381,16 +381,16 @@ export default function SitesPage() {
       {state === "loading" && (
         <div className="py-20 text-center">
           <RefreshCw className="w-4 h-4 animate-spin text-[#ccc] mx-auto mb-3" />
-          <p className="text-xs text-[#aaa]">Loading sites…</p>
+          <p className="text-[12.5px] text-[#aaa]">Loading sites…</p>
         </div>
       )}
 
       {/* Unconfigured */}
       {state === "unconfigured" && (
-        <div className="py-16 text-center bg-white border border-[#eaeaea] rounded-xl">
+        <div className="card py-16 text-center">
           <Wifi className="w-5 h-5 text-[#ccc] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#111] mb-1">API key not configured</p>
-          <p className="text-xs text-[#999]">
+          <p className="text-[12.5px] text-[#999]">
             Add <code className="bg-[#f5f5f5] px-1 rounded">UNIFI_API_KEY</code> to{" "}
             <code className="bg-[#f5f5f5] px-1 rounded">.env.local</code> and restart.
           </p>
@@ -399,11 +399,11 @@ export default function SitesPage() {
 
       {/* Error */}
       {state === "error" && (
-        <div className="py-16 text-center bg-white border border-[#eaeaea] rounded-xl">
+        <div className="card py-16 text-center">
           <AlertCircle className="w-5 h-5 text-[#ef4444] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#111] mb-1">Failed to load</p>
-          <p className="text-xs text-[#999] mb-4">{error}</p>
-          <button onClick={() => load(false)} className="text-xs text-[#0070f3] hover:underline font-medium">
+          <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+          <button onClick={() => load(false)} className="text-[12.5px] text-[#0070f3] hover:underline font-medium">
             Try again
           </button>
         </div>
@@ -417,7 +417,7 @@ export default function SitesPage() {
           ))}
           {filtered.length === 0 && (
             <div className="col-span-full py-16 text-center">
-              <p className="text-xs text-[#999]">No sites match your filter.</p>
+              <p className="text-[12.5px] text-[#999]">No sites match your filter.</p>
             </div>
           )}
         </div>

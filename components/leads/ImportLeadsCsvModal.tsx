@@ -375,7 +375,7 @@ export default function ImportLeadsCsvModal({
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
       dismissable={!importing && !parsing && !matching}>
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea] shrink-0">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-[#0070f3]" />
@@ -389,7 +389,7 @@ export default function ImportLeadsCsvModal({
         <div className="p-5 overflow-y-auto flex-1">
           {step === "upload" && (
             <div>
-              <p className="text-xs text-[#666] mb-4">
+              <p className="text-sm text-[#666] mb-4">
                 Upload an Excel workbook or a CSV: a purchased list, a Sales Navigator export, a sheet someone keeps by
                 hand. Whatever it carries (company, contact, address, socials) gets mapped straight in, fill in anything
                 else by hand afterward.
@@ -416,13 +416,13 @@ export default function ImportLeadsCsvModal({
                   <>
                     <Loader2 className="w-6 h-6 text-[#0070f3] animate-spin" />
                     <span className="text-sm font-medium text-[#0a0a0a]">Reading the file…</span>
-                    <span className="text-xs text-[#999]">A large workbook can take a moment</span>
+                    <span className="text-[12.5px] text-[#999]">A large workbook can take a moment</span>
                   </>
                 ) : (
                   <>
                     <UploadCloud className="w-6 h-6 text-[#999]" />
                     <span className="text-sm font-medium text-[#0a0a0a]">Click to choose a file</span>
-                    <span className="text-xs text-[#999]">or drag and drop, .xlsx or .csv</span>
+                    <span className="text-[12.5px] text-[#999]">or drag and drop, .xlsx or .csv</span>
                   </>
                 )}
                 <input
@@ -440,7 +440,7 @@ export default function ImportLeadsCsvModal({
                 />
               </label>
               {parseError && (
-                <p className="text-xs text-[#f31260] mt-3 flex items-center gap-1.5">
+                <p className="text-[12.5px] text-[#f31260] mt-3 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> {parseError}
                 </p>
               )}
@@ -449,14 +449,14 @@ export default function ImportLeadsCsvModal({
 
           {step === "map" && (
             <div>
-              <p className="text-xs text-[#666] mb-4">
+              <p className="text-sm text-[#666] mb-4">
                 <span className="font-medium text-[#0a0a0a]">{fileName}</span>: {rawRows.length.toLocaleString()} row
                 {rawRows.length !== 1 ? "s" : ""} found. Match each field below to a column from your file.
               </p>
 
               {sheets.length > 1 && (
                 <div className="flex flex-col gap-1 mb-4">
-                  <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Sheet</label>
+                  <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Sheet</label>
                   <Select
                     value={String(sheetIndex)}
                     onChange={(v) => selectSheet(sheets, Number(v))}
@@ -470,7 +470,7 @@ export default function ImportLeadsCsvModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {MAPPING_FIELDS.map((f) => (
                   <div key={f.key} className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">
+                    <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">
                       {f.label}
                       {f.required && " *"}
                     </label>
@@ -489,7 +489,7 @@ export default function ImportLeadsCsvModal({
 
           {step === "review" && (
             <div>
-              <p className="text-xs text-[#666] mb-3">
+              <p className="text-sm text-[#666] mb-3">
                 {includedCount} lead{includedCount !== 1 ? "s" : ""} ready to import
               </p>
 
@@ -499,13 +499,13 @@ export default function ImportLeadsCsvModal({
                     <thead>
                       <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
                         <th className="w-8 px-3 py-2"></th>
-                        <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
+                        <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
                           Contact
                         </th>
-                        <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
+                        <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
                           Company
                         </th>
-                        <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
+                        <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-3 py-2">
                           Location
                         </th>
                       </tr>
@@ -526,25 +526,25 @@ export default function ImportLeadsCsvModal({
                           </td>
                           <td className="px-3 py-2">
                             <p className="text-sm text-[#0a0a0a]">{r.fullName || "-"}</p>
-                            <p className="text-xs text-[#999]">{r.title || "-"}</p>
+                            <p className="text-[12.5px] text-[#999]">{r.title || "-"}</p>
                             {/* Shown so a wrong column mapping is obvious here
                                 rather than after thousands of rows are in. */}
                             {(r.phone || r.email) && (
-                              <p className="text-xs text-[#666] mt-0.5 truncate max-w-48">
+                              <p className="text-sm text-[#666] mt-0.5 truncate max-w-48">
                                 {[formatPhone(r.phone), r.email].filter(Boolean).join(" · ")}
                               </p>
                             )}
                           </td>
                           <td className="px-3 py-2">
                             <p className="text-sm text-[#0a0a0a]">{r.companyName || "-"}</p>
-                            <p className="text-xs text-[#999]">
+                            <p className="text-[12.5px] text-[#999]">
                               {[r.dba && `DBA: ${r.dba}`, r.businessType].filter(Boolean).join(" · ") || "-"}
                             </p>
                             {r.description && (
-                              <p className="text-xs text-[#999] mt-0.5 line-clamp-2 max-w-sm">{r.description}</p>
+                              <p className="text-[12.5px] text-[#999] mt-0.5 line-clamp-2 max-w-sm">{r.description}</p>
                             )}
                           </td>
-                          <td className="px-3 py-2 text-xs text-[#666]">{rowLocation(r) || "-"}</td>
+                          <td className="px-3 py-2 text-sm text-[#666]">{rowLocation(r) || "-"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -552,7 +552,7 @@ export default function ImportLeadsCsvModal({
                 </div>
               </div>
               {importError && (
-                <p className="text-xs text-[#f31260] mt-3 flex items-center gap-1.5">
+                <p className="text-[12.5px] text-[#f31260] mt-3 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> {importError}
                 </p>
               )}
@@ -563,7 +563,7 @@ export default function ImportLeadsCsvModal({
             <div>
               <div className="mb-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs text-[#666] leading-relaxed">
+                  <p className="text-sm text-[#666] leading-relaxed">
                     {conflictingResults.length} lead{conflictingResults.length !== 1 ? "s" : ""} already on file have a
                     <em> different</em> value in these fields. Only genuine disagreements are listed, anything the
                     existing lead was missing has already been filled in from the file.
@@ -584,13 +584,13 @@ export default function ImportLeadsCsvModal({
                       as the whole rule rather than "discard the new file". */}
                   <button
                     onClick={() => setAllResolutions("existing")}
-                    className="text-xs font-medium text-white bg-[#0a0a0a] rounded-lg px-2.5 py-1.5 hover:bg-[#333] transition-colors"
+                    className="btn btn-primary btn-sm"
                   >
                     Keep existing, fill blanks only
                   </button>
                   <button
                     onClick={() => setAllResolutions("new")}
-                    className="text-xs font-medium text-[#0a0a0a] border border-[#eaeaea] rounded-lg px-2.5 py-1.5 hover:bg-[#fafafa] transition-colors"
+                    className="text-[12.5px] font-medium text-[#0a0a0a] border border-[#eaeaea] rounded-lg px-2.5 py-1.5 hover:bg-[#fafafa] transition-colors"
                   >
                     Use new data for all
                   </button>
@@ -609,7 +609,7 @@ export default function ImportLeadsCsvModal({
                       {r.conflicts.map((c) => {
                         const choice = resolutions[r.key]?.[c.key] ?? "existing";
                         return (
-                          <div key={c.key} className="flex items-center gap-3 text-xs">
+                          <div key={c.key} className="flex items-center gap-3 text-[12.5px]">
                             <span className="text-[#999] w-28 shrink-0">{c.label}</span>
                             <div className="flex items-center gap-2 flex-1 min-w-0">
                               <button
@@ -644,7 +644,7 @@ export default function ImportLeadsCsvModal({
               </div>
 
               {importError && (
-                <p className="text-xs text-[#f31260] mt-3 flex items-center gap-1.5">
+                <p className="text-[12.5px] text-[#f31260] mt-3 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> {importError}
                 </p>
               )}
@@ -665,7 +665,7 @@ export default function ImportLeadsCsvModal({
           </div>
           <div className="flex items-center gap-2">
             {(progress || matching) && (
-              <p className="text-xs text-[#666] tabular-nums">
+              <p className="text-sm text-[#666] tabular-nums">
                 {matching
                   ? "Checking for duplicates…"
                   : `Writing ${progress!.written.toLocaleString()} of ${progress!.total.toLocaleString()}…`}
@@ -673,7 +673,7 @@ export default function ImportLeadsCsvModal({
             )}
             <button
               onClick={onClose}
-              className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+              className="btn btn-secondary btn-sm"
             >
               Cancel
             </button>
@@ -681,7 +681,7 @@ export default function ImportLeadsCsvModal({
               <button
                 onClick={buildRowsFromMapping}
                 disabled={!canContinueMapping}
-                className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 Continue
               </button>
@@ -690,7 +690,7 @@ export default function ImportLeadsCsvModal({
               <button
                 onClick={handleImportClick}
                 disabled={importing || matching || includedCount === 0}
-                className="flex items-center gap-2 text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 {importing || matching ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -704,7 +704,7 @@ export default function ImportLeadsCsvModal({
               <button
                 onClick={applyResolutionsAndImport}
                 disabled={importing}
-                className="flex items-center gap-2 text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 {importing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

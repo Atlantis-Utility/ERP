@@ -266,11 +266,11 @@ function Thread({
         {error && !loading && (
           <div className="py-10 text-center">
             <AlertCircle className="w-5 h-5 text-[#f5a524] mx-auto mb-2" />
-            <p className="text-xs text-[#999]">{error}</p>
+            <p className="text-[12.5px] text-[#999]">{error}</p>
           </div>
         )}
         {!loading && !error && messages.length === 0 && (
-          <p className="py-10 text-center text-xs text-[#999]">Nothing in this conversation yet.</p>
+          <p className="py-10 text-center text-[12.5px] text-[#999]">Nothing in this conversation yet.</p>
         )}
 
         {messages.map((m) => {
@@ -326,7 +326,7 @@ function Thread({
                         href={src}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mb-1.5 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs bg-white hover:bg-[#fafafa] border border-[#eaeaea] transition-colors"
+                        className="btn btn-secondary btn-sm mb-1.5"
                       >
                         <Paperclip className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">
@@ -342,7 +342,7 @@ function Thread({
                 </div>
                 </div>
               </div>
-              <p className={`mt-1 text-[10px] text-[#999] ${mine ? "mr-10" : "ml-10"}`}>
+              <p className={`mt-1 text-[11px] text-[#999] ${mine ? "mr-10" : "ml-10"}`}>
                 {fullTime(m.at)}
               </p>
             </div>
@@ -377,7 +377,7 @@ function Thread({
             {sending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </button>
         </div>
-        <p className="text-[10px] text-[#bbb] mt-1.5 px-0.5">
+        <p className="text-[11px] text-[#bbb] mt-1.5 px-0.5">
           From extension {conversation.user || "—"}
           {conversation.ourNumber ? ` · ${formatPhone(conversation.ourNumber) || conversation.ourNumber}` : ""}
         </p>
@@ -460,14 +460,14 @@ function SaveContact({
         <input className={field} placeholder="Last name" value={last} onChange={(e) => setLast(e.target.value)} />
       </div>
       <input className={field} placeholder="Company (optional)" value={company} onChange={(e) => setCompany(e.target.value)} />
-      <p className="text-[10px] text-[#bbb]">
+      <p className="text-[11px] text-[#bbb]">
         Saved to the phone system against {formatPhone(conversation.remote) || conversation.remote}.
       </p>
       <div className="flex items-center gap-2">
         <button
           onClick={save}
           disabled={saving}
-          className="flex-1 bg-[#0a0a0a] text-white text-[11px] font-medium rounded-lg py-1.5 hover:bg-[#333] transition-colors disabled:opacity-40"
+          className="btn btn-primary btn-sm flex-1"
         >
           {saving ? "Saving…" : "Save contact"}
         </button>
@@ -659,7 +659,7 @@ function NewMessage({
               {isGroup && ` · a group of ${parsed.length}`}
             </p>
           )}
-          <p className="text-[10px] text-[#bbb] mt-1">
+          <p className="text-[11px] text-[#bbb] mt-1">
             Add more numbers, separated by commas, to start a group. A colleague&apos;s
             extension can only be messaged on its own.
           </p>
@@ -677,7 +677,7 @@ function NewMessage({
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
             />
-            <p className="text-[10px] text-[#bbb] mt-1">
+            <p className="text-[11px] text-[#bbb] mt-1">
               Everyone here sees it, in Teams too. You can change it later.
             </p>
           </div>
@@ -843,7 +843,7 @@ function Details({
         )}
         <Row label="Status">
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
               conversation.unread ? "bg-[#eff6ff] text-[#0070f3]" : "bg-[#f0fdf4] text-[#15803d]"
             }`}
           >
@@ -880,9 +880,9 @@ function Details({
       <Section
         title="Notes"
         aside={
-          status === "saving" ? <span className="text-[10px] text-[#999]">saving…</span>
+          status === "saving" ? <span className="text-[11px] text-[#999]">saving…</span>
           : status === "saved" ? (
-            <span className="text-[10px] text-[#15803d] flex items-center gap-1">
+            <span className="text-[11px] text-[#15803d] flex items-center gap-1">
               <Check className="w-3 h-3" /> saved
             </span>
           ) : null
@@ -896,7 +896,7 @@ function Details({
           placeholder="What this is about, what was promised, who is handling it…"
           className="w-full resize-none text-sm bg-[#fafafa] border border-[#eaeaea] rounded-xl px-3 py-2.5 outline-none focus:border-[#0070f3] focus:bg-white transition-colors"
         />
-        <p className="text-[10px] text-[#bbb] mt-1.5">
+        <p className="text-[11px] text-[#bbb] mt-1.5">
           {annotation?.updatedBy
             ? `Saved when you click away. Last noted by ${annotation.updatedBy}.`
             : "Saved when you click away. Everyone here sees it."}
@@ -917,7 +917,7 @@ function Section({
   return (
     <div className="px-5 py-4 border-b border-[#f0f0f0] last:border-0">
       <div className="flex items-center justify-between mb-2.5">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">{title}</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">{title}</p>
         {aside}
       </div>
       {children}
@@ -1217,29 +1217,29 @@ export default function MessagesPage() {
       </div>
 
       {state === "loading" && (
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-12 text-center">
+        <div className="card p-12 text-center">
           <RefreshCw className="w-6 h-6 animate-spin text-[#999] mx-auto mb-3" />
           <p className="text-sm text-[#666]">Reading your conversations…</p>
         </div>
       )}
 
       {(state === "unconfigured" || state === "denied" || state === "error") && (
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-12 text-center">
+        <div className="card p-12 text-center">
           <AlertCircle className={`w-6 h-6 mx-auto mb-3 ${state === "error" ? "text-[#f31260]" : "text-[#f5a524]"}`} />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">
             {state === "unconfigured" ? "RingLogix isn't configured"
               : state === "denied" ? "RingLogix won't let us read this"
               : "Couldn't load your messages"}
           </p>
-          <p className="text-xs text-[#999] max-w-md mx-auto">{error}</p>
+          <p className="text-[12.5px] text-[#999] max-w-md mx-auto">{error}</p>
           {state === "error" && (
-            <button onClick={() => load()} className="mt-3 text-xs text-[#0070f3] hover:underline">Retry</button>
+            <button onClick={() => load()} className="mt-3 text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           )}
         </div>
       )}
 
       {state === "ok" && (
-        <div className="flex-1 min-h-0 bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+        <div className="card flex-1 min-h-0 overflow-hidden">
           <div
             className={`grid h-full min-h-0 grid-cols-1 md:grid-cols-[20rem_1fr] ${
               showDetails && current ? "lg:grid-cols-[20rem_1fr_18rem]" : ""
@@ -1292,7 +1292,7 @@ export default function MessagesPage() {
                         {f.label}
                         {f.n > 0 && (
                           <span
-                            className={`rounded px-1 text-[10px] font-semibold ${
+                            className={`rounded px-1 text-[11px] font-semibold ${
                               on ? "bg-[#0070f3] text-white" : "bg-[#f0f0f0] text-[#666]"
                             }`}
                           >
@@ -1308,7 +1308,7 @@ export default function MessagesPage() {
               <div className="flex-1 overflow-y-auto min-h-0">
                 {filtered.length === 0 && (
                   <div className="p-8 text-center">
-                    <p className="text-xs text-[#999]">
+                    <p className="text-[12.5px] text-[#999]">
                       {conversations.length === 0
                         ? "No texts yet."
                         : search.trim()
@@ -1318,7 +1318,7 @@ export default function MessagesPage() {
                     {search.trim() && (
                       <button
                         onClick={() => setSearch("")}
-                        className="mt-2 text-xs text-[#0070f3] hover:underline"
+                        className="mt-2 text-[12.5px] text-[#0070f3] hover:underline"
                       >
                         Clear search
                       </button>
@@ -1342,14 +1342,14 @@ export default function MessagesPage() {
                         <span className={`block text-sm truncate ${c.unread ? "font-semibold text-[#0a0a0a]" : "text-[#444]"}`}>
                           {name}
                         </span>
-                        <span className="block text-xs text-[#999] truncate mt-0.5">
+                        <span className="block text-[12.5px] text-[#999] truncate mt-0.5">
                           {c.theirTurn ? "" : "You: "}
                           {c.lastMessage.replace(/\s+/g, " ") || "(media)"}
                         </span>
                         {tags.length > 0 && (
                           <span className="flex flex-wrap items-center gap-1 mt-1">
                             {tags.map((t) => (
-                              <span key={t.key} className={`rounded px-1.5 py-0.5 text-[9px] font-medium ${t.className}`}>
+                              <span key={t.key} className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${t.className}`}>
                                 {t.label}
                               </span>
                             ))}
@@ -1360,7 +1360,7 @@ export default function MessagesPage() {
                           every phone shows it, and it leaves the preview
                           a full line rather than sharing one with a dot. */}
                       <span className="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">
-                        <span className="text-[10px] text-[#bbb] whitespace-nowrap">{shortTime(c.lastAt)}</span>
+                        <span className="text-[11px] text-[#bbb] whitespace-nowrap">{shortTime(c.lastAt)}</span>
                         {c.unread && (
                           <span
                             data-tip="Unread"
@@ -1440,7 +1440,7 @@ export default function MessagesPage() {
                         <>
                           <button
                             onClick={() => commitName(current)}
-                            className="flex items-center gap-1.5 bg-[#0070f3] text-white text-[11px] font-medium px-2.5 h-8 rounded-lg hover:bg-[#0060df] transition-colors"
+                            className="btn btn-primary btn-sm"
                           >
                             <Check className="w-3.5 h-3.5" />
                             Save
@@ -1530,7 +1530,7 @@ export default function MessagesPage() {
                 <div className="h-full flex items-center justify-center">
                   <div className="text-center">
                     <MessageSquare className="w-6 h-6 text-[#ccc] mx-auto mb-2" />
-                    <p className="text-xs text-[#999]">Pick a conversation.</p>
+                    <p className="text-[12.5px] text-[#999]">Pick a conversation.</p>
                   </div>
                 </div>
               )}

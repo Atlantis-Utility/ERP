@@ -96,23 +96,23 @@ export default function LeadsProgress() {
             >
               {stats === null ? "–" : k.value.toLocaleString()}
             </p>
-            <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{k.label}</p>
+            <p className="text-[11px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{k.label}</p>
           </Link>
         ))}
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
         {failed ? (
-          <p className="text-xs text-[#999] text-center py-8">Couldn&apos;t load your leads just now.</p>
+          <p className="text-[12.5px] text-[#999] text-center py-8">Couldn&apos;t load your leads just now.</p>
         ) : ordered.length === 0 ? (
           <div className="text-center py-10">
             <Target className="w-5 h-5 text-[#ddd] mx-auto mb-2" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-0.5">No leads assigned to you yet</p>
-            <p className="text-xs text-[#999]">They&apos;ll show up here as soon as someone assigns you some.</p>
+            <p className="text-[12.5px] text-[#999]">They&apos;ll show up here as soon as someone assigns you some.</p>
           </div>
         ) : (
           <>
-            <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">By stage</p>
+            <p className="text-[11px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">By stage</p>
             <div className="space-y-1.5 mb-5">
               {ordered.map(([status, v]) => (
                 <Link
@@ -141,7 +141,7 @@ export default function LeadsProgress() {
 
             {next.length > 0 && (
               <>
-                <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">Next follow-ups</p>
+                <p className="text-[11px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">Next follow-ups</p>
                 <div className="space-y-1">
                   {next.map((l) => {
                     const late = isFollowUpOverdue(l.followUpDate, l.status);
@@ -153,7 +153,7 @@ export default function LeadsProgress() {
                       >
                         <span className="flex-1 min-w-0 text-[12px] text-[#0a0a0a] truncate">{l.companyName}</span>
                         <span
-                          className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
+                          className={`text-[11px] font-medium px-1.5 py-0.5 rounded shrink-0 ${
                             STATUS_STYLES[l.status] ?? "bg-[#f5f5f5] text-[#666]"
                           }`}
                         >
@@ -177,7 +177,7 @@ export default function LeadsProgress() {
       <div className="px-5 py-3 border-t border-[#f4f4f4] shrink-0">
         <Link
           href="/leads"
-          className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
+          className="flex items-center gap-1 text-sm text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
         >
           Open leads <ArrowRight className="w-3 h-3" />
         </Link>

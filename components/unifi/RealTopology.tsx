@@ -150,7 +150,7 @@ export default function RealTopology({
   wanCount?: number;
 }) {
   if (devices.length === 0) {
-    return <p className="text-xs text-[#999] text-center py-8">No topology data.</p>;
+    return <p className="text-[12.5px] text-[#999] text-center py-8">No topology data.</p>;
   }
 
   const normalizedGwMac = gatewayMac.toLowerCase().replace(/:/g, "");
@@ -206,7 +206,7 @@ export default function RealTopology({
   return (
     <div className="flex flex-col items-center py-6 w-fit">
       {wanCount > 1 && (
-        <div className="flex items-center gap-1.5 text-[10px] text-[#999] mb-2">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#999] mb-2">
           <Router className="w-3 h-3" />
           Multiple WANs
         </div>

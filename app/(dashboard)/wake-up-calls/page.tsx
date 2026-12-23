@@ -153,7 +153,7 @@ export default function WakeUpCallsPage() {
             <ExportMenu data={exportData} disabled={calls.length === 0} />
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-[#0070f3] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#005fcc] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Schedule
@@ -163,9 +163,9 @@ export default function WakeUpCallsPage() {
       />
 
       {/* Domain + User filter */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-4 mb-5 flex flex-wrap items-end gap-3">
+      <div className="card p-4 mb-5 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 w-45">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
           <Select
             value={domain}
             onChange={setDomain}
@@ -176,7 +176,7 @@ export default function WakeUpCallsPage() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">User / Extension</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">User / Extension</label>
           <input
             type="text"
             placeholder="e.g. 1001"
@@ -188,7 +188,7 @@ export default function WakeUpCallsPage() {
         <button
           onClick={load}
           disabled={state === "loading"}
-          className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+          className="btn btn-secondary btn-sm"
         >
           <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
           Refresh
@@ -197,7 +197,7 @@ export default function WakeUpCallsPage() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <AlarmClock className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -205,9 +205,9 @@ export default function WakeUpCallsPage() {
             {state === "ok" ? calls.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total</p>
-          <p className="text-xs text-[#999]">All call requests</p>
+          <p className="text-[12.5px] text-[#999]">All call requests</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Clock className="w-4 h-4 text-[#f5a524]" />
           </div>
@@ -215,9 +215,9 @@ export default function WakeUpCallsPage() {
             {state === "ok" ? pending : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Pending</p>
-          <p className="text-xs text-[#999]">Awaiting execution</p>
+          <p className="text-[12.5px] text-[#999]">Awaiting execution</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <CheckCircle className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -225,12 +225,12 @@ export default function WakeUpCallsPage() {
             {state === "ok" ? completed : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Completed</p>
-          <p className="text-xs text-[#999]">Successfully delivered</p>
+          <p className="text-[12.5px] text-[#999]">Successfully delivered</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">Call Requests</p>
         </div>
@@ -253,7 +253,7 @@ export default function WakeUpCallsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -261,8 +261,8 @@ export default function WakeUpCallsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -278,13 +278,13 @@ export default function WakeUpCallsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Request ID</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Type</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">User</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Destination</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Time to Call</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Request ID</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Type</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">User</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Destination</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Time to Call</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -302,7 +302,7 @@ export default function WakeUpCallsPage() {
                       </td>
                       <td className="px-4 py-3">
                         {c.request ? (
-                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#f1f1f1] text-[#666]">{c.request}</span>
+                          <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#f1f1f1] text-[#666]">{c.request}</span>
                         ) : (
                           <span className="text-sm text-[#999]">-</span>
                         )}
@@ -311,7 +311,7 @@ export default function WakeUpCallsPage() {
                       <td className="px-4 py-3 text-sm text-[#666] font-mono">{c.dest_address || "-"}</td>
                       <td className="px-4 py-3 text-sm text-[#666]">{c.time_to_call || "-"}</td>
                       <td className="px-4 py-3">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${isCompleted ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fff8e6] text-[#f5a524]"}`}>
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${isCompleted ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fff8e6] text-[#f5a524]"}`}>
                           {c.request_status || "pending"}
                         </span>
                       </td>
@@ -336,7 +336,7 @@ export default function WakeUpCallsPage() {
       {/* Schedule Modal */}
       {showModal && (
         <Overlay onDismiss={() => setShowModal(false)} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-md">
+          <div className="card shadow-xl w-full max-w-md">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea]">
               <p className="text-sm font-semibold text-[#0a0a0a]">Schedule Wake-Up Call</p>
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="p-1 rounded-lg hover:bg-[#f5f5f5] transition-colors text-[#999]">
@@ -345,7 +345,7 @@ export default function WakeUpCallsPage() {
             </div>
             <div className="p-5 space-y-4">
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">UID (user@domain)</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">UID (user@domain)</label>
                 <input
                   type="text"
                   placeholder="e.g. 1001@atlantisutility.com"
@@ -370,7 +370,7 @@ export default function WakeUpCallsPage() {
               </div>
               {scheduleMode === "specific" && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Date & Time (GMT)</label>
+                  <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Date & Time (GMT)</label>
                   <DateTimePicker
                     value={specificTime}
                     onChange={setSpecificTime}
@@ -382,24 +382,24 @@ export default function WakeUpCallsPage() {
               {scheduleMode === "relative" && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Days</label>
+                    <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Days</label>
                     <input type="number" min="0" value={relDays} onChange={(e) => setRelDays(e.target.value)} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Hours</label>
+                    <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Hours</label>
                     <input type="number" min="0" max="23" value={relHours} onChange={(e) => setRelHours(e.target.value)} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Minutes</label>
+                    <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Minutes</label>
                     <input type="number" min="0" max="59" value={relMinutes} onChange={(e) => setRelMinutes(e.target.value)} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
                   </div>
                 </div>
               )}
-              {saveError && <p className="text-xs text-[#f31260]">{saveError}</p>}
+              {saveError && <p className="text-[12.5px] text-[#f31260]">{saveError}</p>}
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#eaeaea]">
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors">Cancel</button>
-              <button onClick={scheduleCall} disabled={saving} className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50 flex items-center gap-2">
+              <button onClick={scheduleCall} disabled={saving} className="btn btn-primary btn-sm">
                 {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Schedule
               </button>

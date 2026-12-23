@@ -122,14 +122,14 @@ export default function InventoryItemDrawer({ open, onClose, item }: Props) {
             )}
             <button
               onClick={onClose}
-              className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+              className="btn btn-secondary btn-sm"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+              className="btn btn-primary btn-sm"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -139,7 +139,7 @@ export default function InventoryItemDrawer({ open, onClose, item }: Props) {
         <div className="space-y-4">
           {error && (
             <div className="px-3 py-2 rounded-lg bg-[#fef2f2] border border-[#fecaca]">
-              <p className="text-xs text-[#dc2626]">{error}</p>
+              <p className="text-[12.5px] text-[#dc2626]">{error}</p>
             </div>
           )}
 
@@ -189,7 +189,7 @@ export default function InventoryItemDrawer({ open, onClose, item }: Props) {
           </div>
 
           <div className="border-t border-[#f7f7f7] pt-4">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
               {isSim ? "SIM Details" : "Identifiers"}
             </p>
             <div className="space-y-4">
@@ -241,7 +241,7 @@ export default function InventoryItemDrawer({ open, onClose, item }: Props) {
           </div>
 
           <div className="border-t border-[#f7f7f7] pt-4">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Placement</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Placement</p>
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField label="Assigned To" hint="Customer or site, once it leaves the shelf.">

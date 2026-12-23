@@ -97,7 +97,7 @@ export default function QueuesPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <ListFilter className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -105,9 +105,9 @@ export default function QueuesPage() {
             {state === "ok" ? queues.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Queues</p>
-          <p className="text-xs text-[#999]">All call queues</p>
+          <p className="text-[12.5px] text-[#999]">All call queues</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Building2 className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -115,9 +115,9 @@ export default function QueuesPage() {
             {state === "ok" ? uniqueDomains : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Unique Domains</p>
-          <p className="text-xs text-[#999]">Customer accounts</p>
+          <p className="text-[12.5px] text-[#999]">Customer accounts</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <CheckCircle className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -125,9 +125,9 @@ export default function QueuesPage() {
             {state === "ok" ? activeCount : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Active</p>
-          <p className="text-xs text-[#999]">Currently in service</p>
+          <p className="text-[12.5px] text-[#999]">Currently in service</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Clock className="w-4 h-4 text-[#f5a524]" />
           </div>
@@ -135,12 +135,12 @@ export default function QueuesPage() {
             {state === "ok" ? avgTimeout : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Avg Timeout</p>
-          <p className="text-xs text-[#999]">Seconds before giving up</p>
+          <p className="text-[12.5px] text-[#999]">Seconds before giving up</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">All Queues</p>
           <input
@@ -163,7 +163,7 @@ export default function QueuesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API key not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -171,8 +171,8 @@ export default function QueuesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load()} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load()} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -187,12 +187,12 @@ export default function QueuesPage() {
             <table className="w-full min-w-140">
               <thead>
                 <tr className="border-b border-[#eaeaea]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Queue</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Strategy</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Timeout</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Max Length</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Members</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Queue</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Strategy</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Timeout</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Max Length</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Members</th>
                 </tr>
               </thead>
               <tbody>
@@ -209,7 +209,7 @@ export default function QueuesPage() {
                     <td className="px-5 py-3 text-sm text-[#666]">{q.domain || "-"}</td>
                     <td className="px-5 py-3">
                       {q.strategy ? (
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#f1f1f1] text-[#666]">
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#f1f1f1] text-[#666]">
                           {q.strategy}
                         </span>
                       ) : (

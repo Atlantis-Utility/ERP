@@ -80,7 +80,7 @@ export default function CampaignsPanel({
   }
 
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl">
+    <div className="card">
       {/* A list that failed to load is a state, not an event, so it stays
           on the page rather than becoming a toast that disappears. */}
       {loadError && <p className="px-5 py-3 text-[13px] text-[#f31260] border-b border-[#f0f0f0]">{loadError}</p>}
@@ -96,7 +96,7 @@ export default function CampaignsPanel({
         <div className="p-12 text-center">
           <Megaphone className="w-6 h-6 text-[#999] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">No campaigns yet</p>
-          <p className="text-xs text-[#999]">
+          <p className="text-[12.5px] text-[#999]">
             {isAdmin
               ? "Create one to work a slice of the leads as a call sheet."
               : "You'll see campaigns here once an administrator adds you to one."}
@@ -136,7 +136,7 @@ export default function CampaignsPanel({
                   <div className="flex items-center gap-2">
                     <p className="text-[13px] font-medium text-[#0a0a0a] truncate">{c.name}</p>
                     <span
-                      className={`text-[10px] font-medium px-1.5 py-0.5 rounded shrink-0 ${CAMPAIGN_STATUS_STYLES[c.status]}`}
+                      className={`text-[11px] font-medium px-1.5 py-0.5 rounded shrink-0 ${CAMPAIGN_STATUS_STYLES[c.status]}`}
                     >
                       {c.status}
                     </span>
@@ -144,12 +144,12 @@ export default function CampaignsPanel({
                         anything in. Only shown when it isn't obvious: an
                         administrator's own level says nothing useful. */}
                     {c.myLevel === "viewer" && (
-                      <span className="flex items-center gap-1 text-[10px] text-[#999] shrink-0">
+                      <span className="flex items-center gap-1 text-[11px] text-[#999] shrink-0">
                         <Eye className="w-2.5 h-2.5" /> read-only
                       </span>
                     )}
                     {c.myLevel === "editor" && (
-                      <span className="flex items-center gap-1 text-[10px] text-[#999] shrink-0">
+                      <span className="flex items-center gap-1 text-[11px] text-[#999] shrink-0">
                         <Pencil className="w-2.5 h-2.5" /> can edit
                       </span>
                     )}
@@ -199,7 +199,7 @@ export default function CampaignsPanel({
                         return (
                           <Tooltip key={person.name} label={`${person.name} · ${person.role}`}>
                             <span
-                              className={`w-6 h-6 rounded-full ring-2 ring-white flex items-center justify-center text-[9px] font-semibold ${avatar.bg} ${avatar.text}`}
+                              className={`w-6 h-6 rounded-full ring-2 ring-white flex items-center justify-center text-[11px] font-semibold ${avatar.bg} ${avatar.text}`}
                             >
                               {getInitials(person.name)}
                             </span>
@@ -208,7 +208,7 @@ export default function CampaignsPanel({
                       })}
                       {people.length > 4 && (
                         <Tooltip label={people.slice(4).map((x) => `${x.name} · ${x.role}`)}>
-                          <span className="w-6 h-6 rounded-full ring-2 ring-white bg-[#f0f0f0] text-[#666] flex items-center justify-center text-[9px] font-semibold">
+                          <span className="w-6 h-6 rounded-full ring-2 ring-white bg-[#f0f0f0] text-[#666] flex items-center justify-center text-[11px] font-semibold">
                             +{people.length - 4}
                           </span>
                         </Tooltip>
@@ -219,7 +219,7 @@ export default function CampaignsPanel({
                   {isAdmin && (
                     <button
                       onClick={() => setAccessFor(c)}
-                      className="flex items-center gap-1.5 text-xs font-medium text-[#666] hover:text-[#0a0a0a] px-2.5 py-2 rounded-md hover:bg-[#f0f0f0] transition-colors"
+                      className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#666] hover:text-[#0a0a0a] px-2.5 py-2 rounded-md hover:bg-[#f0f0f0] transition-colors"
                       data-tip="Manage who works this campaign"
                     >
                       <Users className="w-3.5 h-3.5" />

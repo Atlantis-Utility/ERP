@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, PhoneOutgoing } from "lucide-react";
+import { PhoneOutgoing } from "lucide-react";
+import Panel from "@/components/dashboard/Panel";
 import { supabase } from "@/lib/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { subscribeChanges } from "@/lib/supabase/realtime";
@@ -58,63 +58,43 @@ export default function CallsToday() {
   const ordered = [...byOutcome.entries()].sort((a, b) => b[1] - a[1]);
   const label = (value: string) => CALL_OUTCOME_OPTIONS.find((o) => o.value === value)?.label ?? value;
 
-  return (
-    <div className="flex flex-col h-full bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-[#f4f4f4] shrink-0">
-        <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-[#fafafa] border border-[#f0f0f0]">
-            <PhoneOutgoing className="w-3.5 h-3.5 text-[#666]" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-[#0a0a0a]">Calls Today</p>
-            <p className="text-[10px] text-[#999]">What you got through, by outcome</p>
-          </div>
-        </div>
-      </div>
+  // A panel whose only message is "nothing" is not worth the height. Once
+  // the first row of the day is worked it appears and stays; while it is
+  // loading it stays away too, so the page doesn't shuffle under the
+  // reader a second after it settles.
+  if (state !== "failed" && rows.length === 0) return null;
 
-      <div className="px-5 py-4 border-b border-[#f4f4f4] shrink-0">
-        <p className="text-3xl font-bold tabular-nums leading-none text-[#0a0a0a]">
-          {state === "loading" ? "–" : rows.length.toLocaleString()}
+  return (
+    <Panel title="Calls today" icon={PhoneOutgoing} tone="bg-tint-violet text-ink-violet" href="/leads/campaigns" hrefLabel="Call sheets">
+      <div className="px-5 py-4 border-b border-line-soft">
+        <p className="font-display text-[26px] font-bold tabular-nums leading-none text-fg">
+          {rows.length.toLocaleString()}
         </p>
-        <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">
+        <p className="text-[12px] text-fg-muted mt-1.5 font-medium">
           {rows.length === 1 ? "Row worked today" : "Rows worked today"}
         </p>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4">
+      <div className="px-5 py-4">
         {state === "failed" ? (
-          <p className="text-xs text-[#999] text-center py-6">Couldn&apos;t load today&apos;s calls.</p>
-        ) : ordered.length === 0 ? (
-          <div className="text-center py-6">
-            <PhoneOutgoing className="w-5 h-5 text-[#ddd] mx-auto mb-2" />
-            <p className="text-xs text-[#999]">Nothing worked yet today. It fills in as you go.</p>
-          </div>
+          <p className="text-sm text-fg-muted text-center py-4">Couldn&apos;t load today&apos;s calls.</p>
         ) : (
           <div className="space-y-1.5">
             {ordered.map(([outcome, n]) => (
               <div key={outcome} className="flex items-center gap-2">
                 <span
-                  className={`flex-1 min-w-0 truncate text-[11px] font-medium px-2 py-1 rounded ${
-                    CALL_OUTCOME_STYLES[outcome] ?? "bg-[#f5f5f5] text-[#666]"
+                  className={`flex-1 min-w-0 truncate text-[12px] font-medium px-2 py-1 rounded ${
+                    CALL_OUTCOME_STYLES[outcome] ?? "bg-fill text-fg-muted"
                   }`}
                 >
                   {label(outcome)}
                 </span>
-                <span className="text-[12px] font-semibold tabular-nums text-[#0a0a0a] w-8 text-right">{n}</span>
+                <span className="text-sm font-semibold tabular-nums text-fg w-8 text-right">{n}</span>
               </div>
             ))}
           </div>
         )}
       </div>
-
-      <div className="px-5 py-3 border-t border-[#f4f4f4] shrink-0">
-        <Link
-          href="/leads/campaigns"
-          className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
-        >
-          Open a call sheet <ArrowRight className="w-3 h-3" />
-        </Link>
-      </div>
-    </div>
+    </Panel>
   );
 }

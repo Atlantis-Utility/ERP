@@ -41,7 +41,7 @@ function DeviceChip({ device }: { device: UiDevice }) {
       </div>
       <div className="min-w-0">
         <p className="text-[11px] font-medium text-[#111] truncate max-w-40">{device.name || device.model || "Device"}</p>
-        <p className="text-[9px] text-[#aaa] truncate max-w-40">{device.model}{device.ip ? ` · ${device.ip}` : ""}</p>
+        <p className="text-[11px] text-[#aaa] truncate max-w-40">{device.model}{device.ip ? ` · ${device.ip}` : ""}</p>
       </div>
     </div>
   );
@@ -57,7 +57,7 @@ export default function SiteTopology({ devices }: { devices: UiDevice[] }) {
   })).filter((g) => g.devices.length > 0);
 
   if (!gateway) {
-    return <p className="text-xs text-[#999] text-center py-8">No devices to map.</p>;
+    return <p className="text-[12.5px] text-[#999] text-center py-8">No devices to map.</p>;
   }
 
   const gwOnline = isOnline(gateway.status);
@@ -65,7 +65,7 @@ export default function SiteTopology({ devices }: { devices: UiDevice[] }) {
   return (
     <div className="flex flex-col items-center py-4">
       {/* Internet */}
-      <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#999] uppercase tracking-wide">
+      <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#999] uppercase tracking-wide">
         <Cloud className="w-3.5 h-3.5" />
         Internet
       </div>
@@ -76,7 +76,7 @@ export default function SiteTopology({ devices }: { devices: UiDevice[] }) {
         <DeviceLogo model={gateway.model} shortname={gateway.shortname} name={gateway.name} size={22} />
         <div>
           <p className="text-[12px] font-semibold text-[#111] leading-tight">{gateway.name || gateway.model || "Gateway"}</p>
-          <p className="text-[10px] text-[#888]">{gateway.model}</p>
+          <p className="text-[11px] text-[#888]">{gateway.model}</p>
         </div>
         <span className={`w-1.5 h-1.5 rounded-full ${gwOnline ? "bg-[#22c55e]" : "bg-[#dc2626]"}`} />
       </div>
@@ -96,7 +96,7 @@ export default function SiteTopology({ devices }: { devices: UiDevice[] }) {
               return (
                 <div key={group} className="flex flex-col items-center gap-2">
                   <div className="w-px h-4 bg-[#e0e0e0] sm:block hidden" />
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[#666] uppercase tracking-wide">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#666] uppercase tracking-wide">
                     <Icon className="w-3 h-3" />
                     {meta.label}
                     <span className="text-[#bbb] font-normal normal-case">({gDevices.length})</span>

@@ -28,7 +28,7 @@ export default function MyCampaigns() {
           <div className="text-center py-10 px-5">
             <Megaphone className="w-5 h-5 text-[#ddd] mx-auto mb-2" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-0.5">No campaigns yet</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               A call sheet shared with you shows up here, with how far through it you are.
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function MyCampaigns() {
                         style={{ width: `${pct}%` }}
                       />
                     </span>
-                    <span className="text-[10px] font-medium text-[#bbb] tabular-nums shrink-0 w-20 text-right">
+                    <span className="text-[11px] font-medium text-[#bbb] tabular-nums shrink-0 w-20 text-right">
                       {left.toLocaleString()} to call
                     </span>
                   </div>
@@ -71,7 +71,7 @@ export default function MyCampaigns() {
       <div className="px-5 py-3 border-t border-[#f4f4f4] shrink-0">
         <Link
           href={active.length === 1 ? `/leads/campaigns/${active[0].id}` : "/leads/campaigns"}
-          className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
+          className="flex items-center gap-1 text-sm text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
         >
           {active.length === 1 ? (
             <>

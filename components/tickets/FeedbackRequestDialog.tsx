@@ -60,7 +60,7 @@ function Prompt({ target, onClose }: { target: ReviewRequestTarget; onClose: () 
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl border border-[#eaeaea] shadow-2xl w-full max-w-sm p-6"
+        className="card shadow-2xl w-full max-w-sm p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -89,7 +89,7 @@ function Prompt({ target, onClose }: { target: ReviewRequestTarget; onClose: () 
             </p>
             <button
               onClick={onClose}
-              className="w-full bg-[#0a0a0a] text-white text-sm font-medium py-2.5 rounded-xl hover:bg-[#333] transition-colors"
+              className="btn btn-primary btn-sm w-full"
             >
               Done
             </button>
@@ -127,14 +127,14 @@ function Prompt({ target, onClose }: { target: ReviewRequestTarget; onClose: () 
               <button
                 onClick={onClose}
                 disabled={phase === "sending"}
-                className="flex-1 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] py-2.5 rounded-xl hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+                className="btn btn-secondary btn-sm flex-1"
               >
                 {phase === "failed" ? "Close" : "Don't send"}
               </button>
               <button
                 onClick={send}
                 disabled={phase === "sending"}
-                className="flex-1 bg-[#0a0a0a] text-white text-sm font-medium py-2.5 rounded-xl hover:bg-[#333] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm flex-1"
               >
                 {phase === "sending" ? "Sending…" : phase === "failed" ? "Try again" : "Send request"}
               </button>

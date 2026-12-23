@@ -167,7 +167,7 @@ function PendingTag({ changes, onReview }: { changes: LeadChangeRequest[]; onRev
     onReview ? "Click to review" : "Waiting for an administrator",
   ];
   const chip = (
-    <span className="text-[9px] font-semibold uppercase tracking-wide text-[#946c00] bg-[#fefce8] border border-[#f7e6a8] rounded px-1 py-0.5 shrink-0">
+    <span className="text-[11px] font-semibold uppercase tracking-wide text-[#946c00] bg-[#fefce8] border border-[#f7e6a8] rounded px-1 py-0.5 shrink-0">
       Updated
     </span>
   );
@@ -601,7 +601,7 @@ export default function LeadsPage() {
   const sortButton = (key: LeadSortKey, label: string) => (
     <button
       onClick={() => toggleSort(key)}
-      className={`flex items-center gap-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+      className={`flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider transition-colors ${
         sort === key ? "text-[#0070f3]" : "text-[#999] hover:text-[#666]"
       }`}
     >
@@ -673,7 +673,7 @@ export default function LeadsPage() {
             {access.canCreate && (
               <button
                 onClick={() => setShowAdd(true)}
-                className="flex items-center gap-2 bg-[#0070f3] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#005fcc] transition-colors"
+                className="btn btn-primary"
               >
                 <Plus className="w-4 h-4" />
                 Add Lead
@@ -729,7 +729,7 @@ export default function LeadsPage() {
           />
         )}
 
-        <div className="bg-white border border-[#eaeaea] rounded-xl">
+        <div className="card">
           {/* Toolbar */}
           <div className="px-4 py-3 border-b border-[#eaeaea] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -742,7 +742,7 @@ export default function LeadsPage() {
                     <button
                       key={v.value}
                       onClick={() => setView(v.value)}
-                      className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md transition-colors ${
+                      className={`flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 py-1.5 rounded-md transition-colors ${
                         view === v.value ? "bg-white text-[#0a0a0a] shadow-sm" : "text-[#666] hover:text-[#0a0a0a]"
                       }`}
                     >
@@ -774,7 +774,7 @@ export default function LeadsPage() {
                       assignedTo: filters.assignedTo === access.myEmployeeId ? "" : access.myEmployeeId,
                     })
                   }
-                  className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
+                  className={`flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                     filters.assignedTo === access.myEmployeeId
                       ? "border-[#0070f3] bg-[#eff6ff] text-[#0070f3]"
                       : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -785,7 +785,7 @@ export default function LeadsPage() {
               )}
               <button
                 onClick={() => applyFilters({ overdue: !filters.overdue })}
-                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
+                className={`flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                   filters.overdue
                     ? "border-[#f31260] bg-[#fef2f2] text-[#f31260]"
                     : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -795,7 +795,7 @@ export default function LeadsPage() {
               </button>
               <button
                 onClick={() => applyFilters({ stale: !filters.stale })}
-                className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
+                className={`flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                   filters.stale
                     ? "border-[#f5a524] bg-[#fefce8] text-[#f5a524]"
                     : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -850,7 +850,7 @@ export default function LeadsPage() {
                 </div>
               )}
               {hasFilters && (
-                <button onClick={clearFilters} className="text-xs text-[#666] hover:text-[#0a0a0a] underline px-1">
+                <button onClick={clearFilters} className="text-sm text-[#666] hover:text-[#0a0a0a] underline px-1">
                   Clear
                 </button>
               )}
@@ -860,7 +860,7 @@ export default function LeadsPage() {
           {/* Bulk action bar */}
           {selectedCount > 0 && access.isAdmin && (
             <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 bg-[#eff6ff] border-b border-[#eaeaea]">
-              <p className="text-xs font-medium text-[#0070f3]">
+              <p className="text-[12.5px] font-medium text-[#0070f3]">
                 {selectedCount.toLocaleString()} selected
                 {allMatchingSelected && " (everything matching these filters)"}
               </p>
@@ -872,7 +872,7 @@ export default function LeadsPage() {
                     setAllMatchingSelected(true);
                     setSelectedIds(new Set());
                   }}
-                  className="text-xs text-[#0070f3] underline"
+                  className="text-[12.5px] text-[#0070f3] underline"
                 >
                   Select all {total.toLocaleString()}
                 </button>
@@ -896,7 +896,7 @@ export default function LeadsPage() {
                   setShowAssign(true);
                 }}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs font-medium bg-[#0070f3] text-white px-3 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 <UserCheck className="w-3.5 h-3.5" /> Assign / share
               </button>
@@ -904,7 +904,7 @@ export default function LeadsPage() {
                 <button
                   onClick={() => setShowAddToCampaign(true)}
                   disabled={busy}
-                  className="flex items-center gap-1.5 text-xs font-medium border border-[#eaeaea] bg-white text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1.5 text-[12.5px] font-medium border border-[#eaeaea] bg-white text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
                 >
                   <Megaphone className="w-3.5 h-3.5" /> Add to campaign
                 </button>
@@ -917,12 +917,12 @@ export default function LeadsPage() {
                 <button
                   onClick={bulkDelete}
                   disabled={busy}
-                  className="flex items-center gap-1.5 text-xs font-medium border border-[#eaeaea] bg-white text-[#f31260] px-3 py-1.5 rounded-lg hover:bg-[#fff0f3] transition-colors disabled:opacity-50"
+                  className="btn btn-secondary btn-sm text-[#f31260] hover:bg-[#fff0f3]"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
               )}
-              <button onClick={clearSelection} className="text-xs text-[#666] hover:text-[#0a0a0a] underline">
+              <button onClick={clearSelection} className="text-sm text-[#666] hover:text-[#0a0a0a] underline">
                 Clear selection
               </button>
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0070f3]" />}
@@ -943,7 +943,7 @@ export default function LeadsPage() {
               <p className="text-sm font-medium text-[#0a0a0a] mb-1">
                 {access.isAdmin ? "No leads yet" : "No leads assigned to you yet"}
               </p>
-              <p className="text-xs text-[#999]">
+              <p className="text-[12.5px] text-[#999]">
                 {access.isAdmin
                   ? "Import a CSV, discover businesses, or add one manually."
                   : "An administrator will assign leads to you, and they'll show up here."}
@@ -954,7 +954,7 @@ export default function LeadsPage() {
           {isCurrent && total === 0 && hasFilters && (
             <div className="p-12 text-center">
               <p className="text-sm text-[#999] mb-2">No leads match those filters.</p>
-              <button onClick={clearFilters} className="text-xs text-[#0070f3] hover:underline">
+              <button onClick={clearFilters} className="text-[12.5px] text-[#0070f3] hover:underline">
                 Clear filters
               </button>
             </div>
@@ -965,7 +965,7 @@ export default function LeadsPage() {
               <p className="text-sm text-[#999] mb-2">
                 This page is empty now, there are {total.toLocaleString()} leads in total.
               </p>
-              <button onClick={() => setPage(0)} className="text-xs text-[#0070f3] hover:underline">
+              <button onClick={() => setPage(0)} className="text-[12.5px] text-[#0070f3] hover:underline">
                 Back to the first page
               </button>
             </div>
@@ -1008,23 +1008,23 @@ export default function LeadsPage() {
                         </th>
                       )}
                       <th className="text-left px-4 py-3">{sortButton("company_name", "Company")}</th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                         Point of Contact
                       </th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap">
                         Phone / Email
                       </th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                         Location
                       </th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                         Campaign
                       </th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                         Owner
                       </th>
                       <th className="text-left px-4 py-3">{sortButton("follow_up_date", "Follow-up")}</th>
-                      <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
+                      <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">
                         Stage
                       </th>
                       <th className="w-10 px-4 py-3" />
@@ -1088,18 +1088,18 @@ export default function LeadsPage() {
                                     )}
                                   </p>
                                   <div className="flex items-center gap-1.5">
-                                    <p className="text-[10px] text-[#bbb] truncate">
+                                    <p className="text-[11px] text-[#bbb] truncate">
                                       {l.businessType || SOURCE_LABELS[l.source]}
                                     </p>
                                     {l.priority && (
                                       <span
-                                        className={`text-[9px] font-semibold px-1 rounded shrink-0 ${PRIORITY_STYLES[l.priority]}`}
+                                        className={`text-[11px] font-semibold px-1 rounded shrink-0 ${PRIORITY_STYLES[l.priority]}`}
                                       >
                                         {l.priority.toUpperCase()}
                                       </span>
                                     )}
                                     {level === "viewer" && (
-                                      <span className="flex items-center gap-0.5 text-[9px] font-semibold text-[#999] shrink-0">
+                                      <span className="flex items-center gap-0.5 text-[11px] font-semibold text-[#999] shrink-0">
                                         <Eye className="w-2.5 h-2.5" /> READ-ONLY
                                       </span>
                                     )}
@@ -1108,7 +1108,7 @@ export default function LeadsPage() {
                               </button>
                               {doNotCall && (
                                 <Tooltip label="Marked do not call on a campaign sheet">
-                                  <span className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-[#f31260] bg-[#fee] border border-[#fecdd3] rounded px-1 py-0.5">
+                                  <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#f31260] bg-[#fee] border border-[#fecdd3] rounded px-1 py-0.5">
                                     DNC
                                   </span>
                                 </Tooltip>
@@ -1127,7 +1127,7 @@ export default function LeadsPage() {
                                   <Fact value={l.pocName} pending={proposed("pocName")} />
                                 </p>
                                 {(proposed("pocTitle") ?? l.pocTitle) && (
-                                  <p className="text-xs text-[#999] truncate">
+                                  <p className="text-[12.5px] text-[#999] truncate">
                                     <Fact value={l.pocTitle} pending={proposed("pocTitle")} empty="" />
                                   </p>
                                 )}
@@ -1136,7 +1136,7 @@ export default function LeadsPage() {
                                     href={withScheme(l.linkedinUrl)}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="text-xs text-[#0070f3] hover:underline flex items-center gap-1 mt-0.5"
+                                    className="text-[12.5px] text-[#0070f3] hover:underline flex items-center gap-1 mt-0.5"
                                   >
                                     <ExternalLink className="w-3 h-3" /> LinkedIn
                                   </a>
@@ -1175,7 +1175,7 @@ export default function LeadsPage() {
                               <div className="flex items-center gap-1">
                                 <a
                                   href={`mailto:${proposed("email") ?? l.email}`}
-                                  className={`text-xs hover:underline truncate max-w-44 ${
+                                  className={`text-[12.5px] hover:underline truncate max-w-44 ${
                                     proposed("email") ? "text-[#946c00]" : "text-[#0070f3]"
                                   }`}
                                   data-tip={
@@ -1198,7 +1198,7 @@ export default function LeadsPage() {
                                 href={withScheme(l.website)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-xs text-[#0070f3] hover:underline truncate block max-w-44"
+                                className="text-[12.5px] text-[#0070f3] hover:underline truncate block max-w-44"
                               >
                                 {(l.website ?? "").replace(/^https?:\/\//, "")}
                               </a>
@@ -1216,7 +1216,7 @@ export default function LeadsPage() {
                           </td>
                           <td className="px-4 py-3">
                             {onCampaigns.length === 0 ? (
-                              <span className="text-xs text-[#ccc]">-</span>
+                              <span className="text-[12.5px] text-[#ccc]">-</span>
                             ) : (
                               <div className="flex items-center gap-1 min-w-0">
                                 {/* The first by name and a count for the
@@ -1224,14 +1224,14 @@ export default function LeadsPage() {
                                     every other column off the screen. */}
                                 <Link
                                   href={`/leads/campaigns/${onCampaigns[0].id}`}
-                                  className="text-xs text-[#0a0a0a] bg-[#f5f5f5] hover:bg-[#eaeaea] rounded px-1.5 py-0.5 truncate max-w-32 transition-colors"
+                                  className="text-sm text-[#0a0a0a] bg-[#f5f5f5] hover:bg-[#eaeaea] rounded px-1.5 py-0.5 truncate max-w-32 transition-colors"
                                   title={onCampaigns.map((c) => c.name).join(", ")}
                                 >
                                   {onCampaigns[0].name}
                                 </Link>
                                 {onCampaigns.length > 1 && (
                                   <span
-                                    className="text-[10px] font-medium text-[#999] shrink-0"
+                                    className="text-[11px] font-medium text-[#999] shrink-0"
                                     data-tip={onCampaigns.map((c) => c.name).join(", ")}
                                   >
                                     +{onCampaigns.length - 1}
@@ -1246,9 +1246,9 @@ export default function LeadsPage() {
                                 <div
                                   className={`w-5 h-5 rounded-full ${getAvatarColor(l.assignedToName).bg} ${getAvatarColor(l.assignedToName).text} flex items-center justify-center shrink-0`}
                                 >
-                                  <span className="text-[8px] font-semibold">{getInitials(l.assignedToName)}</span>
+                                  <span className="text-[11px] font-semibold">{getInitials(l.assignedToName)}</span>
                                 </div>
-                                <span className="text-xs text-[#666] truncate">{l.assignedToName}</span>
+                                <span className="text-sm text-[#666] truncate">{l.assignedToName}</span>
                               </div>
                             ) : (
                               <span className="text-sm text-[#ccc]">Unassigned</span>
@@ -1257,7 +1257,7 @@ export default function LeadsPage() {
                           <td className="px-4 py-3">
                             {l.followUpDate ? (
                               <span
-                                className={`flex items-center gap-1 text-xs ${overdue ? "text-[#f31260] font-medium" : "text-[#666]"}`}
+                                className={`flex items-center gap-1 text-[12.5px] ${overdue ? "text-[#f31260] font-medium" : "text-[#666]"}`}
                               >
                                 {overdue && <AlertTriangle className="w-3 h-3" />}
                                 {new Date(l.followUpDate).toLocaleDateString("en-US", {
@@ -1275,7 +1275,7 @@ export default function LeadsPage() {
                               <StatusPicker value={l.status} onChange={(status) => setStatus(l, status)} /> // Same pill, minus the affordance to change it.
                             ) : (
                               <span
-                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap ${STATUS_STYLES[l.status]}`}
+                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12.5px] font-medium whitespace-nowrap ${STATUS_STYLES[l.status]}`}
                               >
                                 {(() => {
                                   const Icon = STATUS_ICONS[l.status];
@@ -1305,7 +1305,7 @@ export default function LeadsPage() {
 
               {/* Pagination */}
               <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-[#eaeaea]">
-                <p className="text-xs text-[#999] tabular-nums">
+                <p className="text-[12.5px] text-[#999] tabular-nums">
                   {(page * pageSize + 1).toLocaleString()}–{Math.min((page + 1) * pageSize, total).toLocaleString()}{" "}
                   of {total.toLocaleString()}
                   <span className="hidden sm:inline"> · sorted by {SORT_LABELS[sort]}</span>
@@ -1324,17 +1324,17 @@ export default function LeadsPage() {
                   <button
                     onClick={() => setPage((p) => Math.max(0, p - 1))}
                     disabled={page === 0 || loading}
-                    className="flex items-center gap-1 text-xs font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                    className="flex items-center gap-1 text-[12.5px] font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" /> Prev
                   </button>
-                  <span className="text-xs text-[#666] tabular-nums px-1">
+                  <span className="text-sm text-[#666] tabular-nums px-1">
                     {(page + 1).toLocaleString()} / {pageCount.toLocaleString()}
                   </span>
                   <button
                     onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
                     disabled={page >= pageCount - 1 || loading}
-                    className="flex items-center gap-1 text-xs font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                    className="flex items-center gap-1 text-[12.5px] font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-40"
                   >
                     Next <ChevronRight className="w-3.5 h-3.5" />
                   </button>

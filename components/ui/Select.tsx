@@ -217,7 +217,7 @@ export default function Select({
                   type="button"
                   onClick={commitCustom}
                   disabled={!draft.trim()}
-                  className="flex-1 text-[11px] font-semibold bg-[#0a0a0a] text-white py-1.5 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+                  className="btn btn-primary btn-sm flex-1"
                 >
                   Use this
                 </button>

@@ -96,7 +96,7 @@ export default function CampaignAccessModal({
 
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col">
         <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4">
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold text-[#0a0a0a] tracking-tight truncate">Share {campaign.name}</h2>
@@ -169,7 +169,7 @@ export default function CampaignAccessModal({
                     <div
                       className={`w-7 h-7 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
                     >
-                      <span className="text-[10px] font-semibold">{getInitials(name)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(name)}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] font-medium text-[#0a0a0a] truncate">{name}</p>

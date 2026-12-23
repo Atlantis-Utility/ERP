@@ -40,19 +40,19 @@ export default function LeadActivityFeed({ leadId }: { leadId: string }) {
       <div className="flex items-center gap-2 mb-3">
         <History className="w-4 h-4 text-[#999]" />
         <p className="text-sm font-semibold text-[#0a0a0a]">Activity</p>
-        {!loading && activity.length > 0 && <span className="text-xs text-[#999]">({activity.length})</span>}
+        {!loading && activity.length > 0 && <span className="text-[12.5px] text-[#999]">({activity.length})</span>}
       </div>
 
       {loading && (
-        <p className="flex items-center gap-2 text-xs text-[#999]">
+        <p className="flex items-center gap-2 text-[12.5px] text-[#999]">
           <Loader2 className="w-3.5 h-3.5 animate-spin" /> Loading history…
         </p>
       )}
 
-      {error && <p className="text-xs text-[#f31260]">{error}</p>}
+      {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
 
       {!loading && !error && activity.length === 0 && (
-        <p className="text-xs text-[#999]">Nothing recorded yet. Stage moves, reassignments and edits show up here.</p>
+        <p className="text-[12.5px] text-[#999]">Nothing recorded yet. Stage moves, reassignments and edits show up here.</p>
       )}
 
       {activity.length > 0 && (
@@ -67,14 +67,14 @@ export default function LeadActivityFeed({ leadId }: { leadId: string }) {
                   <Icon className="w-3 h-3 text-[#666]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-[#333] leading-relaxed break-words">{a.summary}</p>
+                  <p className="text-sm text-[#333] leading-relaxed break-words">{a.summary}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <div
                       className={`w-3.5 h-3.5 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
                     >
-                      <span className="text-[6px] font-semibold">{getInitials(actor)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(actor)}</span>
                     </div>
-                    <span className="text-[10px] text-[#bbb]">
+                    <span className="text-[11px] text-[#bbb]">
                       {actor} · {formatWhen(a.createdAt)}
                     </span>
                   </div>

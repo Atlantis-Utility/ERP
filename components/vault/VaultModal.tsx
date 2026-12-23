@@ -59,7 +59,7 @@ export default function VaultModal({
         <div className="flex items-start justify-between px-6 py-5 border-b border-[#eaeaea] shrink-0">
           <div>
             <h2 className="text-base font-semibold text-[#0a0a0a]">{title}</h2>
-            {subtitle && <p className="text-xs text-[#999] mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-[12.5px] text-[#999] mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}

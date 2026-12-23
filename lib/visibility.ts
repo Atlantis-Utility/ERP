@@ -27,6 +27,16 @@ import type { Project } from "./mock-projects";
 // those rows straight from the API. It hides project records; it does not
 // protect them.
 
+/** The parts of a task card that decide who may see it. */
+export interface TaskLike {
+  id?: string;
+  type?: string;
+  assignees?: readonly (string | undefined | null)[];
+  sharedWith?: readonly string[];
+  participants?: readonly string[];
+  createdBy?: string;
+}
+
 export interface Visibility {
   /** Administrators, and bootstrap admins with no employee record. */
   seesAll: boolean;
@@ -36,6 +46,34 @@ export interface Visibility {
   isMine: (names: readonly (string | undefined | null)[]) => boolean;
   /** Owner counts as assigned, not just the team list. */
   ownsProject: (project: Pick<Project, "owner" | "team">) => boolean;
+  /**
+   * Who may see a task. Deliberately does NOT honour `seesAll`.
+   *
+   * Everything else on this page widens for an administrator. Tasks do not:
+   * a personal task is personal, and both administrators here are ordinary
+   * people with their own boards. Matches the RLS in
+   * supabase/migration-task-visibility.sql clause for clause, so the UI
+   * never shows a card the database would refuse, and never hides one it
+   * would allow.
+   */
+  canSeeTask: (card: TaskLike) => boolean;
+  /**
+   * Who may move, edit or delete one. The same list minus `participants`:
+   * being copied on the mail that raised a task is a reason to see it, not
+   * a reason to be able to change it.
+   */
+  canEditTask: (card: TaskLike) => boolean;
+  /**
+   * "Is this mine" — for the personal panels, not the board.
+   *
+   * Narrower than canSeeTask on purpose, and narrow in both directions. It
+   * drops the ticket clause, because a panel headed "Your work" that listed
+   * every ticket in the company would be useless; and it drops
+   * `participants`, because being copied on a mail is awareness, not an
+   * assignment. It also ignores `seesAll`: an administrator's own to-do list
+   * is their own, not everybody's.
+   */
+  isMyTask: (card: TaskLike) => boolean;
 }
 
 export function useVisibility(): Visibility {
@@ -58,6 +96,21 @@ export function useVisibility(): Visibility {
     const matches = (name: string | undefined | null) =>
       Boolean(name && myName && name.trim().toLowerCase() === myName.trim().toLowerCase());
 
+    // A ticket card is everyone's: triage is shared work. Two tests because
+    // there are two kinds - TicketWatcher persists `ticket-<id>` rows that
+    // still carry type "task", while the board builds live `type: "ticket"`
+    // cards from the tickets list.
+    const isTicket = (c: TaskLike) =>
+      c.type === "ticket" || Boolean(c.id && c.id.startsWith("ticket-"));
+
+    const mine = (c: TaskLike) =>
+      (c.assignees ?? []).some(matches) ||
+      Boolean(c.createdBy && accessEmployeeId && c.createdBy === accessEmployeeId) ||
+      (c.sharedWith ?? []).some(matches);
+
+    const copiedIn = (c: TaskLike) =>
+      Boolean(email) && (c.participants ?? []).some((a) => a.trim().toLowerCase() === email);
+
     return {
       seesAll,
       myName,
@@ -65,6 +118,9 @@ export function useVisibility(): Visibility {
       // employee record sees an empty board rather than everything.
       isMine: (names) => seesAll || names.some(matches),
       ownsProject: (project) => seesAll || matches(project.owner) || (project.team ?? []).some(matches),
+      canSeeTask: (c) => isTicket(c) || mine(c) || copiedIn(c),
+      canEditTask: (c) => isTicket(c) || mine(c),
+      isMyTask: (c) => mine(c),
     };
-  }, [seesAll, myName]);
+  }, [seesAll, myName, email, accessEmployeeId]);
 }

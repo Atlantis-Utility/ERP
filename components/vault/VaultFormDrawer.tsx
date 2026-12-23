@@ -85,7 +85,7 @@ function MultiTextField({
         <button
           type="button"
           onClick={() => onChange([...values, ""])}
-          className="flex items-center gap-1.5 text-xs font-medium text-[#666] hover:text-[#0a0a0a] transition-colors"
+          className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#666] hover:text-[#0a0a0a] transition-colors"
         >
           <Plus className="w-3 h-3" />
           Add another
@@ -181,14 +181,14 @@ export default function VaultFormDrawer({ open, onClose, entry, onSave }: Props)
           <button
             onClick={onClose}
             disabled={saving}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
             {saving ? "Saving…" : isEdit ? "Save Changes" : "Add Key"}
           </button>
@@ -196,7 +196,7 @@ export default function VaultFormDrawer({ open, onClose, entry, onSave }: Props)
       }
     >
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Key</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">Key</p>
 
         <FormField label="Key Name" required error={errors.name} hint="e.g. AWS Root Account, Office Front Door">
           <input
@@ -278,7 +278,7 @@ export default function VaultFormDrawer({ open, onClose, entry, onSave }: Props)
                 type="button"
                 onClick={() => { set("password", generateStrongPassword()); setShowPassword(true); }}
                 data-tip="Generate a strong password"
-                className="shrink-0 flex items-center gap-1.5 border border-[#eaeaea] rounded-lg px-3 text-xs font-medium text-[#444] hover:bg-[#fafafa] transition-colors"
+                className="shrink-0 flex items-center gap-1.5 border border-[#eaeaea] rounded-lg px-3 text-[12.5px] font-medium text-[#444] hover:bg-[#fafafa] transition-colors"
               >
                 <Wand2 className="w-3.5 h-3.5" />
                 Generate
@@ -294,7 +294,7 @@ export default function VaultFormDrawer({ open, onClose, entry, onSave }: Props)
                     />
                   ))}
                 </div>
-                <p className="text-[10px] text-[#999] mt-1">{strength.label}</p>
+                <p className="text-[11px] text-[#999] mt-1">{strength.label}</p>
               </div>
             )}
           </FormField>
@@ -321,7 +321,7 @@ export default function VaultFormDrawer({ open, onClose, entry, onSave }: Props)
           </FormField>
         </div>
 
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest pt-2">Links & Contact</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest pt-2">Links & Contact</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <MultiTextField

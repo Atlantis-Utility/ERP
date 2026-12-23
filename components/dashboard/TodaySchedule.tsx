@@ -158,7 +158,7 @@ export default function TodaySchedule({ cards }: { cards: KanbanCard[] }) {
               }`}
             >
               <span className="text-sm font-semibold">{d.getDate()}</span>
-              <span className="text-[9px] uppercase tracking-wide">
+              <span className="text-[11px] uppercase tracking-wide">
                 {d.toLocaleDateString("en-US", { weekday: "short" })}
               </span>
               {/* A day with something on it, so the week reads at a glance
@@ -180,7 +180,7 @@ export default function TodaySchedule({ cards }: { cards: KanbanCard[] }) {
             {/* "Nothing today" and "your calendar isn't connected" are
                 different answers, and the second one is actionable. */}
             {!connected && (
-              <Link href="/calendar" className="text-xs text-[#0070f3] hover:underline">
+              <Link href="/calendar" className="text-[12.5px] text-[#0070f3] hover:underline">
                 Connect your Outlook calendar
               </Link>
             )}
@@ -201,13 +201,13 @@ export default function TodaySchedule({ cards }: { cards: KanbanCard[] }) {
               </div>
               <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                 {m.timeLabel && (
-                  <p className="text-xs text-[#999] flex items-center gap-1">
+                  <p className="text-[12.5px] text-[#999] flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {m.timeLabel}
                   </p>
                 )}
                 {m.location && (
-                  <p className="text-xs text-[#999] flex items-center gap-1 min-w-0">
+                  <p className="text-[12.5px] text-[#999] flex items-center gap-1 min-w-0">
                     <MapPin className="w-3 h-3 shrink-0" />
                     <span className="truncate max-w-40">{m.location}</span>
                   </p>
@@ -217,7 +217,7 @@ export default function TodaySchedule({ cards }: { cards: KanbanCard[] }) {
                     href={m.joinUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs text-[#0070f3] hover:underline"
+                    className="text-[12.5px] text-[#0070f3] hover:underline"
                   >
                     Join
                   </a>

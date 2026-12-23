@@ -17,7 +17,7 @@ import type { KanbanCard } from "@/components/tasks/AddTaskDrawer";
  * nothing about tasks.
  */
 export default function MyWork({ tickets: withTickets, tasks: withTasks }: { tickets: boolean; tasks: boolean }) {
-  const { isMine, seesAll } = useVisibility();
+  const { isMine, seesAll, isMyTask } = useVisibility();
   const { tickets } = useUnifiedTickets();
   const [cards, setCards] = useState<KanbanCard[]>([]);
 
@@ -31,7 +31,7 @@ export default function MyWork({ tickets: withTickets, tasks: withTasks }: { tic
   const myTickets = withTickets ? tickets.filter((t) => isMine([t.assigneeName])) : [];
   const openTickets = myTickets.filter((t) => t.status === "open" || t.status === "in-progress");
   const myTasks = withTasks
-    ? cards.filter((c) => c.type !== "project" && c.column !== "done" && isMine(c.assignees))
+    ? cards.filter((c) => c.type !== "project" && c.column !== "done" && isMyTask(c))
     : [];
 
   // Soonest first, and anything with no date last: a list of work is read
@@ -45,87 +45,85 @@ export default function MyWork({ tickets: withTickets, tasks: withTasks }: { tic
 
   const nothing = (withTickets ? openTickets.length : 0) + (withTasks ? myTasks.length : 0) === 0;
 
+  const due = (c: KanbanCard) => {
+    if (c.dueDateTbd || !c.dueDate) return { label: "No date", badge: "badge-neutral" };
+    const today = new Date().toISOString().slice(0, 10);
+    if (c.dueDate < today) return { label: "Overdue", badge: "badge-rose" };
+    if (c.dueDate === today) return { label: "Today", badge: "badge-amber" };
+    return {
+      label: new Date(`${c.dueDate}T12:00`).toLocaleDateString([], { month: "short", day: "numeric" }),
+      badge: "badge-neutral",
+    };
+  };
+
   return (
     <div className="h-full flex flex-col">
-      <div className="grid grid-cols-2 gap-px bg-[#f4f4f4] border-b border-[#f4f4f4] shrink-0">
+      <div className="grid grid-cols-2 divide-x divide-line-soft border-b border-line-soft shrink-0">
         {withTickets && (
-          <Link href="/tickets" className="bg-white px-5 py-4 hover:bg-[#fafafa] transition-colors">
-            <p className="text-xl font-bold tabular-nums leading-none text-[#0a0a0a]">{openTickets.length}</p>
-            <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">
-              {seesAll ? "Open tickets" : "My open tickets"}
-            </p>
+          <Link href="/tickets" className="px-5 py-3.5 hover:bg-surface-2 transition-colors">
+            <p className="font-display text-[22px] font-bold tabular-nums leading-none text-fg">{openTickets.length}</p>
+            <p className="text-[12px] font-medium text-fg-muted mt-1.5">{seesAll ? "Open tickets" : "My open tickets"}</p>
           </Link>
         )}
         {withTasks && (
-          <Link href="/tasks" className="bg-white px-5 py-4 hover:bg-[#fafafa] transition-colors">
-            <p className="text-xl font-bold tabular-nums leading-none text-[#0a0a0a]">{myTasks.length}</p>
-            <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">
-              {seesAll ? "Open tasks" : "My open tasks"}
-            </p>
+          <Link href="/tasks" className="px-5 py-3.5 hover:bg-surface-2 transition-colors">
+            <p className="font-display text-[22px] font-bold tabular-nums leading-none text-fg">{myTasks.length}</p>
+            <p className="text-[12px] font-medium text-fg-muted mt-1.5">{seesAll ? "Open tasks" : "My open tasks"}</p>
           </Link>
         )}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-4">
-        {nothing ? (
-          <div className="text-center py-8">
-            <CheckSquare className="w-5 h-5 text-[#ddd] mx-auto mb-2" />
-            <p className="text-sm font-medium text-[#0a0a0a] mb-0.5">Nothing assigned to you</p>
-            <p className="text-xs text-[#999]">Tickets and tasks with your name on them show up here.</p>
-          </div>
-        ) : (
-          <>
-            {nextTickets.length > 0 && (
-              <div>
-                <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">Tickets</p>
-                <div className="space-y-1">
-                  {nextTickets.map((t) => (
-                    <Link
-                      key={t.id}
-                      href={`/tickets/${t.id}`}
-                      className="flex items-center gap-2 px-2 py-1.5 -mx-2 rounded-lg hover:bg-[#fafafa] transition-colors"
-                    >
-                      <TicketCheck className="w-3.5 h-3.5 text-[#bbb] shrink-0" />
-                      <span className="flex-1 min-w-0 text-[12px] text-[#0a0a0a] truncate">{t.subject}</span>
-                      <span className="text-[10px] font-medium text-[#999] shrink-0 capitalize">
-                        {t.status.replace("-", " ")}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+      {nothing ? (
+        <div className="px-5 py-10 text-center">
+          <span className="w-10 h-10 rounded-full bg-surface-3 text-fg-muted flex items-center justify-center mx-auto mb-2.5">
+            <CheckSquare className="w-4.5 h-4.5" />
+          </span>
+          <p className="text-sm font-medium text-fg-muted">Nothing assigned to you</p>
+        </div>
+      ) : (
+        <ul className="flex-1 min-h-0 overflow-y-auto divide-y divide-line-soft">
+          {nextTickets.map((t) => (
+            <li key={`ticket-${t.id}`}>
+              <Link href={`/tickets/${t.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-surface-2 transition-colors">
+                <span className="w-9 h-9 rounded-full bg-tint-blue text-ink-blue flex items-center justify-center shrink-0">
+                  <TicketCheck className="w-4 h-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-fg truncate">{t.subject}</span>
+                  <span className="block text-[12.5px] text-fg-muted truncate">
+                    {t.fromName || t.from || "Ticket"}
+                  </span>
+                </span>
+                <span className="badge badge-neutral shrink-0 capitalize">{t.status.replace("-", " ")}</span>
+              </Link>
+            </li>
+          ))}
+          {nextTasks.map((c) => {
+            const d = due(c);
+            return (
+              <li key={`task-${c.id}`}>
+                <Link
+                  href={`/tasks?task=${encodeURIComponent(c.id)}`}
+                  className="flex items-center gap-3 px-5 py-3 hover:bg-surface-2 transition-colors"
+                >
+                  <span className="w-9 h-9 rounded-full bg-tint-green text-ink-green flex items-center justify-center shrink-0">
+                    <CheckSquare className="w-4 h-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-fg truncate">{c.title}</span>
+                    <span className="block text-[12.5px] text-fg-muted truncate capitalize">Task · {c.column.replace("-", " ")}</span>
+                  </span>
+                  <span className={`badge ${d.badge} shrink-0`}>{d.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-            {nextTasks.length > 0 && (
-              <div>
-                <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">Tasks</p>
-                <div className="space-y-1">
-                  {nextTasks.map((c) => (
-                    <Link
-                      key={c.id}
-                      href={`/tasks?task=${encodeURIComponent(c.id)}`}
-                      className="flex items-center gap-2 px-2 py-1.5 -mx-2 rounded-lg hover:bg-[#fafafa] transition-colors"
-                    >
-                      <CheckSquare className="w-3.5 h-3.5 text-[#bbb] shrink-0" />
-                      <span className="flex-1 min-w-0 text-[12px] text-[#0a0a0a] truncate">{c.title}</span>
-                      <span className="text-[10px] tabular-nums text-[#999] shrink-0">
-                        {c.dueDateTbd || !c.dueDate ? "No date" : c.dueDate}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </div>
-
-      <div className="px-5 py-3 border-t border-[#f4f4f4] shrink-0">
-        <Link
-          href={withTickets ? "/tickets" : "/tasks"}
-          className="flex items-center gap-1 text-xs text-[#666] hover:text-[#0a0a0a] transition-colors font-medium"
-        >
-          {withTickets ? "Open tickets" : "Open tasks"} <ArrowRight className="w-3 h-3" />
+      <div className="px-3 py-2 border-t border-line-soft shrink-0">
+        <Link href={withTickets ? "/tickets" : "/tasks"} className="btn btn-plain btn-sm">
+          {withTickets ? "All tickets" : "All tasks"} <ArrowRight />
         </Link>
       </div>
     </div>

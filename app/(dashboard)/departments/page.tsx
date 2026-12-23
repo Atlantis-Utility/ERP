@@ -77,9 +77,9 @@ export default function DepartmentsPage() {
       />
 
       {/* Domain selector */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-4 mb-5 flex flex-wrap items-end gap-3">
+      <div className="card p-4 mb-5 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 w-45">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
           <Select
             value={domain}
             onChange={setDomain}
@@ -90,7 +90,7 @@ export default function DepartmentsPage() {
         <button
           onClick={load}
           disabled={!domain || state === "loading"}
-          className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+          className="btn btn-secondary btn-sm"
         >
           <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
           Load
@@ -99,7 +99,7 @@ export default function DepartmentsPage() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Building2 className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -107,12 +107,12 @@ export default function DepartmentsPage() {
             {state === "ok" ? departments.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Departments</p>
-          <p className="text-xs text-[#999]">Directory entries</p>
+          <p className="text-[12.5px] text-[#999]">Directory entries</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">All Departments</p>
         </div>
@@ -135,7 +135,7 @@ export default function DepartmentsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -143,8 +143,8 @@ export default function DepartmentsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -160,11 +160,11 @@ export default function DepartmentsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Extension / User</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">First Name</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Last Name</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Directory Listed</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Dir ANC</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Extension / User</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">First Name</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Last Name</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Directory Listed</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Dir ANC</th>
                 </tr>
               </thead>
               <tbody>
@@ -182,7 +182,7 @@ export default function DepartmentsPage() {
                     <td className="px-4 py-3 text-sm text-[#666]">{d.last_name || "-"}</td>
                     <td className="px-4 py-3">
                       {d.dir_list ? (
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#e8fdf0] text-[#17c964]">{d.dir_list}</span>
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#e8fdf0] text-[#17c964]">{d.dir_list}</span>
                       ) : (
                         <span className="text-sm text-[#999]">-</span>
                       )}

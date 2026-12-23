@@ -219,11 +219,11 @@ export default function ReceivablesPanel({
     "text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors bg-white text-[#0a0a0a]";
 
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl mb-6">
+    <div className="card mb-6">
       <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
         <div>
           <p className="text-sm font-semibold text-[#0a0a0a]">Receivables</p>
-          <p className="text-xs text-[#999] mt-0.5">
+          <p className="text-[12.5px] text-[#999] mt-0.5">
             Outstanding invoices, aged from their due date
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function ReceivablesPanel({
                     on ? "ring-2 ring-[#0070f3]" : "hover:shadow-sm"
                   }`}
                 >
-                  <div className="text-[10px] font-semibold uppercase tracking-wider opacity-80">{b.label}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider opacity-80">{b.label}</div>
                   <div className="text-lg font-semibold mt-1 leading-none">{usd(b.amount)}</div>
                   <div className="text-[11px] opacity-80 mt-1">
                     {b.count} invoice{b.count === 1 ? "" : "s"}
@@ -289,7 +289,7 @@ export default function ReceivablesPanel({
               different things: the cards count invoices, the table counts
               customers by their oldest unpaid. A customer with an old bill
               and a recent one is in two cards and one row. */}
-          <p className="text-xs text-[#999] mb-3">
+          <p className="text-[12.5px] text-[#999] mb-3">
             Click a card to see those customers. Cards count invoices; the table counts
             customers, by the age of their oldest unpaid invoice — so a customer with an old
             bill and a recent one is in two cards and one row.
@@ -327,7 +327,7 @@ export default function ReceivablesPanel({
             {filtered && (
               <button
                 onClick={() => { setAge("overdue"); setStatus("all"); setSearch(""); }}
-                className="text-xs text-[#0070f3] hover:underline px-1"
+                className="text-[12.5px] text-[#0070f3] hover:underline px-1"
               >
                 Clear
               </button>
@@ -349,7 +349,7 @@ export default function ReceivablesPanel({
                   onClick={() =>
                     setOpen(allOpen ? new Set() : new Set(shown.map((a) => a.customerId)))
                   }
-                  className="text-xs text-[#0070f3] hover:underline"
+                  className="text-[12.5px] text-[#0070f3] hover:underline"
                 >
                   {allOpen ? "Collapse all" : "Expand all"}
                 </button>
@@ -361,7 +361,7 @@ export default function ReceivablesPanel({
                       {["Customer", "Status", "Invoices", "Owed", "Oldest unpaid"].map((h, i) => (
                         <th
                           key={h}
-                          className={`px-3 py-2 text-[10px] font-semibold uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
+                          className={`px-3 py-2 text-[11px] font-semibold uppercase tracking-wider ${i >= 2 ? "text-right" : "text-left"}`}
                         >
                           <button
                             onClick={() => sortOn(h)}
@@ -405,7 +405,7 @@ export default function ReceivablesPanel({
                                 </Link>
                               </div>
                             </td>
-                            <td className="px-3 py-2 text-xs text-[#666]">
+                            <td className="px-3 py-2 text-sm text-[#666]">
                               {statusOf.get(a.customerId) ?? "—"}
                             </td>
                             {/* Two or more unpaid months is the thing worth
@@ -414,7 +414,7 @@ export default function ReceivablesPanel({
                               <span
                                 className={
                                   a.unpaid.length > 1
-                                    ? "inline-block px-2 py-0.5 rounded bg-[#fef2f2] text-[#b91c1c] text-xs font-semibold"
+                                    ? "inline-block px-2 py-0.5 rounded bg-[#fef2f2] text-[#b91c1c] text-[12.5px] font-semibold"
                                     : "text-[#666]"
                                 }
                               >
@@ -444,13 +444,13 @@ export default function ReceivablesPanel({
                           {expanded && (
                             <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
                               <td colSpan={5} className="px-3 py-3">
-                                <table className="w-full min-w-[520px] text-xs">
+                                <table className="w-full min-w-[520px] text-[12.5px]">
                                   <thead>
                                     <tr>
                                       {["Invoice", "Raised", "Period", "Due", "Outstanding", "Status"].map((h, i) => (
                                         <th
                                           key={h}
-                                          className={`pb-1.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
+                                          className={`pb-1.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider ${i >= 4 ? "text-right" : "text-left"}`}
                                         >
                                           {h}
                                         </th>

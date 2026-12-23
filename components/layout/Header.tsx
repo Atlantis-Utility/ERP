@@ -13,9 +13,9 @@ export default function Header({ title, subtitle, actions, compact, className }:
   return (
     <div className={`flex flex-wrap items-start justify-between gap-3 ${margin}`}>
       <div className="min-w-0">
-        <h1 className="text-xl md:text-2xl font-semibold tracking-tight text-[#0a0a0a]">{title}</h1>
+        <h1 className="font-display text-xl md:text-[26px] font-bold tracking-[-0.02em] text-fg">{title}</h1>
         {subtitle && (
-          <p className="text-sm text-[#666] mt-1">{subtitle}</p>
+          <p className="text-[13px] text-fg-muted mt-1">{subtitle}</p>
         )}
       </div>
       {actions && (

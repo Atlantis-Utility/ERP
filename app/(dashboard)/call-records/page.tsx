@@ -31,14 +31,14 @@ function formatTime(ms: number) {
 function Outcome({ call }: { call: CallRecord }) {
   if (call.voicemail) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#fff7e6] px-2 py-0.5 text-[10px] font-medium text-[#92400e]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#fff7e6] px-2 py-0.5 text-[11px] font-medium text-[#92400e]">
         <Voicemail className="w-3 h-3" /> Voicemail
       </span>
     );
   }
   if (call.missed) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#fef2f2] px-2 py-0.5 text-[10px] font-medium text-[#b91c1c]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#fef2f2] px-2 py-0.5 text-[11px] font-medium text-[#b91c1c]">
         <PhoneMissed className="w-3 h-3" /> Missed
       </span>
     );
@@ -49,20 +49,20 @@ function Outcome({ call }: { call: CallRecord }) {
 function DirectionChip({ direction }: { direction: CallDirection }) {
   if (direction === "inbound") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#f0fdf4] px-2 py-0.5 text-[10px] font-medium text-[#15803d]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#f0fdf4] px-2 py-0.5 text-[11px] font-medium text-[#15803d]">
         <PhoneIncoming className="w-3 h-3" /> In
       </span>
     );
   }
   if (direction === "outbound") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#eff6ff] px-2 py-0.5 text-[10px] font-medium text-[#0070f3]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#eff6ff] px-2 py-0.5 text-[11px] font-medium text-[#0070f3]">
         <PhoneOutgoing className="w-3 h-3" /> Out
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f5] px-2 py-0.5 text-[10px] font-medium text-[#666]">
+    <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f5f5] px-2 py-0.5 text-[11px] font-medium text-[#666]">
       <ArrowLeftRight className="w-3 h-3" /> Internal
     </span>
   );
@@ -72,11 +72,11 @@ function Kpi({ icon, value, label, hint, tone }: {
   icon: React.ReactNode; value: string | number; label: string; hint: string; tone?: string;
 }) {
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+    <div className="card p-5">
       <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">{icon}</div>
       <p className="text-3xl font-semibold text-[#0a0a0a] leading-none mb-1">{value}</p>
       <p className="text-sm text-[#666] mb-1">{label}</p>
-      <p className={`text-xs ${tone ?? "text-[#999]"}`}>{hint}</p>
+      <p className={`text-[12.5px] ${tone ?? "text-[#999]"}`}>{hint}</p>
     </div>
   );
 }
@@ -225,14 +225,14 @@ export default function CallRecordsPage() {
         />
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-[#eaeaea]">
           <div className="flex flex-wrap items-center gap-1.5">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
                 onClick={() => setFilter(f.key)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                className={`rounded-full px-3 py-1 text-[12.5px] font-medium transition-colors ${
                   filter === f.key
                     ? "bg-[#0a0a0a] text-white"
                     : "bg-[#fafafa] text-[#666] hover:bg-[#f0f0f0]"
@@ -263,7 +263,7 @@ export default function CallRecordsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">RingLogix isn&apos;t configured</p>
-            <p className="text-xs text-[#999]">The API credentials are missing from this environment.</p>
+            <p className="text-[12.5px] text-[#999]">The API credentials are missing from this environment.</p>
           </div>
         )}
 
@@ -271,7 +271,7 @@ export default function CallRecordsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">RingLogix won&apos;t let us read this</p>
-            <p className="text-xs text-[#999] max-w-md mx-auto">{error}</p>
+            <p className="text-[12.5px] text-[#999] max-w-md mx-auto">{error}</p>
           </div>
         )}
 
@@ -279,8 +279,8 @@ export default function CallRecordsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load()} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load()} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -298,7 +298,7 @@ export default function CallRecordsPage() {
               <thead>
                 <tr className="border-b border-[#eaeaea]">
                   {["Time", "", "Who", "Customer", "Ext", "Duration", "Outcome"].map((h, i) => (
-                    <th key={i} className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">{h}</th>
+                    <th key={i} className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -307,13 +307,13 @@ export default function CallRecordsPage() {
                   const other = counterparty(c);
                   return (
                     <tr key={c.id} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors">
-                      <td className="px-5 py-3 text-xs text-[#666] whitespace-nowrap">{formatTime(c.startedAt)}</td>
+                      <td className="px-5 py-3 text-sm text-[#666] whitespace-nowrap">{formatTime(c.startedAt)}</td>
                       <td className="px-5 py-3"><DirectionChip direction={c.direction} /></td>
                       <td className="px-5 py-3">
                         <p className="text-sm font-mono text-[#0a0a0a]">
                           {formatPhone(other.number) || other.number || "-"}
                         </p>
-                        {other.name && <p className="text-[10px] text-[#999]">{other.name}</p>}
+                        {other.name && <p className="text-[11px] text-[#999]">{other.name}</p>}
                       </td>
                       <td className="px-5 py-3 text-sm text-[#666]">{names[c.domain] ?? c.domain ?? "-"}</td>
                       <td className="px-5 py-3 text-sm text-[#666]">{c.extension || "-"}</td>

@@ -69,7 +69,7 @@ export default function Avatar({
   size?: "sm" | "md" | "lg";
 }) {
   const dimensions =
-    size === "sm" ? "w-6 h-6 text-[9px]"
+    size === "sm" ? "w-6 h-6 text-[11px]"
     : size === "lg" ? "w-12 h-12 text-base"
     : "w-8 h-8 text-[11px]";
   const colours = tone === "mono" ? "bg-[#f5f5f5] text-[#666]" : colourFor(name);

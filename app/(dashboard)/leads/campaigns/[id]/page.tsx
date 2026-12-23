@@ -780,10 +780,10 @@ export default function CampaignSheetPage() {
     return (
       <div>
         <Header title="Campaign" subtitle="Not available" />
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-12 text-center">
+        <div className="card p-12 text-center">
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">This campaign isn&apos;t available</p>
-          <p className="text-xs text-[#999] mb-4">It may have been deleted, or you may not have been added to it.</p>
-          <Link href="/leads" className="text-xs text-[#0070f3] hover:underline">
+          <p className="text-[12.5px] text-[#999] mb-4">It may have been deleted, or you may not have been added to it.</p>
+          <Link href="/leads" className="text-[12.5px] text-[#0070f3] hover:underline">
             Back to Leads
           </Link>
         </div>
@@ -838,7 +838,7 @@ export default function CampaignSheetPage() {
                 <button
                   onClick={renumber}
                   disabled={busy || total === 0}
-                  className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#444] px-3 py-2 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                  className="btn btn-secondary btn-sm"
                   data-tip="Close gaps in the No. column"
                 >
                   <ListOrdered className="w-3.5 h-3.5" />
@@ -866,7 +866,7 @@ export default function CampaignSheetPage() {
             {canEdit && (
               <button
                 onClick={() => setShowAddLeads(true)}
-                className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-[13px] font-medium px-3.5 py-2 rounded-md hover:bg-[#333] transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 <Plus className="w-4 h-4" /> Add leads
               </button>
@@ -905,13 +905,13 @@ export default function CampaignSheetPage() {
           ].map((s) => (
             <div key={s.label} className="bg-white px-4 py-3">
               <p className="text-xl font-bold tabular-nums leading-none text-[#0a0a0a]">{s.value.toLocaleString()}</p>
-              <p className="text-[10px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{s.label}</p>
+              <p className="text-[11px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{s.label}</p>
             </div>
           ))}
         </div>
       )}
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[#eaeaea]">
           {/* Search anchored left, filters anchored right, with the spacer
@@ -964,7 +964,7 @@ export default function CampaignSheetPage() {
                 <button
                   onClick={selectAllMatching}
                   disabled={busy}
-                  className="text-xs font-medium border border-[#eaeaea] bg-white text-[#0070f3] px-3 py-1.5 rounded-md hover:bg-[#f5faff] transition-colors disabled:opacity-50"
+                  className="btn btn-secondary btn-sm text-[#0070f3] hover:bg-[#f5faff]"
                 >
                   Select all {total.toLocaleString()}
                 </button>
@@ -972,7 +972,7 @@ export default function CampaignSheetPage() {
               <button
                 onClick={deleteSelected}
                 disabled={busy}
-                className="flex items-center gap-1.5 text-xs font-medium border border-[#eaeaea] bg-white text-[#f31260] px-3 py-1.5 rounded-md hover:bg-[#fff0f3] transition-colors disabled:opacity-50"
+                className="btn btn-secondary btn-sm text-[#f31260] hover:bg-[#fff0f3]"
               >
                 <Trash2 className="w-3.5 h-3.5" /> Remove {selected.size}
               </button>
@@ -995,7 +995,7 @@ export default function CampaignSheetPage() {
             <button
               onClick={goToLastEdit}
               data-tip={`Go to row ${lastEdit.rowNo} on page ${lastEdit.page + 1} - ${lastEdit.mine ? "your last edit" : `last touched by ${lastEdit.byName ?? "somebody"}`}, ${formatDate(lastEdit.updatedAt)}`}
-              className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md border border-[#eaeaea] text-[#0070f3] hover:bg-[#fafafa] transition-colors"
+              className="flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 rounded-md border border-[#eaeaea] text-[#0070f3] hover:bg-[#fafafa] transition-colors"
             >
               <History className="w-3.5 h-3.5" />
               <span className="hidden md:inline">{lastEdit.mine ? "Where I left off" : "Last worked on"}</span>
@@ -1005,7 +1005,7 @@ export default function CampaignSheetPage() {
 
           <button
             onClick={() => applyFilters({ uncalled: !filters.uncalled })}
-            className={`text-xs font-medium px-3 py-1.5 rounded-md border transition-colors ${
+            className={`text-[12.5px] font-medium px-3 py-1.5 rounded-md border transition-colors ${
               filters.uncalled
                 ? "border-[#0a0a0a] bg-[#fafafa] text-[#0a0a0a]"
                 : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -1083,7 +1083,7 @@ export default function CampaignSheetPage() {
         {isCurrent && total === 0 && (
           <div className="p-12 text-center">
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Nothing on this sheet yet</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               {canEdit
                 ? "Add leads by filter, or select leads on the Leads tab and add them here."
                 : "An administrator will add leads to this campaign."}
@@ -1136,13 +1136,13 @@ export default function CampaignSheetPage() {
                   )}
                   <th
                     style={{ left: pins.no }}
-                    className="sticky z-30 bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider"
+                    className="sticky z-30 bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider"
                   >
                     {columnDefs[0].label}
                   </th>
                   <th
                     style={{ left: pins.company }}
-                    className={`sticky z-30 ${PIN_EDGE} bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider`}
+                    className={`sticky z-30 ${PIN_EDGE} bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider`}
                   >
                     {columnDefs[1].label}
                   </th>
@@ -1155,7 +1155,7 @@ export default function CampaignSheetPage() {
                       // Problem" is wider than any sane column. The full text
                       // is on hover.
                       data-tip={col.label}
-                      className="bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider truncate"
+                      className="bg-[#fafafa] border-r border-b border-[#eaeaea] px-2 h-9 text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider truncate"
                     >
                       {col.label}
                     </th>
@@ -1268,7 +1268,7 @@ export default function CampaignSheetPage() {
                           {rowHasPending(row) && (
                             <span
                               data-tip="Waiting on an administrator"
-                              className="shrink-0 text-[9px] font-semibold uppercase tracking-wide text-[#946c00] bg-[#fefce8] border border-[#f7e6a8] rounded px-1 py-0.5"
+                              className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#946c00] bg-[#fefce8] border border-[#f7e6a8] rounded px-1 py-0.5"
                             >
                               Updated
                             </span>
@@ -1567,7 +1567,7 @@ export default function CampaignSheetPage() {
         {/* Paging */}
         {total > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-[#eaeaea]">
-            <p className="text-xs text-[#999] tabular-nums">
+            <p className="text-[12.5px] text-[#999] tabular-nums">
               {(page * PAGE_SIZE + 1).toLocaleString()}–{Math.min((page + 1) * PAGE_SIZE, total).toLocaleString()} of{" "}
               {total.toLocaleString()}
               {canEdit && <span className="hidden sm:inline"> · changes save as you go</span>}
@@ -1579,11 +1579,11 @@ export default function CampaignSheetPage() {
                   setEdits({});
                 }}
                 disabled={page === 0 || loading}
-                className="flex items-center gap-1 text-xs font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                className="flex items-center gap-1 text-[12.5px] font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-40"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> Prev
               </button>
-              <span className="text-xs text-[#666] tabular-nums px-1">
+              <span className="text-sm text-[#666] tabular-nums px-1">
                 {(page + 1).toLocaleString()} / {pageCount.toLocaleString()}
               </span>
               <button
@@ -1592,7 +1592,7 @@ export default function CampaignSheetPage() {
                   setEdits({});
                 }}
                 disabled={page >= pageCount - 1 || loading}
-                className="flex items-center gap-1 text-xs font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-40"
+                className="flex items-center gap-1 text-[12.5px] font-medium border border-[#eaeaea] bg-white text-[#444] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-40"
               >
                 Next <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -1624,7 +1624,7 @@ export default function CampaignSheetPage() {
             className="absolute w-48 bg-white border border-[#eaeaea] rounded-lg shadow-xl py-1"
             onClick={(e) => e.stopPropagation()}
           >
-            <p className="px-3 py-1 text-[10px] font-semibold text-[#bbb] uppercase tracking-wider truncate">
+            <p className="px-3 py-1 text-[11px] font-semibold text-[#bbb] uppercase tracking-wider truncate">
               {paint.key === ROW_COLOR_KEY ? "Whole row" : (columnDefs.find((c) => c.key === paint.key)?.label ?? "Cell")}
             </p>
             {palette.length === 0 && !newColor && (
@@ -1656,7 +1656,7 @@ export default function CampaignSheetPage() {
               <div className="px-3 pt-2 pb-2.5 border-t border-[#f5f5f5] mt-1">
                 {unusedPresets.length > 0 && (
                   <>
-                    <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-1">Ready-made</p>
+                    <p className="text-[11px] font-semibold text-[#bbb] uppercase tracking-wider mb-1">Ready-made</p>
                     <div className="flex flex-wrap gap-1 mb-2.5">
                       {unusedPresets.map((preset) => (
                         <button
@@ -1669,7 +1669,7 @@ export default function CampaignSheetPage() {
                         </button>
                       ))}
                     </div>
-                    <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-1">Or your own</p>
+                    <p className="text-[11px] font-semibold text-[#bbb] uppercase tracking-wider mb-1">Or your own</p>
                   </>
                 )}
                 <div className="flex items-center gap-1 mb-2">

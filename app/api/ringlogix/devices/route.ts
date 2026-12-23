@@ -3,6 +3,7 @@ import { getDevices, getDeviceInventory, isConfigured } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import { denyUnlessEmployee } from "@/lib/ringlogix-guard";
 import { runFresh, wantsFresh } from "@/lib/ringlogix-fresh";
+import { mirrored, mirroredJson } from "@/lib/ringlogix-mirrored";
 
 /** `sip:109@285142` -> `109`. Empty for the `sip:@domain` placeholder rows. */
 function extensionOf(uri: unknown): string {
@@ -36,13 +37,20 @@ export async function GET(req: NextRequest) {
 
   try {
     if (domain) {
-      const data = await runFresh(fresh, () => getDevices(domain));
-      return NextResponse.json(data);
+      const r = await mirrored("devices", domain, () => runFresh(true, () => getDevices(domain)), { fresh });
+      return mirroredJson(r);
     }
 
-    const inventory = (await runFresh(fresh, () => getDeviceInventory())) as
-      | Array<Record<string, unknown>>
-      | null;
+    // Deliberately the same key the /device-inventory route writes: it is the
+    // same call with the same arguments, so one saved copy answers both and
+    // the fleet-wide inventory is fetched once per half hour, not twice.
+    const inv = await mirrored<Array<Record<string, unknown>> | null>(
+      "device-inventory",
+      "",
+      () => runFresh(true, () => getDeviceInventory()) as Promise<Array<Record<string, unknown>> | null>,
+      { fresh },
+    );
+    const inventory = inv.data;
 
     const rows = (inventory ?? []).map((d) => ({
       // The MAC is the device's identity in the inventory; `device` is what
@@ -61,7 +69,10 @@ export async function GET(req: NextRequest) {
       territory: String(d.territory ?? ""),
     }));
 
-    return NextResponse.json(rows);
+    // The rows are mapped on the way out rather than saved mapped, so a change
+    // to the shape above takes effect on the next page load instead of waiting
+    // for the copy to be refreshed.
+    return mirroredJson({ ...inv, data: rows });
   } catch (err) {
     return ringlogixFailure(err);
   }

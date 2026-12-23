@@ -261,10 +261,10 @@ export default function GlobalSearch({ allowedHrefs }: { allowedHrefs?: string[]
           aria-hidden
           className="hidden lg:flex items-center justify-center gap-1 whitespace-nowrap absolute right-2 top-1/2 -translate-y-1/2 h-5 px-1.5 rounded-md border border-[#eaeaea] bg-white text-[#999] font-sans leading-none select-none pointer-events-none"
         >
-          <span className={isMac ? "text-[13px]" : "text-[10px] font-medium"}>
+          <span className={isMac ? "text-[13px]" : "text-[11px] font-medium"}>
             {isMac ? "⌘" : "Ctrl"}
           </span>
-          <span className="text-[10px] font-medium">K</span>
+          <span className="text-[11px] font-medium">K</span>
         </kbd>
       </div>
 
@@ -281,7 +281,7 @@ export default function GlobalSearch({ allowedHrefs }: { allowedHrefs?: string[]
                 return (
                   <div key={item.key}>
                     {showHeader && (
-                      <p className="px-4 pt-2.5 pb-1 text-[10px] font-semibold text-[#999] uppercase tracking-widest">
+                      <p className="px-4 pt-2.5 pb-1 text-[11px] font-semibold text-[#999] uppercase tracking-widest">
                         {item.group}
                       </p>
                     )}
@@ -296,7 +296,7 @@ export default function GlobalSearch({ allowedHrefs }: { allowedHrefs?: string[]
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium text-[#0a0a0a] truncate">{item.label}</span>
                         {item.sublabel && (
-                          <span className="block text-xs text-[#999] truncate">{item.sublabel}</span>
+                          <span className="block text-[12.5px] text-[#999] truncate">{item.sublabel}</span>
                         )}
                       </span>
                     </button>

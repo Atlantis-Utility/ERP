@@ -174,7 +174,7 @@ export default function VoicemailPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <VoicemailIcon className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -182,9 +182,9 @@ export default function VoicemailPage() {
             {state === "ok" ? rows.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Messages</p>
-          <p className="text-xs text-[#999]">Everything still in the mailboxes</p>
+          <p className="text-[12.5px] text-[#999]">Everything still in the mailboxes</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Clock className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -192,9 +192,9 @@ export default function VoicemailPage() {
             {state === "ok" ? formatLength(totalSeconds) : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Audio</p>
-          <p className="text-xs text-[#999]">Across every message</p>
+          <p className="text-[12.5px] text-[#999]">Across every message</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Inbox className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -202,11 +202,11 @@ export default function VoicemailPage() {
             {state === "ok" ? mailboxCount : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Mailboxes With Messages</p>
-          <p className="text-xs text-[#999]">{state === "ok" ? `${asked} asked` : "-"}</p>
+          <p className="text-[12.5px] text-[#999]">{state === "ok" ? `${asked} asked` : "-"}</p>
         </div>
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <select
             value={domain}
@@ -235,7 +235,7 @@ export default function VoicemailPage() {
           <div className="p-12 text-center">
             <RefreshCw className="w-6 h-6 animate-spin text-[#999] mx-auto mb-3" />
             <p className="text-sm text-[#666]">Checking each mailbox…</p>
-            <p className="text-xs text-[#999] mt-1">
+            <p className="text-[12.5px] text-[#999] mt-1">
               Voicemail is read one extension at a time, so this takes a moment.
             </p>
           </div>
@@ -245,7 +245,7 @@ export default function VoicemailPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">RingLogix isn&apos;t configured</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               Set <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID</code> and the rest in the
               environment, then restart.
             </p>
@@ -256,8 +256,8 @@ export default function VoicemailPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Couldn&apos;t load voicemail</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => ask(domain)} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => ask(domain)} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -265,7 +265,7 @@ export default function VoicemailPage() {
           <div className="p-12 text-center">
             <VoicemailIcon className="w-6 h-6 text-[#999] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">No voicemail in these mailboxes</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               {asked} staff {asked === 1 ? "mailbox was" : "mailboxes were"} checked. Queues, auto attendants
               and routing entries are skipped — they have no mailbox.
             </p>
@@ -290,13 +290,13 @@ export default function VoicemailPage() {
                       <p className="text-sm font-medium text-[#0a0a0a] truncate">
                         {c.name || c.number || "Unknown caller"}
                         {v.forwarded && (
-                          <span className="ml-2 inline-flex items-center gap-1 text-[10px] font-medium text-[#92400e] bg-[#fff7e6] px-1.5 py-0.5 rounded">
+                          <span className="ml-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#92400e] bg-[#fff7e6] px-1.5 py-0.5 rounded">
                             <Forward className="w-2.5 h-2.5" />
                             forwarded
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-[#999] truncate">
+                      <p className="text-[12.5px] text-[#999] truncate">
                         {c.name && c.number ? `${c.number} · ` : ""}
                         to {v.mailboxName || `ext ${v.mailbox}`} · {prettyWhen(v.recordedAt)}
                       </p>
@@ -305,11 +305,11 @@ export default function VoicemailPage() {
                     <span className="text-sm font-mono text-[#666] shrink-0 tabular-nums">
                       {formatLength(v.seconds)}
                     </span>
-                    <span className="text-[10px] text-[#999] shrink-0 w-20 text-right">{v.bytesLabel}</span>
+                    <span className="text-[11px] text-[#999] shrink-0 w-20 text-right">{v.bytesLabel}</span>
 
                     <button
                       onClick={() => setPlaying(isOpen ? null : v.id)}
-                      className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors shrink-0 ${
+                      className={`text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors shrink-0 ${
                         isOpen
                           ? "bg-[#f5f5f5] border-[#eaeaea] text-[#0a0a0a]"
                           : "bg-white border-[#eaeaea] text-[#0a0a0a] hover:bg-[#fafafa]"
@@ -323,7 +323,7 @@ export default function VoicemailPage() {
                       and is empty unless transcription is switched on for
                       that mailbox. */}
                   {v.transcription && (
-                    <p className="mt-2 text-xs text-[#666] leading-relaxed bg-[#fafafa] border border-[#eaeaea] rounded-lg px-3 py-2">
+                    <p className="mt-2 text-sm text-[#666] leading-relaxed bg-[#fafafa] border border-[#eaeaea] rounded-lg px-3 py-2">
                       {v.transcription}
                     </p>
                   )}

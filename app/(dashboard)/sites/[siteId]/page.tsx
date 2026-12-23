@@ -65,7 +65,7 @@ function formatDate(iso?: string): string {
 function DeviceDetail({ label, value }: { label: string; value?: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[9px] text-[#aaa] uppercase tracking-wide font-medium mb-0.5">{label}</p>
+      <p className="text-[11px] text-[#aaa] uppercase tracking-wide font-medium mb-0.5">{label}</p>
       <p className="text-[11px] text-[#333] font-medium">{value ?? "-"}</p>
     </div>
   );
@@ -84,7 +84,7 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="inline-block text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-3.5 pb-1.5 border-b-2 border-[#0d9488]">
+    <p className="inline-block text-[11px] font-semibold text-[#999] uppercase tracking-wider mb-3.5 pb-1.5 border-b-2 border-[#0d9488]">
       {children}
     </p>
   );
@@ -188,7 +188,7 @@ export default function SiteDetailPage() {
         <div className="text-center">
           <AlertCircle className="w-4 h-4 text-[#ef4444] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#111] mb-2">{error || "Site not found"}</p>
-          <Link href="/sites" className="text-xs text-[#0070f3] hover:underline">
+          <Link href="/sites" className="text-[12.5px] text-[#0070f3] hover:underline">
             Back to Sites
           </Link>
         </div>
@@ -222,7 +222,7 @@ export default function SiteDetailPage() {
         <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/sites"
-            className="flex items-center gap-1.5 text-xs text-[#888] hover:text-[#111] transition-colors shrink-0"
+            className="flex items-center gap-1.5 text-[12.5px] text-[#888] hover:text-[#111] transition-colors shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Sites
@@ -258,7 +258,7 @@ export default function SiteDetailPage() {
             href={`https://unifi.ui.com/consoles/${site.hostId}/network/default/dashboard`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-xs text-[#555] hover:text-[#111] border border-[#eeeeee] bg-white hover:bg-[#fafafa] px-3 py-1.5 rounded-lg transition-colors font-medium"
+            className="flex items-center gap-1.5 text-sm text-[#555] hover:text-[#111] border border-[#eeeeee] bg-white hover:bg-[#fafafa] px-3 py-1.5 rounded-lg transition-colors font-medium"
           >
             <ExternalLink className="w-3 h-3" />
             <span className="hidden sm:inline">Open in UniFi</span>
@@ -266,7 +266,7 @@ export default function SiteDetailPage() {
           </a>
           <button
             onClick={() => load(false)}
-            className="flex items-center gap-1.5 text-xs text-white border border-[#0d9488] px-3 py-1.5 rounded-lg bg-[#0d9488] hover:bg-[#0b7d73] transition-colors font-medium"
+            className="flex items-center gap-1.5 text-[12.5px] text-white border border-[#0d9488] px-3 py-1.5 rounded-lg bg-[#0d9488] hover:bg-[#0b7d73] transition-colors font-medium"
           >
             <RefreshCw className={`w-3 h-3 ${refreshing ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -289,7 +289,7 @@ export default function SiteDetailPage() {
                 className={`px-5 py-4 ${i % 2 === 0 ? "border-r border-[#eee]" : ""} ${i < 2 ? "border-b border-[#eee]" : ""}`}
               >
                 <p className={`text-[26px] font-bold tabular-nums leading-none ${color}`}>{value}</p>
-                <p className="text-[10px] text-[#a3a3a3] mt-2 font-medium uppercase tracking-wide">{label}</p>
+                <p className="text-[11px] text-[#a3a3a3] mt-2 font-medium uppercase tracking-wide">{label}</p>
               </div>
             ))}
           </div>
@@ -308,7 +308,7 @@ export default function SiteDetailPage() {
               </InfoRow>
               {site.lanIp && (
                 <InfoRow label="Gateway IP">
-                  <span className="font-mono text-[10px]">{site.lanIp}</span>
+                  <span className="font-mono text-[11px]">{site.lanIp}</span>
                 </InfoRow>
               )}
               {systemUptime !== "-" && (
@@ -323,22 +323,22 @@ export default function SiteDetailPage() {
               )}
               {site.firmwareVersion && (
                 <InfoRow label="Firmware">
-                  <span className="font-mono text-[10px]">{site.firmwareVersion}</span>
+                  <span className="font-mono text-[11px]">{site.firmwareVersion}</span>
                 </InfoRow>
               )}
               {site.osVersion && (
                 <InfoRow label="OS Version">
-                  <span className="font-mono text-[10px]">{site.osVersion}</span>
+                  <span className="font-mono text-[11px]">{site.osVersion}</span>
                 </InfoRow>
               )}
               {site.serialNumber && (
                 <InfoRow label="Serial">
-                  <span className="font-mono text-[10px] break-all">{site.serialNumber.toUpperCase()}</span>
+                  <span className="font-mono text-[11px] break-all">{site.serialNumber.toUpperCase()}</span>
                 </InfoRow>
               )}
               {site.mac && (
                 <InfoRow label="MAC">
-                  <span className="font-mono text-[10px]">{site.mac.toUpperCase()}</span>
+                  <span className="font-mono text-[11px]">{site.mac.toUpperCase()}</span>
                 </InfoRow>
               )}
               {site.timezone && (
@@ -366,11 +366,11 @@ export default function SiteDetailPage() {
                   return (
                     <div key={w.key} className={`rounded-xl border px-3.5 py-3 ${inactive ? "border-[#f2f2f2] bg-[#fafafa]" : "border-[#f0f0f0]"}`}>
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[9px] font-semibold text-[#999] uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">
                           {w.label}
                         </span>
                         {!inactive && w.wanUptime !== null && (
-                          <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${uptimeTone}`}>
+                          <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full tabular-nums ${uptimeTone}`}>
                             {w.wanUptime.toFixed(2)}%
                           </span>
                         )}
@@ -389,9 +389,9 @@ export default function SiteDetailPage() {
                           </div>
                           <div className="flex items-center justify-between gap-2 mt-1">
                             {w.ispOrganization && w.ispOrganization !== w.ispName ? (
-                              <p className="text-[9.5px] text-[#bbb] truncate">{w.ispOrganization}</p>
+                              <p className="text-[11px] text-[#bbb] truncate">{w.ispOrganization}</p>
                             ) : <span />}
-                            <span className="font-mono text-[10px] text-[#888] shrink-0">{w.ipv4 || "-"}</span>
+                            <span className="font-mono text-[11px] text-[#888] shrink-0">{w.ipv4 || "-"}</span>
                           </div>
                           {w.ipType !== "unknown" && (
                             <div className="flex justify-end mt-1">
@@ -401,7 +401,7 @@ export default function SiteDetailPage() {
                                     ? `Estimated from reverse DNS: ${w.ipTypeHostname}`
                                     : "Estimated from reverse DNS"
                                 }
-                                className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${
+                                className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${
                                   w.ipType === "static"
                                     ? "text-[#0369a1] bg-[#f0f9ff]"
                                     : "text-[#7c3aed] bg-[#f5f3ff]"
@@ -419,7 +419,7 @@ export default function SiteDetailPage() {
               ) : (
                 <>
                   <InfoRow label="WAN IP">
-                    <span className="font-mono text-[10px]">{site.wanIp || "-"}</span>
+                    <span className="font-mono text-[11px]">{site.wanIp || "-"}</span>
                   </InfoRow>
                   <InfoRow label="ISP">
                     {site.ispName ? (
@@ -454,23 +454,23 @@ export default function SiteDetailPage() {
                             <IspLogo ispName={provider.name} size={14} />
                             <span className="truncate">{provider.name}</span>
                           </span>
-                          <span className="text-[9px] font-semibold text-[#999] uppercase tracking-wider shrink-0">
+                          <span className="text-[11px] font-semibold text-[#999] uppercase tracking-wider shrink-0">
                             {s.role === "backup" ? "Backup" : "Primary"}
                           </span>
                         </div>
-                        <p className="text-[10px] text-[#888] mt-1.5">{[speed, s.plan].filter(Boolean).join(" · ")}</p>
+                        <p className="text-[11px] text-[#888] mt-1.5">{[speed, s.plan].filter(Boolean).join(" · ")}</p>
                         <div className="flex items-center justify-between gap-2 mt-1">
-                          <span className="text-[9.5px] text-[#bbb]">
+                          <span className="text-[11px] text-[#bbb]">
                             {s.staticIps > 0 ? `${s.staticIps} static IP${s.staticIps > 1 ? "s" : ""}` : "No static IPs"}
                           </span>
-                          <span className="text-[10px] text-[#666] font-semibold tabular-nums shrink-0">
+                          <span className="text-[11px] text-[#666] font-semibold tabular-nums shrink-0">
                             ${serviceMonthlyTotal(s).toFixed(2)}/mo
                           </span>
                         </div>
                       </div>
                     );
                   })}
-                  <p className="text-[9.5px] text-[#bbb] px-0.5">
+                  <p className="text-[11px] text-[#bbb] px-0.5">
                     {/* A primary and its failover can come from two different
                         providers, so name every invoice the rows came off. */}
                     {billedInvoiceRefs(billed)} · our cost, not the customer’s rate
@@ -507,7 +507,7 @@ export default function SiteDetailPage() {
         <main className="flex-1 overflow-y-auto flex flex-col">
 
           {/* Tabs */}
-          <div className="flex items-center gap-1 px-4 sm:px-6 pt-3.5 border-b border-[#eeeeee] bg-white shrink-0">
+          <div className="tab-rail px-4 sm:px-6 bg-surface shrink-0" role="tablist">
             {([
               { key: "overview", label: "Overview" },
               { key: "topology", label: "Topology" },
@@ -515,15 +515,13 @@ export default function SiteDetailPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-1.5 px-3 pb-2.5 text-[13px] font-medium border-b-2 transition-colors ${
-                  activeTab === tab.key
-                    ? "border-[#0d9488] text-[#0d9488]"
-                    : "border-transparent text-[#999] hover:text-[#111]"
-                }`}
+                aria-selected={activeTab === tab.key}
+                role="tab"
+                className="segmented-item inline-flex items-center gap-1.5"
               >
                 {tab.label}
                 {tab.key === "topology" && topology?.available && (
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-ink-green" />
                 )}
               </button>
             ))}
@@ -586,14 +584,14 @@ export default function SiteDetailPage() {
                 {devices.length === 0 ? (
                   <div className="py-10 text-center">
                     <Server className="w-4 h-4 text-[#ddd] mx-auto mb-2" />
-                    <p className="text-xs text-[#aaa]">No device data</p>
+                    <p className="text-[12.5px] text-[#aaa]">No device data</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <div className="min-w-190">
                       <div className="grid grid-cols-[20px_1fr_140px_110px_120px_130px_80px] px-6 py-3 border-b border-[#f5f5f5] bg-[#fafafa]">
                         {["", "Name", "Model", "IP Address", "MAC Address", "Version", "Status"].map((h, i) => (
-                          <span key={i} className="text-[10px] font-semibold text-[#aaa] uppercase tracking-wider">
+                          <span key={i} className="text-[11px] font-semibold text-[#aaa] uppercase tracking-wider">
                             {h}
                           </span>
                         ))}
@@ -616,16 +614,16 @@ export default function SiteDetailPage() {
                                 <div className="min-w-0">
                                   <p className="text-[12px] text-[#111] font-medium truncate">{d.name || "-"}</p>
                                   {d.type && (
-                                    <p className="text-[10px] text-[#bbb] mt-0.5 capitalize">{d.type}</p>
+                                    <p className="text-[11px] text-[#bbb] mt-0.5 capitalize">{d.type}</p>
                                   )}
                                 </div>
                                 <span className="text-[11px] text-[#666] self-center truncate">{d.model || "-"}</span>
                                 <span className="text-[11px] text-[#666] font-mono self-center">{d.ip || "-"}</span>
-                                <span className="text-[10px] text-[#999] font-mono self-center truncate">{d.mac ? d.mac.toUpperCase() : "-"}</span>
-                                <span className="text-[10px] text-[#999] font-mono self-center truncate">{d.version || "-"}</span>
+                                <span className="text-[11px] text-[#999] font-mono self-center truncate">{d.mac ? d.mac.toUpperCase() : "-"}</span>
+                                <span className="text-[11px] text-[#999] font-mono self-center truncate">{d.version || "-"}</span>
                                 <div className="self-center">
                                   <span
-                                    className={`inline-flex items-center gap-1 text-[10px] font-medium ${
+                                    className={`inline-flex items-center gap-1 text-[11px] font-medium ${
                                       isOnline  ? "text-[#16a34a]" :
                                       isOffline ? "text-[#dc2626]" : "text-[#999]"
                                     }`}
@@ -650,7 +648,7 @@ export default function SiteDetailPage() {
                                     value={d.updateAvailable ? <span className="text-[#d97706]">{d.updateAvailable}</span> : "Up to date"}
                                   />
                                   <DeviceDetail label="Console" value={d.isConsole === undefined ? "-" : d.isConsole ? "Yes" : "No"} />
-                                  <DeviceDetail label="Device ID" value={<span className="font-mono text-[10px] break-all">{d.id}</span>} />
+                                  <DeviceDetail label="Device ID" value={<span className="font-mono text-[11px] break-all">{d.id}</span>} />
                                   {d.note && (
                                     <div className="col-span-2 sm:col-span-4">
                                       <DeviceDetail label="Note" value={d.note} />
@@ -682,7 +680,7 @@ export default function SiteDetailPage() {
                       </div>
                       <div>
                         <p className="text-lg font-bold text-[#111] tabular-nums leading-none">{value}</p>
-                        <p className="text-[10px] text-[#aaa] mt-1.5 font-medium">{label}</p>
+                        <p className="text-[11px] text-[#aaa] mt-1.5 font-medium">{label}</p>
                       </div>
                     </div>
                   ))}
@@ -697,7 +695,7 @@ export default function SiteDetailPage() {
                 <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-[#f4f4f4] shrink-0">
                   <h2 className="text-sm font-semibold text-[#111]">Topology</h2>
                   {topology?.available && (
-                    <span className="text-[10px] text-[#16a34a] font-medium">Live client data</span>
+                    <span className="text-[11px] text-[#16a34a] font-medium">Live client data</span>
                   )}
                 </div>
                 <div className="flex-1">

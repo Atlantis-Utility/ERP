@@ -120,7 +120,7 @@ export default function AlertsPage() {
             <ExportMenu data={exportData} disabled={display.length === 0} />
             <div className="flex items-center gap-3">
               {lastUpdated && (
-                <span className="text-xs text-[#999]">
+                <span className="text-[12.5px] text-[#999]">
                   Updated {lastUpdated.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                 </span>
               )}
@@ -156,7 +156,7 @@ export default function AlertsPage() {
       </div>
 
       {/* Table card */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[#f4f4f4]">
           <div className="flex items-center gap-0.5 bg-[#fafafa] border border-[#eaeaea] rounded-lg p-0.5">
@@ -164,7 +164,7 @@ export default function AlertsPage() {
               <button
                 key={f}
                 onClick={() => setFilter(f)}
-                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-all capitalize ${
+                className={`text-[12.5px] font-medium px-3 py-1.5 rounded-md transition-all capitalize ${
                   filter === f
                     ? "bg-white border border-[#eaeaea] text-[#0a0a0a] shadow-sm"
                     : "text-[#888] hover:text-[#0a0a0a]"
@@ -172,7 +172,7 @@ export default function AlertsPage() {
               >
                 {f}
                 {state === "ok" && (
-                  <span className={`ml-1.5 text-[10px] font-semibold tabular-nums ${filter === f ? "text-[#888]" : "text-[#ccc]"}`}>
+                  <span className={`ml-1.5 text-[11px] font-semibold tabular-nums ${filter === f ? "text-[#888]" : "text-[#ccc]"}`}>
                     {f === "open" ? open.length : f === "resolved" ? resolved.length : alerts.length}
                   </span>
                 )}
@@ -199,7 +199,7 @@ export default function AlertsPage() {
           <div className="py-20 text-center">
             <AlertCircle className="w-5 h-5 text-[#f59e0b] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API key not configured</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               Add <code className="bg-[#f1f1f1] px-1 rounded">UNIFI_API_KEY</code> to{" "}
               <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> and restart.
             </p>
@@ -209,8 +209,8 @@ export default function AlertsPage() {
           <div className="py-20 text-center">
             <AlertCircle className="w-5 h-5 text-[#dc2626] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load alerts</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load(false)} className="text-xs text-[#0070f3] hover:underline font-medium">
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load(false)} className="text-[12.5px] text-[#0070f3] hover:underline font-medium">
               Retry
             </button>
           </div>
@@ -221,7 +221,7 @@ export default function AlertsPage() {
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">
               {filter === "open" ? "No open alerts" : "No alerts found"}
             </p>
-            <p className="text-xs text-[#999]">All sites are healthy.</p>
+            <p className="text-[12.5px] text-[#999]">All sites are healthy.</p>
           </div>
         )}
 
@@ -230,7 +230,7 @@ export default function AlertsPage() {
             {/* Desktop: column headers (hidden on mobile) */}
             <div className={`hidden md:grid ${colClass} gap-4 px-5 py-2.5 border-b border-[#f4f4f4] bg-[#fafafa]`}>
               {headers.map((h) => (
-                <span key={h} className="text-[10px] font-semibold text-[#aaa] uppercase tracking-widest">
+                <span key={h} className="text-[11px] font-semibold text-[#aaa] uppercase tracking-widest">
                   {h}
                 </span>
               ))}

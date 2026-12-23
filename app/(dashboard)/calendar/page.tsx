@@ -189,25 +189,25 @@ export default function CalendarPage() {
       </div>
 
       {outlookBanner === "connected" && (
-        <div className="shrink-0 mt-4 flex items-center gap-2 bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] text-xs font-medium px-4 py-2.5 rounded-xl">
+        <div className="shrink-0 mt-4 flex items-center gap-2 bg-[#f0fdf4] border border-[#bbf7d0] text-[#16a34a] text-[12.5px] font-medium px-4 py-2.5 rounded-xl">
           <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7.5" height="7.5" fill="#F25022"/><rect x="9.5" y="1" width="7.5" height="7.5" fill="#7FBA00"/><rect x="1" y="9.5" width="7.5" height="7.5" fill="#00A4EF"/><rect x="9.5" y="9.5" width="7.5" height="7.5" fill="#FFB900"/></svg>
           Outlook Calendar connected. Your events are now synced.
         </div>
       )}
       {outlookBanner === "error" && (
-        <div className="shrink-0 mt-4 flex items-center gap-2 bg-[#fff0f3] border border-[#fecdd3] text-[#f31260] text-xs font-medium px-4 py-2.5 rounded-xl">
+        <div className="shrink-0 mt-4 flex items-center gap-2 bg-[#fff0f3] border border-[#fecdd3] text-[#f31260] text-[12.5px] font-medium px-4 py-2.5 rounded-xl">
           Outlook Calendar connection failed. Please try again.
         </div>
       )}
 
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 mt-4">
-      <div className="h-115 lg:h-auto lg:flex-1 min-h-0 flex flex-col bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+      <div className="card h-115 lg:h-auto lg:flex-1 min-h-0 flex flex-col overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-[#f4f4f4] shrink-0">
           <p className="text-sm font-semibold text-[#0a0a0a]">{monthLabel}</p>
           <div className="flex items-center gap-2">
             <button
               onClick={goToday}
-              className="text-xs font-medium text-[#666] hover:text-[#0a0a0a] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+              className="text-[12.5px] font-medium text-[#666] hover:text-[#0a0a0a] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
             >
               Today
             </button>
@@ -228,7 +228,7 @@ export default function CalendarPage() {
 
         <div className="grid grid-cols-7 border-b border-[#f4f4f4] shrink-0">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="py-2 text-center text-[10px] font-semibold text-[#999] uppercase tracking-wide">
+            <div key={d} className="py-2 text-center text-[11px] font-semibold text-[#999] uppercase tracking-wide">
               {d}
             </div>
           ))}
@@ -272,7 +272,7 @@ export default function CalendarPage() {
                         onClick={(e) => { e.stopPropagation(); setSelectedCard(item.card); setDetailOpen(true); }}
                         className="w-full flex items-center px-1.5 py-1 rounded bg-[#e8f2ff] hover:bg-[#d8eaff] transition-colors text-left leading-none"
                       >
-                        <span className="text-[10px] font-medium text-[#0a0a0a] truncate">{item.card.title}</span>
+                        <span className="text-[11px] font-medium text-[#0a0a0a] truncate">{item.card.title}</span>
                       </button>
                     ) : (
                       <button
@@ -280,12 +280,12 @@ export default function CalendarPage() {
                         onClick={(e) => { e.stopPropagation(); setSelectedOutlookEvent(item.event); setOutlookDetailOpen(true); }}
                         className="w-full flex items-center px-1.5 py-1 rounded bg-[#eef2ff] hover:bg-[#e0e7ff] transition-colors text-left leading-none"
                       >
-                        <span className="text-[10px] font-medium text-[#4338ca] truncate">{item.event.title}</span>
+                        <span className="text-[11px] font-medium text-[#4338ca] truncate">{item.event.title}</span>
                       </button>
                     )
                   )}
                   {overflow > 0 && (
-                    <p className="text-[9px] text-[#999] px-1 leading-none">+{overflow} more</p>
+                    <p className="text-[11px] text-[#999] px-1 leading-none">+{overflow} more</p>
                   )}
                 </div>
               </div>
@@ -294,7 +294,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="w-full lg:w-80 shrink-0 flex flex-col max-h-96 lg:max-h-none bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+      <div className="card w-full lg:w-80 shrink-0 flex flex-col max-h-96 lg:max-h-none overflow-hidden">
         <div className="px-5 py-4 border-b border-[#f4f4f4] shrink-0">
           <p className="text-sm font-semibold text-[#0a0a0a]">{selectedDateLabel}</p>
         </div>
@@ -330,16 +330,16 @@ export default function CalendarPage() {
                       </button>
                     </div>
                     {m.meetingTime && (
-                      <p className="text-xs text-[#999] mt-1.5">{formatMeetingTimeRange(m.meetingTime, m.duration)}</p>
+                      <p className="text-[12.5px] text-[#999] mt-1.5">{formatMeetingTimeRange(m.meetingTime, m.duration)}</p>
                     )}
                     <div className="flex items-center gap-1.5 mt-1.5">
                       <Building2 className="w-3 h-3 text-[#bbb] shrink-0" />
-                      <p className="flex-1 min-w-0 text-xs text-[#666] truncate">{company}</p>
+                      <p className="flex-1 min-w-0 text-sm text-[#666] truncate">{company}</p>
                     </div>
                     {m.assignees && m.assignees.length > 0 && (
                       <div className="flex items-start gap-1.5 mt-1.5">
                         <Users className="w-3 h-3 text-[#bbb] shrink-0 mt-0.5" />
-                        <p className="text-xs text-[#666] leading-snug">{m.assignees.join(", ")}</p>
+                        <p className="text-sm text-[#666] leading-snug">{m.assignees.join(", ")}</p>
                       </div>
                     )}
                   </div>
@@ -370,15 +370,15 @@ export default function CalendarPage() {
                         <Pencil className="w-3 h-3" />
                       </button>
                     </div>
-                    <p className="text-xs text-[#999] mt-1.5">{outlookTimeRange(e.start, e.end, e.isAllDay)}</p>
+                    <p className="text-[12.5px] text-[#999] mt-1.5">{outlookTimeRange(e.start, e.end, e.isAllDay)}</p>
                     <div className="flex items-center gap-1.5 mt-1.5">
                       <Building2 className="w-3 h-3 text-[#bbb] shrink-0" />
-                      <p className="flex-1 min-w-0 text-xs text-[#666] truncate">{company}</p>
+                      <p className="flex-1 min-w-0 text-sm text-[#666] truncate">{company}</p>
                     </div>
                     {people.length > 0 && (
                       <div className="flex items-start gap-1.5 mt-1.5">
                         <Users className="w-3 h-3 text-[#bbb] shrink-0 mt-0.5" />
-                        <p className="text-xs text-[#666] leading-snug">{people.map((p) => p.name || p.email).join(", ")}</p>
+                        <p className="text-sm text-[#666] leading-snug">{people.map((p) => p.name || p.email).join(", ")}</p>
                       </div>
                     )}
                   </div>

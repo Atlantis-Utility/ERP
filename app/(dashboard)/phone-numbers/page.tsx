@@ -136,31 +136,31 @@ export default function PhoneNumbersPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Phone className="w-4 h-4 text-[#0070f3]" />
           </div>
           <p className="text-3xl font-semibold text-[#0a0a0a] leading-none mb-1">{state === "ok" ? dids.length : "-"}</p>
           <p className="text-sm text-[#666] mb-1">Total DIDs</p>
-          <p className="text-xs text-[#999]">All phone numbers</p>
+          <p className="text-[12.5px] text-[#999]">All phone numbers</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <PhoneIncoming className="w-4 h-4 text-[#17c964]" />
           </div>
           <p className="text-3xl font-semibold text-[#0a0a0a] leading-none mb-1">{state === "ok" ? assigned.length : "-"}</p>
           <p className="text-sm text-[#666] mb-1">Assigned</p>
-          <p className="text-xs text-[#17c964] font-medium">In use</p>
+          <p className="text-[12.5px] text-[#17c964] font-medium">In use</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <PhoneOff className="w-4 h-4 text-[#f5a524]" />
           </div>
           <p className="text-3xl font-semibold text-[#0a0a0a] leading-none mb-1">{state === "ok" ? unassigned.length : "-"}</p>
           <p className="text-sm text-[#666] mb-1">Unassigned</p>
-          <p className="text-xs text-[#f5a524] font-medium">Available</p>
+          <p className="text-[12.5px] text-[#f5a524] font-medium">Available</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Phone className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -168,11 +168,11 @@ export default function PhoneNumbersPage() {
             {state === "ok" ? new Set(dids.map((d) => d.domain_owner).filter(Boolean)).size : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Customers</p>
-          <p className="text-xs text-[#999]">With DIDs assigned</p>
+          <p className="text-[12.5px] text-[#999]">With DIDs assigned</p>
         </div>
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">DID Inventory</p>
           <input
@@ -195,7 +195,7 @@ export default function PhoneNumbersPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API key not configured</p>
-            <p className="text-xs text-[#999]">Add <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code> to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> and restart.</p>
+            <p className="text-[12.5px] text-[#999]">Add <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code> to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> and restart.</p>
           </div>
         )}
 
@@ -203,8 +203,8 @@ export default function PhoneNumbersPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load()} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load()} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -219,10 +219,10 @@ export default function PhoneNumbersPage() {
           <table className="w-full min-w-140">
             <thead>
               <tr className="border-b border-[#eaeaea]">
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Phone Number</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Description</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
-                <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Phone Number</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Description</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
+                <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -241,7 +241,7 @@ export default function PhoneNumbersPage() {
                     <td className="px-5 py-3 text-sm text-[#666]">{d.plan_description || "-"}</td>
                     <td className="px-5 py-3 text-sm text-[#666]">{customerNames[domainOwner] ?? domainOwner ?? "-"}</td>
                     <td className="px-5 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${!unassigned ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#f1f1f1] text-[#666]"}`}>
+                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${!unassigned ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#f1f1f1] text-[#666]"}`}>
                         {!unassigned ? "Assigned" : "Available"}
                       </span>
                     </td>

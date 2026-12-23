@@ -40,16 +40,14 @@ export default function LeadsTabs({
     // tabs overhang the box by the 1px of -mb-px that puts their underline on
     // the border, which was enough to raise a vertical scrollbar beside two
     // tabs that had nothing to scroll.
-    <div className="flex items-center gap-1 mb-5 border-b border-[#eaeaea] overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">
+    <div className="tab-rail mb-5" role="tablist">
       {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}
-          className={`flex items-center gap-2 text-[13px] font-medium px-3 py-2.5 -mb-px border-b-2 transition-colors ${
-            active === t.key
-              ? "border-[#0a0a0a] text-[#0a0a0a]"
-              : "border-transparent text-[#999] hover:text-[#666]"
-          }`}
+          aria-selected={active === t.key}
+          role="tab"
+          className="segmented-item inline-flex items-center gap-2"
         >
           <t.icon className="w-4 h-4" />
           {t.label}

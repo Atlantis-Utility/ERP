@@ -176,19 +176,19 @@ export default function CustomerFiles({
       <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#0a0a0a]">Network documentation</p>
-          <p className="text-xs text-[#999] mt-0.5">
+          <p className="text-[12.5px] text-fg-muted mt-0.5">
             Diagrams, rack and site photos, walkthrough videos and documents, so anyone can see how this
             site is put together. Up to {formatFileSize(CUSTOMER_FILE_MAX)} a file.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {busy && (
-            <span className="flex items-center gap-1.5 text-xs text-[#666]">
+            <span className="flex items-center gap-1.5 text-sm text-fg-muted">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span className="tabular-nums">
                 {busy.done}/{busy.total}
               </span>
-              <span className="hidden sm:inline max-w-40 truncate text-[#999]">{busy.name}</span>
+              <span className="hidden sm:inline max-w-40 truncate text-fg-muted">{busy.name}</span>
             </span>
           )}
           <input
@@ -202,7 +202,7 @@ export default function CustomerFiles({
           <button
             onClick={() => inputRef.current?.click()}
             disabled={Boolean(busy)}
-            className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-[13px] font-medium px-3.5 py-2 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             <Upload className="w-3.5 h-3.5" /> Upload
           </button>
@@ -220,12 +220,12 @@ export default function CustomerFiles({
       {error ? (
         <div className="py-10 text-center">
           <p className="text-sm text-[#f31260]">{error}</p>
-          <p className="text-xs text-[#999] mt-1">
+          <p className="text-[12.5px] text-fg-muted mt-1">
             If this is new, supabase/migration-customer-files.sql may not have been run yet.
           </p>
         </div>
       ) : loading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-sm text-[#999]">
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-fg-muted">
           <Loader2 className="w-4 h-4 animate-spin" /> Loading…
         </div>
       ) : files.length === 0 ? (
@@ -233,9 +233,9 @@ export default function CustomerFiles({
           onClick={() => inputRef.current?.click()}
           className="w-full border border-dashed border-[#eaeaea] rounded-xl py-12 text-center hover:border-[#0070f3] hover:bg-[#fafafa] transition-colors"
         >
-          <ImageIcon className="w-8 h-8 text-[#ddd] mx-auto mb-3" />
+          <ImageIcon className="w-8 h-8 text-fg-muted mx-auto mb-3" />
           <p className="text-sm font-medium text-[#666]">Nothing here yet</p>
-          <p className="text-xs text-[#999] mt-1">
+          <p className="text-[12.5px] text-fg-muted mt-1">
             Drop a network diagram in, or click to pick files.
           </p>
         </button>
@@ -273,10 +273,10 @@ export default function CustomerFiles({
                   </button>
 
                   <figcaption className="px-3 py-2.5 border-t border-[#eaeaea] bg-white">
-                    <p className="text-[13px] font-medium text-[#0a0a0a] truncate" data-tip={file.title || file.name}>
+                    <p className="text-sm font-medium text-[#0a0a0a] truncate" data-tip={file.title || file.name}>
                       {file.title || file.name}
                     </p>
-                    <p className="text-[11px] text-[#999] truncate">{byline(file)}</p>
+                    <p className="text-[11px] text-fg-muted truncate">{byline(file)}</p>
                   </figcaption>
 
                   {/* Kept out of the way until wanted: a grid of pictures
@@ -300,7 +300,7 @@ export default function CustomerFiles({
           {documents.length > 0 && (
             <div>
               {visual.length > 0 && (
-                <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-wider mb-2">Documents</p>
+                <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider mb-2">Documents</p>
               )}
               <div className="border border-[#eaeaea] rounded-xl overflow-hidden">
                 {documents.map((file) => (
@@ -311,11 +311,11 @@ export default function CustomerFiles({
                     <DocIcon mime={file.mime} name={file.name} />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-[#0a0a0a] truncate">{file.title || file.name}</p>
-                      <p className="text-[11px] text-[#999] truncate">
+                      <p className="text-[11px] text-fg-muted truncate">
                         {file.title ? `${file.name} · ` : ""}
                         {formatFileSize(file.size)} · {byline(file)}
                       </p>
-                      {file.caption && <p className="text-xs text-[#666] mt-0.5">{file.caption}</p>}
+                      {file.caption && <p className="text-sm text-fg-muted mt-0.5">{file.caption}</p>}
                     </div>
                     <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                       {file.url && (
@@ -350,7 +350,7 @@ export default function CustomerFiles({
             <div className="flex items-start justify-between gap-4 text-white">
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{current.title || current.name}</p>
-                <p className="text-xs text-white/60 truncate">
+                <p className="text-[12.5px] text-white/60 truncate">
                   {current.title ? `${current.name} · ` : ""}
                   {formatFileSize(current.size)} · {byline(current)}
                 </p>
@@ -395,7 +395,7 @@ export default function CustomerFiles({
               <p className="text-sm text-white/80 text-center max-w-3xl mx-auto">{current.caption}</p>
             )}
             {visual.length > 1 && (
-              <p className="text-xs text-white/50 text-center tabular-nums">
+              <p className="text-[12.5px] text-white/50 text-center tabular-nums">
                 {viewingIndex + 1} of {visual.length}
               </p>
             )}
@@ -432,7 +432,7 @@ function IconAction({
   children: React.ReactNode;
 }) {
   const className = `p-1.5 rounded-md bg-white/95 border border-[#eaeaea] shadow-sm transition-colors ${
-    danger ? "text-[#999] hover:text-[#f31260] hover:bg-[#fff0f3]" : "text-[#666] hover:text-[#0a0a0a] hover:bg-[#f5f5f5]"
+    danger ? "text-fg-muted hover:text-[#f31260] hover:bg-[#fff0f3]" : "text-[#666] hover:text-[#0a0a0a] hover:bg-[#f5f5f5]"
   }`;
   if (href) {
     return (
@@ -512,15 +512,15 @@ function RenameFileModal({
       dismissable={!saving}
       className="fixed inset-0 bg-black/40 flex items-center justify-center z-[60] p-4"
     >
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-md">
+      <div className="card shadow-xl w-full max-w-md">
         <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-3 border-b border-[#f0f0f0]">
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[#0a0a0a]">What is this?</p>
-            <p className="text-xs text-[#999] truncate">{file.name}</p>
+            <p className="text-[12.5px] text-fg-muted truncate">{file.name}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 -mt-1 -mr-1.5 rounded-md text-[#999] hover:text-[#0a0a0a] hover:bg-[#f5f5f5] transition-colors"
+            className="p-1.5 -mt-1 -mr-1.5 rounded-md text-fg-muted hover:text-[#0a0a0a] hover:bg-[#f5f5f5] transition-colors"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -528,7 +528,7 @@ function RenameFileModal({
         </div>
         <div className="px-5 py-4 space-y-3">
           <div>
-            <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Name</label>
+            <label className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">Name</label>
             <input
               autoFocus
               className={`${inputClass} mt-1`}
@@ -541,7 +541,7 @@ function RenameFileModal({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Notes</label>
+            <label className="text-[11px] font-semibold text-fg-muted uppercase tracking-wider">Notes</label>
             <textarea
               rows={3}
               className={`${inputClass} mt-1 resize-none`}
@@ -555,14 +555,14 @@ function RenameFileModal({
           {error && <p className="text-[12px] text-[#f31260] mr-auto truncate">{error}</p>}
           <button
             onClick={onClose}
-            className="text-[13px] font-medium border border-[#eaeaea] bg-white text-[#444] px-3.5 py-2 rounded-md hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={save}
             disabled={saving}
-            className="flex items-center gap-1.5 text-[13px] font-medium bg-[#0a0a0a] text-white px-4 py-2 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+            className="btn btn-primary btn-sm"
           >
             {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save

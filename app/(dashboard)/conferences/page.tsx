@@ -100,7 +100,7 @@ export default function ConferencesPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Video className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -108,9 +108,9 @@ export default function ConferencesPage() {
             {state === "ok" ? conferences.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Rooms</p>
-          <p className="text-xs text-[#999]">All conference rooms</p>
+          <p className="text-[12.5px] text-[#999]">All conference rooms</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Building2 className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -118,9 +118,9 @@ export default function ConferencesPage() {
             {state === "ok" ? uniqueDomains : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Unique Domains</p>
-          <p className="text-xs text-[#999]">Customer accounts</p>
+          <p className="text-[12.5px] text-[#999]">Customer accounts</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Shield className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -128,9 +128,9 @@ export default function ConferencesPage() {
             {state === "ok" ? withPin : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">With PIN</p>
-          <p className="text-xs text-[#999]">PIN-protected rooms</p>
+          <p className="text-[12.5px] text-[#999]">PIN-protected rooms</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <CheckCircle className="w-4 h-4 text-[#f5a524]" />
           </div>
@@ -138,12 +138,12 @@ export default function ConferencesPage() {
             {state === "ok" ? available : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Available</p>
-          <p className="text-xs text-[#999]">Ready for use</p>
+          <p className="text-[12.5px] text-[#999]">Ready for use</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">All Conference Rooms</p>
           <input
@@ -166,7 +166,7 @@ export default function ConferencesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API key not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -174,8 +174,8 @@ export default function ConferencesPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load()} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load()} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -190,12 +190,12 @@ export default function ConferencesPage() {
             <table className="w-full min-w-140">
               <thead>
                 <tr className="border-b border-[#eaeaea]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Room ID</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Description</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">PIN</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Max Participants</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Room ID</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Customer Account</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Description</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">PIN</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Max Participants</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -225,7 +225,7 @@ export default function ConferencesPage() {
                       </td>
                       <td className="px-5 py-3 text-sm text-[#666]">{c.max_participants || "-"}</td>
                       <td className="px-5 py-3">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${isActive ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fff8e6] text-[#f5a524]"}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${isActive ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fff8e6] text-[#f5a524]"}`}>
                           <CheckCircle className="w-3 h-3" />
                           {isActive ? "Available" : (c.status ?? "Unknown")}
                         </span>

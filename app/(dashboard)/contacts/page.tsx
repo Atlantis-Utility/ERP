@@ -170,7 +170,7 @@ export default function ContactsPage() {
             <ExportMenu data={exportData} disabled={state !== "ok" || filtered.length === 0} />
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center gap-2 bg-[#0070f3] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#005fcc] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Contact
@@ -180,9 +180,9 @@ export default function ContactsPage() {
       />
 
       {/* Domain + User selector */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-4 mb-5 flex flex-wrap items-end gap-3">
+      <div className="card p-4 mb-5 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 w-45">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Domain</label>
           <Select
             value={domain}
             onChange={setDomain}
@@ -191,7 +191,7 @@ export default function ContactsPage() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">User / Extension</label>
+          <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">User / Extension</label>
           <input
             type="text"
             placeholder="e.g. 1001"
@@ -203,7 +203,7 @@ export default function ContactsPage() {
         <button
           onClick={load}
           disabled={!domain || !user || state === "loading"}
-          className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+          className="btn btn-secondary btn-sm"
         >
           <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
           Load
@@ -212,7 +212,7 @@ export default function ContactsPage() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <BookUser className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -220,9 +220,9 @@ export default function ContactsPage() {
             {state === "ok" ? contacts.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total</p>
-          <p className="text-xs text-[#999]">All contacts</p>
+          <p className="text-[12.5px] text-[#999]">All contacts</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Mail className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -230,9 +230,9 @@ export default function ContactsPage() {
             {state === "ok" ? withEmail : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">With Email</p>
-          <p className="text-xs text-[#999]">Email address on file</p>
+          <p className="text-[12.5px] text-[#999]">Email address on file</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Smartphone className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -240,9 +240,9 @@ export default function ContactsPage() {
             {state === "ok" ? withMobile : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">With Mobile</p>
-          <p className="text-xs text-[#999]">Cell phone on file</p>
+          <p className="text-[12.5px] text-[#999]">Cell phone on file</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Phone className="w-4 h-4 text-[#f5a524]" />
           </div>
@@ -250,12 +250,12 @@ export default function ContactsPage() {
             {state === "ok" ? withWork : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">With Work Phone</p>
-          <p className="text-xs text-[#999]">Work number on file</p>
+          <p className="text-[12.5px] text-[#999]">Work number on file</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">All Contacts</p>
           <input
@@ -285,7 +285,7 @@ export default function ContactsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -293,8 +293,8 @@ export default function ContactsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -310,14 +310,14 @@ export default function ContactsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Name</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Company</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Work Phone</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Cell Phone</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Home Phone</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Email</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Tags</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Name</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Company</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Work Phone</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Cell Phone</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Home Phone</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Email</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Tags</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -338,7 +338,7 @@ export default function ContactsPage() {
                     <td className="px-4 py-3 text-sm text-[#666]">{c.email || "-"}</td>
                     <td className="px-4 py-3">
                       {c.tags ? (
-                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#f1f1f1] text-[#666]">{c.tags}</span>
+                        <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#f1f1f1] text-[#666]">{c.tags}</span>
                       ) : (
                         <span className="text-sm text-[#999]">-</span>
                       )}
@@ -363,7 +363,7 @@ export default function ContactsPage() {
       {/* Add Contact Modal */}
       {showModal && (
         <Overlay onDismiss={() => setShowModal(false)} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4">
-          <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-md">
+          <div className="card shadow-xl w-full max-w-md">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea]">
               <p className="text-sm font-semibold text-[#0a0a0a]">Add Contact</p>
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="p-1 rounded-lg hover:bg-[#f5f5f5] transition-colors text-[#999]">
@@ -373,35 +373,35 @@ export default function ContactsPage() {
             <div className="p-5 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">First Name *</label>
+                  <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">First Name *</label>
                   <input type="text" value={form.first_name} onChange={(e) => setForm((f) => ({ ...f, first_name: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Last Name *</label>
+                  <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Last Name *</label>
                   <input type="text" value={form.last_name} onChange={(e) => setForm((f) => ({ ...f, last_name: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors" />
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Company</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Company</label>
                 <input type="text" value={form.company} onChange={(e) => setForm((f) => ({ ...f, company: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Work Phone</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Work Phone</label>
                 <input type="text" value={form.work_phone} onChange={(e) => setForm((f) => ({ ...f, work_phone: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Cell Phone</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Cell Phone</label>
                 <input type="text" value={form.cell_phone} onChange={(e) => setForm((f) => ({ ...f, cell_phone: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Email</label>
+                <label className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Email</label>
                 <input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} className="text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full" />
               </div>
-              {saveError && <p className="text-xs text-[#f31260]">{saveError}</p>}
+              {saveError && <p className="text-[12.5px] text-[#f31260]">{saveError}</p>}
             </div>
             <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#eaeaea]">
               <button onClick={() => { setShowModal(false); setSaveError(""); }} className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors">Cancel</button>
-              <button onClick={addContact} disabled={saving} className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50 flex items-center gap-2">
+              <button onClick={addContact} disabled={saving} className="btn btn-primary btn-sm">
                 {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                 Add Contact
               </button>

@@ -46,8 +46,8 @@ function identifierLabel(item: InventoryItem): string {
 
 function StatTile({ label, value, tone }: { label: string; value: number; tone?: string }) {
   return (
-    <div className="bg-white border border-[#eaeaea] rounded-xl px-4 py-3">
-      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">{label}</p>
+    <div className="card px-4 py-3">
+      <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">{label}</p>
       <p className={`text-xl font-semibold mt-1 tabular-nums ${tone ?? "text-[#0a0a0a]"}`}>{value}</p>
     </div>
   );
@@ -111,7 +111,7 @@ export default function InventoryPage() {
             <ExportMenu data={exportData} disabled={filtered.length === 0} />
             <button
               onClick={() => openItem(null)}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               Add Item
@@ -153,14 +153,14 @@ export default function InventoryPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl overflow-x-auto">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-180">
           <thead>
             <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
               {["Item", "Category", "Identifier", "Line", "Status", "Assigned To", "Location", "Qty"].map((h) => (
                 <th
                   key={h}
-                  className={`text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
+                  className={`text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3 whitespace-nowrap ${
                     h === "Qty" ? "text-right" : "text-left"
                   }`}
                 >
@@ -177,7 +177,7 @@ export default function InventoryPage() {
                   <p className="text-sm font-medium text-[#0a0a0a] mb-1">
                     {items.length === 0 ? "Nothing in inventory yet" : "No items match your filters"}
                   </p>
-                  <p className="text-xs text-[#999]">
+                  <p className="text-[12.5px] text-[#999]">
                     {items.length === 0
                       ? "Add the spare routers and unassigned SIMs so the stock lives on the DB."
                       : "Try a different search or filter."}
@@ -201,7 +201,7 @@ export default function InventoryPage() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-[#0a0a0a] truncate">{item.name || "Untitled item"}</p>
-                          <p className="text-xs text-[#999] truncate">
+                          <p className="text-[12.5px] text-[#999] truncate">
                             {[item.carrier, item.model].filter(Boolean).join(" · ") || "-"}
                           </p>
                         </div>
@@ -211,14 +211,14 @@ export default function InventoryPage() {
                     <td className="px-4 py-3">
                       {ident ? (
                         <div>
-                          <p className="text-xs font-mono text-[#444]">{ident}</p>
-                          <p className="text-[10px] text-[#bbb] uppercase tracking-wider">{identifierLabel(item)}</p>
+                          <p className="text-[12.5px] font-mono text-[#444]">{ident}</p>
+                          <p className="text-[11px] text-[#bbb] uppercase tracking-wider">{identifierLabel(item)}</p>
                         </div>
                       ) : <span className="text-sm text-[#bbb]">-</span>}
                     </td>
                     <td className="px-4 py-3 text-sm text-[#666] whitespace-nowrap">{item.phoneNumber ? formatPhone(item.phoneNumber) : "-"}</td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap ${style.bg} ${style.text}`}>
+                      <span className={`inline-flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap ${style.bg} ${style.text}`}>
                         <span className={`w-1.5 h-1.5 rounded-full ${style.dot}`} />
                         {STATUS_LABELS[item.status]}
                       </span>

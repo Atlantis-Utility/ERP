@@ -114,12 +114,12 @@ export default function VaultShareDrawer({ open, entry, onClose, initialTab = "t
       ) : (
       <div className="space-y-5">
         {error && (
-          <div className="border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-xs rounded-lg px-3 py-2.5">{error}</div>
+          <div className="border border-[#fecdd3] bg-[#fef2f2] text-[#b91c1c] text-[12.5px] rounded-lg px-3 py-2.5">{error}</div>
         )}
 
         {isOwner && (
           <div>
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Share with</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Share with</p>
             <div className="flex gap-2">
               <div className="flex-1">
                 <Select
@@ -132,18 +132,18 @@ export default function VaultShareDrawer({ open, entry, onClose, initialTab = "t
               <button
                 onClick={handleGrant}
                 disabled={!selectedEmployeeId || adding}
-                className="shrink-0 flex items-center gap-1.5 bg-[#0a0a0a] text-white text-xs font-medium px-3 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-40"
+                className="btn btn-primary btn-sm shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 {adding ? "Adding…" : "Add"}
               </button>
             </div>
-            <p className="text-[10px] text-[#bbb] mt-1.5">They&rsquo;ll be able to view and reveal this password, not edit or re-share it.</p>
+            <p className="text-[11px] text-[#bbb] mt-1.5">They&rsquo;ll be able to view and reveal this password, not edit or re-share it.</p>
           </div>
         )}
 
         <div>
-          <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
+          <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">
             Has access {shares.length > 0 && `(${shares.length})`}
           </p>
           {loading ? (
@@ -151,7 +151,7 @@ export default function VaultShareDrawer({ open, entry, onClose, initialTab = "t
               <div className="w-4 h-4 border-2 border-[#0a0a0a] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : shares.length === 0 ? (
-            <p className="text-xs text-[#bbb]">Not shared with anyone else yet.</p>
+            <p className="text-[12.5px] text-[#bbb]">Not shared with anyone else yet.</p>
           ) : (
             <div className="space-y-1.5">
               {shares.map((s) => {
@@ -159,11 +159,11 @@ export default function VaultShareDrawer({ open, entry, onClose, initialTab = "t
                 return (
                   <div key={s.granteeUid} className="flex items-center gap-3 border border-[#eaeaea] rounded-lg px-3 py-2.5">
                     <div className={`w-7 h-7 rounded-full ${c.bg} ${c.text} flex items-center justify-center shrink-0`}>
-                      <span className="text-[10px] font-semibold">{getInitials(s.granteeName || s.granteeEmail)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(s.granteeName || s.granteeEmail)}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-[#0a0a0a] truncate">{s.granteeName || s.granteeEmail}</p>
-                      <p className="text-[10px] text-[#999] truncate">
+                      <p className="text-[11px] text-[#999] truncate">
                         Added {formatDate(s.grantedAt)}{s.grantedByName ? ` by ${s.grantedByName}` : ""}
                       </p>
                     </div>
@@ -204,7 +204,7 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 flex items-center justify-center gap-1.5 text-xs font-medium px-3 py-2 rounded-md transition-colors ${
+      className={`flex-1 flex items-center justify-center gap-1.5 text-[12.5px] font-medium px-3 py-2 rounded-md transition-colors ${
         active ? "bg-white text-[#0a0a0a] shadow-sm" : "text-[#666] hover:text-[#0a0a0a]"
       }`}
     >

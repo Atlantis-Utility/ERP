@@ -52,31 +52,31 @@ function SitePicker({
   return (
     <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-white rounded-xl border border-[#eaeaea] shadow-xl w-full max-w-md max-h-[70vh] flex flex-col"
+        className="card shadow-xl w-full max-w-md max-h-[70vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-[#f0f0f0] shrink-0">
           <p className="text-sm font-semibold text-[#111]">Link a UniFi site</p>
-          <button onClick={onClose} className="text-[#999] hover:text-[#111]">
+          <button onClick={onClose} className="text-fg-muted hover:text-[#111]">
             <X className="w-4 h-4" />
           </button>
         </div>
         <div className="p-3 border-b border-[#f0f0f0] shrink-0">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-[#bbb] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               autoFocus
               type="text"
               placeholder="Search sites..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full text-xs border border-[#eaeaea] rounded-lg pl-8 pr-3 py-2 outline-none focus:border-[#999] transition-colors"
+              className="w-full text-[12.5px] border border-[#eaeaea] rounded-lg pl-8 pr-3 py-2 outline-none focus:border-[#999] transition-colors"
             />
           </div>
         </div>
         <div className="overflow-y-auto flex-1">
           {filtered.length === 0 ? (
-            <p className="text-xs text-[#999] text-center py-8">No sites match.</p>
+            <p className="text-[12.5px] text-fg-muted text-center py-8">No sites match.</p>
           ) : (
             filtered.map(({ site: s, score }) => {
               const likely = !search && score >= LIKELY_MATCH_THRESHOLD;
@@ -89,8 +89,8 @@ function SitePicker({
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className={`text-xs font-medium truncate ${likely ? "text-[#0070f3]" : "text-[#333]"}`}>{s.displayName}</p>
-                    {likely && <p className="text-[10px] text-[#0070f3]/70">Likely match</p>}
+                    <p className={`text-[12.5px] font-medium truncate ${likely ? "text-[#0070f3]" : "text-[#333]"}`}>{s.displayName}</p>
+                    {likely && <p className="text-[11px] text-[#0070f3]/70">Likely match</p>}
                   </div>
                   <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${s.connected ? "bg-[#22c55e]" : "bg-[#9ca3af]"}`} />
                 </button>
@@ -227,21 +227,21 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
               href={`https://unifi.ui.com/consoles/${linkedSite.hostId}/network/default/dashboard`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-xs text-[#0070f3] hover:text-[#0051cc] transition-colors font-medium"
+              className="flex items-center gap-1.5 text-[12.5px] text-[#0070f3] hover:text-[#0051cc] transition-colors font-medium"
             >
               <ExternalLink className="w-3 h-3" />
               Open in UniFi
             </a>
             <Link
               href={`/sites/${linkedSite.siteId}`}
-              className="flex items-center gap-1.5 text-xs text-[#666] hover:text-[#0a0a0a] border border-[#eaeaea] px-2.5 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 text-sm text-fg-muted hover:text-[#0a0a0a] border border-[#eaeaea] px-2.5 py-1.5 rounded-lg transition-colors"
             >
               Full site view
             </Link>
             <button
               onClick={handleUnlink}
               disabled={saving}
-              className="flex items-center gap-1.5 text-xs text-[#999] hover:text-[#dc2626] transition-colors disabled:opacity-40"
+              className="flex items-center gap-1.5 text-[12.5px] text-fg-muted hover:text-[#dc2626] transition-colors disabled:opacity-40"
               data-tip="Unlink this UniFi site"
             >
               <Unlink className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
       </div>
 
       {state === "loading" && (
-        <div className="flex items-center justify-center py-12 text-sm text-[#999]">
+        <div className="flex items-center justify-center py-12 text-sm text-fg-muted">
           <RefreshCw className="w-4 h-4 animate-spin mr-2" />
           Loading network…
         </div>
@@ -260,20 +260,20 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
       {state === "error" && (
         <div className="py-10 text-center">
           <AlertCircle className="w-5 h-5 text-[#ef4444] mx-auto mb-2" />
-          <p className="text-xs text-[#999] mb-3">{error}</p>
-          <button onClick={load} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+          <p className="text-[12.5px] text-fg-muted mb-3">{error}</p>
+          <button onClick={load} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
         </div>
       )}
 
       {state === "ok" && !link && (
         <div className="py-10 text-center px-5">
-          <Server className="w-5 h-5 text-[#ddd] mx-auto mb-2" />
+          <Server className="w-5 h-5 text-fg-muted mx-auto mb-2" />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">No UniFi site linked</p>
-          <p className="text-xs text-[#999] mb-4">Link this customer to a UniFi site to see its network topology and devices.</p>
+          <p className="text-[12.5px] text-fg-muted mb-4">Link this customer to a UniFi site to see its network topology and devices.</p>
           <button
             onClick={() => setPickerOpen(true)}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-[#0070f3] hover:bg-[#0051cc] px-3.5 py-2 rounded-lg transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm hover:bg-[#0051cc]"
           >
             <Link2 className="w-3.5 h-3.5" />
             Link UniFi Site
@@ -285,12 +285,12 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
         <div className="py-10 text-center px-5">
           <AlertCircle className="w-5 h-5 text-[#f5a524] mx-auto mb-2" />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">Linked site not found</p>
-          <p className="text-xs text-[#999] mb-4">
+          <p className="text-[12.5px] text-fg-muted mb-4">
             {link.siteName ?? link.siteId} may have been removed from UniFi Site Manager.
           </p>
           <button
             onClick={() => setPickerOpen(true)}
-            className="text-xs text-[#0070f3] hover:underline font-medium"
+            className="text-[12.5px] text-[#0070f3] hover:underline font-medium"
           >
             Re-link a site
           </button>
@@ -307,32 +307,32 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
                 {linkedSite.connected ? "Online" : "Offline"}
               </span>
             </div>
-            <div className="text-xs text-[#666]">
-              <span className="text-[#999]">Gateway </span>{linkedSite.hardware.name || linkedSite.hardware.shortname}
+            <div className="text-sm text-fg-muted">
+              <span className="text-fg-muted">Gateway </span>{linkedSite.hardware.name || linkedSite.hardware.shortname}
             </div>
             {linkedSite.wans.length > 0 ? (
               linkedSite.wans.slice(0, 2).map((w) => w.ispName && (
-                <div key={w.key} className="flex items-center gap-1.5 text-xs text-[#666]">
+                <div key={w.key} className="flex items-center gap-1.5 text-sm text-fg-muted">
                   <IspLogo ispName={w.ispName} size={14} />
                   {w.ispName}
                   {linkedSite.wans.length > 1 && (
-                    <span className="text-[9px] text-[#bbb] uppercase font-medium">{w.label}</span>
+                    <span className="text-[11px] text-fg-muted uppercase font-medium">{w.label}</span>
                   )}
                 </div>
               ))
             ) : linkedSite.ispName && (
-              <div className="flex items-center gap-1.5 text-xs text-[#666]">
+              <div className="flex items-center gap-1.5 text-sm text-fg-muted">
                 <IspLogo ispName={linkedSite.ispName} size={14} />
                 {linkedSite.ispName}
               </div>
             )}
             {linkedSite.wanUptime != null && (
-              <div className="text-xs text-[#666]">
-                <span className="text-[#999]">WAN Uptime </span>{linkedSite.wanUptime.toFixed(2)}%
+              <div className="text-sm text-fg-muted">
+                <span className="text-fg-muted">WAN Uptime </span>{linkedSite.wanUptime.toFixed(2)}%
               </div>
             )}
             {linkedSite.statistics.counts.criticalNotification > 0 && (
-              <div className="flex items-center gap-1 text-xs font-medium text-[#d97706]">
+              <div className="flex items-center gap-1 text-[12.5px] font-medium text-[#d97706]">
                 <AlertCircle className="w-3 h-3" />
                 {linkedSite.statistics.counts.criticalNotification} active alert{linkedSite.statistics.counts.criticalNotification > 1 ? "s" : ""}
               </div>
@@ -362,14 +362,14 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
               <p className="text-sm font-semibold text-[#111]">Devices ({devices.length})</p>
             </div>
             {devices.length === 0 ? (
-              <p className="text-sm text-[#999] px-5 py-6 text-center">No device data available.</p>
+              <p className="text-sm text-fg-muted px-5 py-6 text-center">No device data available.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-160">
                   <thead>
                     <tr className="border-b border-[#eaeaea]">
                       {["Name", "Model", "IP Address", "MAC Address", "Version", "Status"].map((h) => (
-                        <th key={h} className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-5 py-3">{h}</th>
+                        <th key={h} className="text-left text-[11px] font-semibold text-fg-muted uppercase tracking-wider px-5 py-3">{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -384,7 +384,7 @@ export default function CustomerUnifiPanel({ customerId, companyName, bare }: { 
                           <td className="px-5 py-3 text-sm text-[#666] font-mono">{d.mac ? d.mac.toUpperCase() : "-"}</td>
                           <td className="px-5 py-3 text-sm text-[#666] font-mono">{d.version || "-"}</td>
                           <td className="px-5 py-3">
-                            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${online ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fdeaea] text-[#f31260]"}`}>
+                            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${online ? "bg-[#e8fdf0] text-[#17c964]" : "bg-[#fdeaea] text-[#f31260]"}`}>
                               {online ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
                               {online ? "Online" : "Offline"}
                             </span>

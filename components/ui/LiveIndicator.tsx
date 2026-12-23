@@ -44,7 +44,7 @@ export default function LiveIndicator({
           refreshing ? "bg-[#0070f3] animate-pulse" : live ? "bg-[#0070f3]" : "bg-[#ccc]"
         }`}
       />
-      <span className={`text-xs whitespace-nowrap ${stale ? "text-[#b91c1c]" : "text-[#666]"}`}>
+      <span className={`text-[12.5px] whitespace-nowrap ${stale ? "text-[#b91c1c]" : "text-[#666]"}`}>
         {live ? (stale ? `Last update ${ago}` : `Live · ${ago}`) : `Paused · ${ago}`}
       </span>
       <button

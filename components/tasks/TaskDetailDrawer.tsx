@@ -11,7 +11,7 @@ import { getAvatarColor, getInitials, getErrorMessage } from "@/lib/utils";
 import Link from "next/link";
 import {
   Clock, Trash2, Pencil, ExternalLink, Video,
-  FolderKanban, Tag, AlertCircle, CheckCircle2, Check, Building2,
+  FolderKanban, Tag, AlertCircle, CheckCircle2, Check, Building2, Mail,
 } from "lucide-react";
 import type { KanbanCard, KanbanColumn, KanbanPriority } from "./AddTaskDrawer";
 
@@ -71,6 +71,7 @@ const emptyForm = {
   dueDateTbd: false,
   tagsStr: "",
   assignees: [] as string[],
+  sharedWith: [] as string[],
   meetingDate: "",
   meetingTime: "",
   meetingUrl: "",
@@ -111,6 +112,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         dueDateTbd:  card.dueDateTbd ?? false,
         tagsStr:     card.tags.join(", "),
         assignees:   [...card.assignees],
+        sharedWith:  [...(card.sharedWith ?? [])],
         meetingDate: card.meetingDate ?? "",
         meetingTime: card.meetingTime ?? "",
         meetingUrl:  card.meetingUrl  ?? "",
@@ -131,6 +133,18 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
       assignees: p.assignees.includes(name)
         ? p.assignees.filter((n) => n !== name)
         : [...p.assignees, name],
+      // Assigning somebody already supersedes sharing with them, so drop the
+      // duplicate rather than leave the card claiming both.
+      sharedWith: p.sharedWith.filter((n) => n !== name),
+    }));
+  }
+
+  function toggleShare(name: string) {
+    setForm((p) => ({
+      ...p,
+      sharedWith: p.sharedWith.includes(name)
+        ? p.sharedWith.filter((n) => n !== name)
+        : [...p.sharedWith, name],
     }));
   }
 
@@ -148,6 +162,9 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         dueDateTbd:  form.dueDateTbd || undefined,
         tags:        form.tagsStr.split(",").map((t) => t.trim()).filter(Boolean),
         assignees:   form.assignees,
+        // Written even when empty, so un-sharing actually removes access
+        // rather than leaving the previous list in place.
+        sharedWith:  form.sharedWith,
       };
       if (card.type === "meeting") {
         patch.meetingDate = form.meetingDate;
@@ -215,7 +232,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
             <button
               onClick={handleSave}
               disabled={saving || !form.title.trim()}
-              className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] disabled:opacity-50 transition-colors"
+              className="btn btn-primary btn-sm"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>
@@ -274,14 +291,14 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-medium text-[#444]">
+              <span className="text-[12.5px] font-medium text-[#444]">
                 Due Date
                 {!form.dueDateTbd && <span className="text-[#f31260] ml-0.5">*</span>}
               </span>
               <button
                 type="button"
                 onClick={() => setF("dueDateTbd", !form.dueDateTbd)}
-                className="flex items-center gap-1.5 text-[10px] text-[#999] hover:text-[#555] transition-colors select-none"
+                className="flex items-center gap-1.5 text-[11px] text-[#999] hover:text-[#555] transition-colors select-none"
               >
                 <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
                   form.dueDateTbd
@@ -360,7 +377,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
           </FormField>
 
           <div className="border-t border-[#f7f7f7] pt-4">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
               Assign To
               {form.assignees.length > 0 && (
                 <span className="ml-2 normal-case font-normal text-[#0070f3]">
@@ -389,17 +406,56 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
                       selected ? "bg-[#0070f3]" : colors.bg
                     } ${selected ? "text-white" : colors.text} flex items-center justify-center shrink-0`}
                   >
-                    <span className="text-[10px] font-semibold">{getInitials(emp.name)}</span>
+                    <span className="text-[11px] font-semibold">{getInitials(emp.name)}</span>
                   </div>
                   <div className="min-w-0">
-                    <p className={`text-xs font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
+                    <p className={`text-[12.5px] font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
                       {emp.name}
                     </p>
-                    <p className="text-[10px] text-[#999] truncate">{emp.department}</p>
+                    <p className="text-[11px] text-[#999] truncate">{emp.department}</p>
                   </div>
                 </button>
               );
             })}
+          </div>
+
+          {/* ── Shared with ──────────────────────────────────────────────
+              Tasks are private now. Assigning somebody makes the work
+              theirs; sharing lets a colleague see and work it without
+              taking it off your plate, which is the distinction the
+              assignee list could not express. Enforced in the database -
+              supabase/migration-task-visibility.sql - not just here. */}
+          <div className="border-t border-line pt-4">
+            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-1">
+              Shared with
+              {form.sharedWith.length > 0 && (
+                <span className="ml-2 normal-case font-normal text-brand-strong">
+                  {form.sharedWith.length} selected
+                </span>
+              )}
+            </p>
+            <p className="text-[12.5px] text-fg-muted mb-3">
+              Only you and the people assigned can see this task. Anyone you
+              share it with can see and change it too.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {employees
+                .filter((emp) => !form.assignees.includes(emp.name))
+                .map((emp) => {
+                  const selected = form.sharedWith.includes(emp.name);
+                  return (
+                    <button
+                      key={emp.id}
+                      type="button"
+                      onClick={() => toggleShare(emp.name)}
+                      className="segmented-item"
+                      aria-pressed={selected}
+                    >
+                      {emp.name}
+                    </button>
+                  );
+                })}
+            </div>
           </div>
         </div>
       </Drawer>
@@ -425,7 +481,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
           ) : null
         ) : confirmDelete ? (
           <>
-            <span className="text-xs text-[#666] mr-auto">This cannot be undone.</span>
+            <span className="text-sm text-[#666] mr-auto">This cannot be undone.</span>
             <button
               onClick={() => setConfirmDelete(false)}
               className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
@@ -450,7 +506,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
             </button>
             <button
               onClick={() => setEditing(true)}
-              className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Pencil className="w-3.5 h-3.5" /> Edit
             </button>
@@ -461,14 +517,14 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
       <div className="space-y-5">
         {/* Status badges */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className={`text-[10px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full ${
+          <span className={`text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full ${
             card.type === "meeting" ? "bg-[#eff6ff] text-[#2563eb]" :
             card.type === "project" ? "bg-[#f0fdf4] text-[#16a34a]" :
             "bg-[#f5f5f5] text-[#666]"
           }`}>
             {card.type}
           </span>
-          <span className="text-[10px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-[#f5f5f5] text-[#666]">
+          <span className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full bg-[#f5f5f5] text-[#666]">
             {COLUMN_LABELS[card.column]}
           </span>
           <div className="flex items-center gap-1.5">
@@ -476,12 +532,12 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
             <span className={`text-[11px] font-medium ${priorityStyle.text}`}>{priorityStyle.label} Priority</span>
           </div>
           {isOverdue && (
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-[#ef4444] bg-[#fef2f2] px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-[#ef4444] bg-[#fef2f2] px-2.5 py-1 rounded-full">
               <AlertCircle className="w-3 h-3" /> Overdue
             </span>
           )}
           {card.column === "done" && (
-            <span className="flex items-center gap-1 text-[10px] font-semibold text-[#16a34a] bg-[#f0fdf4] px-2.5 py-1 rounded-full">
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-[#16a34a] bg-[#f0fdf4] px-2.5 py-1 rounded-full">
               <CheckCircle2 className="w-3 h-3" /> Complete
             </span>
           )}
@@ -490,7 +546,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         {/* Description */}
         {card.description && (
           <div>
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Description</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Description</p>
             <p className="text-sm text-[#444] leading-relaxed whitespace-pre-wrap">{card.description}</p>
           </div>
         )}
@@ -498,7 +554,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         {/* Meeting details */}
         {card.type === "meeting" && (
           <div className="bg-[#fafafa] border border-[#eaeaea] rounded-xl p-4 space-y-2.5">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest">Meeting Details</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest">Meeting Details</p>
             {card.company && (
               <div className="flex items-center gap-2 text-sm text-[#444]">
                 <Building2 className="w-3.5 h-3.5 text-[#999] shrink-0" />
@@ -508,7 +564,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
             {platformCfg && (
               <div className="flex items-center gap-2">
                 <span
-                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0"
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-[11px] font-bold shrink-0"
                   style={{ backgroundColor: platformCfg.color }}
                 >
                   {platformCfg.letter === "📍" ? "📍" : platformCfg.letter}
@@ -542,7 +598,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         {/* Project progress */}
         {card.type === "project" && card.progress !== undefined && (
           <div>
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Progress</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Progress</p>
             <div className="flex items-center gap-3">
               <div className="flex-1 h-2 bg-[#f1f1f1] rounded-full overflow-hidden">
                 <div
@@ -557,9 +613,9 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
 
         {/* Due date */}
         <div>
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Due Date</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Due Date</p>
           {card.dueDateTbd ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium bg-[#f5f5f5] text-[#888] px-2.5 py-1 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium bg-[#f5f5f5] text-[#888] px-2.5 py-1 rounded-full">
               To be decided
             </span>
           ) : (
@@ -574,7 +630,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
         {/* Tags */}
         {card.tags.length > 0 && (
           <div>
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Tags</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Tags</p>
             <div className="flex flex-wrap gap-1.5">
               {card.tags.map((tag) => (
                 <span
@@ -590,7 +646,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
 
         {/* Assignees */}
         <div>
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Assigned To</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Assigned To</p>
           {card.assignees.length === 0 ? (
             <p className="text-sm text-[#bbb]">Unassigned</p>
           ) : (
@@ -600,7 +656,7 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
                 return (
                   <div key={name} className="flex items-center gap-2.5">
                     <div className={`w-7 h-7 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}>
-                      <span className="text-[10px] font-semibold">{getInitials(name)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(name)}</span>
                     </div>
                     <span className="text-sm text-[#0a0a0a] font-medium">{name}</span>
                   </div>
@@ -609,6 +665,40 @@ export default function TaskDetailDrawer({ card, open, onClose, onUpdate, onDele
             </div>
           )}
         </div>
+
+        {/* Who else can see this. A task is private unless one of these says
+            otherwise, so it is worth saying plainly rather than leaving the
+            owner to guess. */}
+        {((card.sharedWith ?? []).length > 0 || (card.participants ?? []).length > 0) && (
+          <div>
+            <p className="text-[11px] font-semibold text-fg-muted uppercase tracking-widest mb-2">
+              Also visible to
+            </p>
+            <div className="space-y-2">
+              {(card.sharedWith ?? []).map((name) => {
+                const colors = getAvatarColor(name);
+                return (
+                  <div key={name} className="flex items-center gap-2.5">
+                    <div className={`w-7 h-7 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}>
+                      <span className="text-[11px] font-semibold">{getInitials(name)}</span>
+                    </div>
+                    <span className="text-sm text-fg font-medium">{name}</span>
+                    <span className="badge">shared</span>
+                  </div>
+                );
+              })}
+              {(card.participants ?? []).map((address) => (
+                <div key={address} className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-full bg-fill text-fg-muted flex items-center justify-center shrink-0">
+                    <Mail className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="text-sm text-fg-muted truncate">{address}</span>
+                  <span className="badge">on the email · read only</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </Drawer>
   );

@@ -199,14 +199,14 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
         <>
           <button
             onClick={handleClose}
-            className="border border-[#eaeaea] bg-white text-sm font-medium text-[#444] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
             {saving ? "Saving..." : "Create Project"}
           </button>
@@ -214,7 +214,7 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
       }
     >
       <div className="space-y-4">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Project Details</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Project Details</p>
 
         <FormField label="Project Name" required error={errors.name}>
           <input
@@ -281,7 +281,7 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Ownership</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Ownership</p>
         </div>
 
         <FormField label="Owner" required error={errors.owner}>
@@ -295,14 +295,14 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-medium text-[#444]">
+            <span className="text-[12.5px] font-medium text-[#444]">
               Deadline
               {!form.deadlineTbd && <span className="text-[#f31260] ml-0.5">*</span>}
             </span>
             <button
               type="button"
               onClick={() => set("deadlineTbd", !form.deadlineTbd)}
-              className="flex items-center gap-1.5 text-[10px] text-[#999] hover:text-[#555] transition-colors select-none"
+              className="flex items-center gap-1.5 text-[11px] text-[#999] hover:text-[#555] transition-colors select-none"
             >
               <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
                 form.deadlineTbd
@@ -326,13 +326,13 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
             />
           )}
           {errors.deadline && (
-            <p className="text-xs text-[#f31260] mt-1">{errors.deadline}</p>
+            <p className="text-[12.5px] text-[#f31260] mt-1">{errors.deadline}</p>
           )}
         </div>
 
         {/* Client / Company */}
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
             Client / Company
             <span className="ml-2 normal-case font-normal text-[#999]">Optional</span>
           </p>
@@ -367,15 +367,15 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
         </FormField>
 
         <div>
-          <p className="text-[10px] font-medium text-[#999] mb-2 uppercase tracking-wider">Points of Contact</p>
+          <p className="text-[11px] font-medium text-[#999] mb-2 uppercase tracking-wider">Points of Contact</p>
           <div className="space-y-3">
             {form.contacts.map((contact, i) => (
               <div key={i} className="border border-[#eaeaea] rounded-lg p-3 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <p className="text-xs font-medium text-[#444]">Contact {i + 1}</p>
+                    <p className="text-[12.5px] font-medium text-[#444]">Contact {i + 1}</p>
                     {contact.isMain && form.contacts.length > 1 && (
-                      <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
+                      <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
                     )}
                   </div>
                   <div className="flex items-center gap-3">
@@ -383,7 +383,7 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
                       <button
                         type="button"
                         onClick={() => setMainContact(i)}
-                        className={`flex items-center gap-1.5 text-[10px] transition-colors select-none ${contact.isMain ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
+                        className={`flex items-center gap-1.5 text-[11px] transition-colors select-none ${contact.isMain ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
                       >
                         <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${contact.isMain ? "border-[#0070f3]" : "border-[#d4d4d4] hover:border-[#999]"}`}>
                           {contact.isMain && <div className="w-1.5 h-1.5 rounded-full bg-[#0070f3]" />}
@@ -395,7 +395,7 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
                       <button
                         type="button"
                         onClick={() => removeContact(i)}
-                        className="text-[10px] text-[#f31260] hover:text-[#d00050] transition-colors"
+                        className="text-[11px] text-[#f31260] hover:text-[#d00050] transition-colors"
                       >
                         Remove
                       </button>
@@ -453,7 +453,7 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
         </div>
 
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
             Team Members
             {form.team.length > 0 && (
               <span className="ml-2 normal-case font-normal text-[#0070f3]">{form.team.length} selected</span>
@@ -477,13 +477,13 @@ export default function AddProjectDrawer({ open, onClose }: Props) {
                 }`}
               >
                 <div className={`w-7 h-7 rounded-full ${selected ? "bg-[#0070f3]" : colors.bg} ${selected ? "text-white" : colors.text} flex items-center justify-center shrink-0`}>
-                  <span className="text-[10px] font-semibold">{getInitials(emp.name)}</span>
+                  <span className="text-[11px] font-semibold">{getInitials(emp.name)}</span>
                 </div>
                 <div className="min-w-0">
-                  <p className={`text-xs font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
+                  <p className={`text-[12.5px] font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
                     {emp.name}
                   </p>
-                  <p className="text-[10px] text-[#999] truncate">{emp.department}</p>
+                  <p className="text-[11px] text-[#999] truncate">{emp.department}</p>
                 </div>
               </button>
             );

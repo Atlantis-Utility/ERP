@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import PersonAvatar from "@/components/ui/PersonAvatar";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getUnreadCountByPrefId, TICKET_NOTIF_PREF_ID } from "@/lib/notifications";
+import BrandMark from "@/components/ui/BrandMark";
 import {
   LayoutDashboard,
   Building2,
   TicketCheck,
-  MessageSquare,
   KanbanSquare,
   MailCheck,
   Settings2,
@@ -24,8 +25,6 @@ import {
   X,
   DollarSign,
   BookUser,
-  Building,
-  GitBranch,
   Cpu,
   KeyRound,
   Zap,
@@ -61,7 +60,10 @@ const navSections: { label: string; items: NavItem[] }[] = [
       { label: "Billing",   href: "/billing",   icon: DollarSign      },
       { label: "Leads",     href: "/leads",     icon: Target          },
       { label: "Tickets",      href: "/tickets",      icon: TicketCheck },
-      { label: "Messages",     href: "/messages",     icon: MessageSquare },
+      // Messages left the menu on 2026-12-18: the shared SMS inbox is the
+      // portal's job (../SMS), and two front doors to one mailbox is two
+      // places for a reply to go missing. The route stays live and
+      // grantable, like the others taken out below.
       { label: "Quick Access", href: "/quick-access", icon: Zap        },
     ],
   },
@@ -97,9 +99,12 @@ const navSections: { label: string; items: NavItem[] }[] = [
     label: "RingLogix",
     items: [
       { label: "Contacts",      href: "/contacts",      icon: BookUser    },
-      { label: "Departments",   href: "/departments",   icon: Building    },
-      { label: "Dial Rules",    href: "/dial-rules",    icon: GitBranch   },
-      { label: "Device Models", href: "/device-models", icon: Cpu         },
+      // Departments, Dial Rules and Device Models were taken out of the menu
+      // on 2026-12-18. Same reason as the pages below them: each is a
+      // reseller-wide list that the customer page already carries per
+      // customer, so the menu entry was a second front door to an answer you
+      // reach from the customer you were already looking at. The routes stay
+      // live and NAV_PAGES still grants them - only the links are gone.
     ],
   },
   {
@@ -143,7 +148,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
   },
 ];
 
-export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMobileClose, allowedHrefs, userDisplayName = "Yash Harale", userInitials = "YH", userSubtext = "Admin" }: SidebarProps) {
+export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMobileClose, allowedHrefs, userDisplayName = "Yash Harale", userSubtext = "Admin" }: SidebarProps) {
   const pathname = usePathname();
   const [unseenTickets, setUnseenTickets] = useState(0);
 
@@ -201,12 +206,14 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
         {/* Logo row */}
         <div className="h-14 flex items-center border-b border-[#eaeaea] shrink-0 px-4">
           {collapsed ? (
-            // The full name doesn't fit the 64px rail, so it shortens to
-            // initials rather than falling back to the mark.
-            <p className="mx-auto text-base font-semibold text-[#0a0a0a] leading-none" data-tip="Atlantis Utility">AU</p>
+            // The 64px rail fits the mark but not the name.
+            <span className="mx-auto" data-tip="Atlantis Utility"><BrandMark size={28} /></span>
           ) : (
             <div className="flex items-center justify-between w-full">
-              <p className="text-base font-semibold text-[#0a0a0a] leading-none whitespace-nowrap">Atlantis Utility</p>
+              <span className="flex items-center gap-2.5 min-w-0">
+                <BrandMark size={26} />
+                <p className="font-display text-[15px] font-bold text-fg leading-none whitespace-nowrap tracking-[-0.01em]">Atlantis Utility</p>
+              </span>
               {/* Mobile close button */}
               <button
                 onClick={onMobileClose}
@@ -225,7 +232,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
             <div key={section.label || i} className={collapsed ? "py-1" : "py-1 px-2"}>
               {!collapsed ? (
                 section.label ? (
-                  <p className="text-[10px] font-semibold text-[#bbb] uppercase tracking-widest px-2 mb-1.5 mt-2 first:mt-0">
+                  <p className="text-[11px] font-semibold text-[#bbb] uppercase tracking-widest px-2 mb-1.5 mt-2 first:mt-0">
                     {section.label}
                   </p>
                 ) : (
@@ -263,7 +270,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
                         )}
 
                         {!collapsed && item.href === "/tickets" && unseenTickets > 0 && (
-                          <span className="ml-auto flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#dc2626] text-white text-[10px] font-bold leading-none">
+                          <span className="ml-auto flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#dc2626] text-white text-[11px] font-bold leading-none">
                             {unseenTickets > 99 ? "99+" : unseenTickets}
                           </span>
                         )}
@@ -273,7 +280,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
                         )}
 
                         {collapsed && (
-                          <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+                          <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-[12.5px] font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
                             {item.label}
                           </span>
                         )}
@@ -311,7 +318,7 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
               <span className="text-sm font-medium whitespace-nowrap">Settings</span>
             )}
             {collapsed && (
-              <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+              <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-[12.5px] font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
                 Settings
               </span>
             )}
@@ -323,17 +330,15 @@ export default function Sidebar({ collapsed, onToggle, mobileOpen = false, onMob
             title={collapsed ? "My Profile" : undefined}
             className={`group flex items-center gap-2.5 mt-1 rounded-lg transition-colors hover:bg-[#f5f5f5] ${collapsed ? "justify-center py-2 w-10 h-9 mx-auto" : "px-2.5 py-2 w-full"}`}
           >
-            <div className="w-7 h-7 rounded-full bg-[#0a0a0a] flex items-center justify-center shrink-0">
-              <span className="text-[10px] font-semibold text-white">{userInitials}</span>
-            </div>
+            <PersonAvatar name={userDisplayName} size="sm" tip={false} className="shrink-0" />
             {!collapsed && (
               <div className="min-w-0">
                 <p className="text-sm font-medium text-[#0a0a0a] truncate leading-none">{userDisplayName}</p>
-                <p className="text-xs text-[#999] mt-0.5 leading-none truncate">{userSubtext}</p>
+                <p className="text-[12.5px] text-[#999] mt-0.5 leading-none truncate">{userSubtext}</p>
               </div>
             )}
             {collapsed && (
-              <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
+              <span className="pointer-events-none absolute left-full ml-3 px-2 py-1.5 bg-[#111] text-white text-[12.5px] font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50 shadow-lg">
                 My Profile
               </span>
             )}

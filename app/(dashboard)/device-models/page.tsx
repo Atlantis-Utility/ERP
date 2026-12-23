@@ -90,7 +90,7 @@ export default function DeviceModelsPage() {
 
       {/* KPI strip */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Cpu className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -98,9 +98,9 @@ export default function DeviceModelsPage() {
             {state === "ok" ? models.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Models</p>
-          <p className="text-xs text-[#999]">Supported device models</p>
+          <p className="text-[12.5px] text-[#999]">Supported device models</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Tag className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -108,12 +108,12 @@ export default function DeviceModelsPage() {
             {state === "ok" ? brands.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Unique Brands</p>
-          <p className="text-xs text-[#999]">Manufacturers supported</p>
+          <p className="text-[12.5px] text-[#999]">Manufacturers supported</p>
         </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">Device Catalog</p>
           <div className="flex flex-wrap items-center gap-2">
@@ -148,7 +148,7 @@ export default function DeviceModelsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">API not configured</p>
-            <p className="text-xs text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
+            <p className="text-[12.5px] text-[#999]">Add your key to <code className="bg-[#f1f1f1] px-1 rounded">.env.local</code> as <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID & RINGLOGIX_API_SECRET</code>, then restart the server.</p>
           </div>
         )}
 
@@ -156,8 +156,8 @@ export default function DeviceModelsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Failed to load</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => load()} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => load()} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -173,9 +173,9 @@ export default function DeviceModelsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Brand</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Model</th>
-                  <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">NDP Syntax</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Brand</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Model</th>
+                  <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">NDP Syntax</th>
                 </tr>
               </thead>
               <tbody>

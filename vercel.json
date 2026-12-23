@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/cron/ringlogix-mirror",
+      "schedule": "*/30 * * * *"
+    },
+    {
       "path": "/api/cron/ringlogix-sync",
       "schedule": "0 7 * * *"
     },

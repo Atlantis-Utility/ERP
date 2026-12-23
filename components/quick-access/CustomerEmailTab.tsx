@@ -297,13 +297,13 @@ export default function CustomerEmailTab() {
       <div className="p-12 text-center">
         <AlertTriangle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
         <p className="text-sm font-medium text-[#0a0a0a] mb-1">Couldn&apos;t load the customer list</p>
-        <p className="text-xs text-[#999]">{loadError}</p>
+        <p className="text-[12.5px] text-[#999]">{loadError}</p>
       </div>
     );
   }
 
   const chip = (on: boolean) =>
-    `text-xs font-medium px-3 py-1.5 rounded-full border transition-colors ${
+    `text-[12.5px] font-medium px-3 py-1.5 rounded-full border transition-colors ${
       on ? "bg-[#0a0a0a] text-white border-[#0a0a0a]" : "bg-white text-[#666] border-[#eaeaea] hover:border-[#ccc]"
     }`;
 
@@ -315,12 +315,12 @@ export default function CustomerEmailTab() {
           <div className="flex items-center gap-2 mb-4">
             <Users className="w-4 h-4 text-[#0070f3]" />
             <p className="text-sm font-semibold text-[#0a0a0a]">Who it goes to</p>
-            <span className="ml-auto text-xs text-[#999]">
+            <span className="ml-auto text-[12.5px] text-[#999]">
               {recipients.length} {recipients.length === 1 ? "address" : "addresses"} · {included.length} customers
             </span>
           </div>
 
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">Account status</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Account status</p>
           <div className="flex flex-wrap gap-2 mb-4">
             {STATUSES.map((s) => (
               <button
@@ -335,7 +335,7 @@ export default function CustomerEmailTab() {
             ))}
           </div>
 
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">
             Service <span className="text-[#ccc] normal-case tracking-normal">· any of these, blank means everyone</span>
           </p>
           <div className="flex flex-wrap gap-2 mb-4">
@@ -354,7 +354,7 @@ export default function CustomerEmailTab() {
 
           {providerOptions.length > 0 && (
             <>
-              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-2">
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">
                 Provider <span className="text-[#ccc] normal-case tracking-normal">· when one carrier is down</span>
               </p>
               <div className="flex flex-wrap gap-2 mb-4">
@@ -394,13 +394,13 @@ export default function CustomerEmailTab() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Narrow by name or email…"
-                className="w-full border border-[#eaeaea] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
+                className="w-full border border-[#eaeaea] rounded-lg pl-8 pr-3 py-1.5 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
               />
             </div>
             <button
               type="button"
               onClick={() => setShowList((v) => !v)}
-              className="text-xs font-medium text-[#0070f3] hover:underline whitespace-nowrap"
+              className="text-[12.5px] font-medium text-[#0070f3] hover:underline whitespace-nowrap"
             >
               {showList ? "Hide list" : "Check the list"}
             </button>
@@ -409,14 +409,14 @@ export default function CustomerEmailTab() {
           {showList && (
             <div className="mt-3 border border-[#eaeaea] rounded-lg max-h-72 overflow-y-auto divide-y divide-[#f4f4f4]">
               {matched.length === 0 && (
-                <p className="text-xs text-[#999] p-4 text-center">Nobody matches those filters.</p>
+                <p className="text-[12.5px] text-[#999] p-4 text-center">Nobody matches those filters.</p>
               )}
               {matched.map((c) => {
                 const out = excluded.has(c.id);
                 return (
                   <div key={c.id} className={`flex items-center gap-2 px-3 py-2 ${out ? "opacity-40" : ""}`}>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-[#0a0a0a] truncate">{c.company}</p>
+                      <p className="text-[12.5px] font-medium text-[#0a0a0a] truncate">{c.company}</p>
                       <p className="text-[11px] text-[#999] truncate">
                         {(allContacts ? c.addresses : c.addresses.slice(0, 1)).map((a) => a.email).join(", ")}
                       </p>
@@ -468,7 +468,7 @@ export default function CustomerEmailTab() {
             ))}
           </div>
 
-          <label className="block text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Subject</label>
+          <label className="block text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Subject</label>
           <input
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
@@ -476,7 +476,7 @@ export default function CustomerEmailTab() {
             className="w-full border border-[#eaeaea] rounded-lg px-3 py-2 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3] mb-4"
           />
 
-          <label className="block text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Headline</label>
+          <label className="block text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Headline</label>
           <input
             value={content.headline}
             onChange={(e) => setContent((p) => ({ ...p, headline: e.target.value }))}
@@ -484,7 +484,7 @@ export default function CustomerEmailTab() {
             className="w-full border border-[#eaeaea] rounded-lg px-3 py-2 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3] mb-4"
           />
 
-          <label className="block text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Message</label>
+          <label className="block text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Message</label>
           <textarea
             value={content.body}
             onChange={(e) => setContent((p) => ({ ...p, body: e.target.value }))}
@@ -494,7 +494,7 @@ export default function CustomerEmailTab() {
           />
 
           <div className="flex items-center justify-between mb-1.5">
-            <label className="block text-[10px] font-semibold text-[#999] uppercase tracking-widest">
+            <label className="block text-[11px] font-semibold text-[#999] uppercase tracking-widest">
               Details <span className="text-[#ccc] normal-case tracking-normal">· the facts at a glance</span>
             </label>
             <button
@@ -517,13 +517,13 @@ export default function CustomerEmailTab() {
                   value={d.label}
                   onChange={(e) => setDetail(i, { label: e.target.value })}
                   placeholder="Label"
-                  className="w-32 shrink-0 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-xs text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
+                  className="w-32 shrink-0 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
                 />
                 <input
                   value={d.value}
                   onChange={(e) => setDetail(i, { value: e.target.value })}
                   placeholder="Value"
-                  className="flex-1 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-xs text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
+                  className="flex-1 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
                 />
                 <button
                   type="button"
@@ -537,7 +537,7 @@ export default function CustomerEmailTab() {
             ))}
           </div>
 
-          <label className="block text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">
+          <label className="block text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">
             Button <span className="text-[#ccc] normal-case tracking-normal">· optional</span>
           </label>
           <div className="flex items-center gap-2">
@@ -547,7 +547,7 @@ export default function CustomerEmailTab() {
                 setContent((p) => ({ ...p, cta: { label: e.target.value, url: p.cta?.url ?? "" } }))
               }
               placeholder="Label"
-              className="w-32 shrink-0 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-xs text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
+              className="w-32 shrink-0 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
             />
             <input
               value={content.cta?.url ?? ""}
@@ -555,7 +555,7 @@ export default function CustomerEmailTab() {
                 setContent((p) => ({ ...p, cta: { label: p.cta?.label ?? "", url: e.target.value } }))
               }
               placeholder="https://… or mailto:…"
-              className="flex-1 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-xs text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
+              className="flex-1 border border-[#eaeaea] rounded-lg px-2.5 py-1.5 text-sm text-[#0a0a0a] placeholder:text-[#999] focus:outline-none focus:border-[#0070f3]"
             />
           </div>
         </section>
@@ -593,7 +593,7 @@ export default function CustomerEmailTab() {
               type="button"
               onClick={sendTest}
               disabled={testing || noMessage}
-              className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#0a0a0a] px-3 py-2 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+              className="btn btn-secondary btn-sm"
             >
               {testing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}
               Send me a test
@@ -602,7 +602,7 @@ export default function CustomerEmailTab() {
               type="button"
               onClick={send}
               disabled={sending || noMessage || recipients.length === 0}
-              className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-[13px] font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+              className="btn btn-primary btn-sm"
             >
               {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               Send to {recipients.length}

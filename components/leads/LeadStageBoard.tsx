@@ -96,8 +96,8 @@ export default function LeadStageBoard({
                     </span>
                   );
                 })()}
-                <p className="text-xs font-semibold text-[#0a0a0a] flex-1 truncate">{stage.label}</p>
-                <span className="text-[10px] text-[#999] tabular-nums shrink-0">{count.toLocaleString()}</span>
+                <p className="text-[12.5px] font-semibold text-[#0a0a0a] flex-1 truncate">{stage.label}</p>
+                <span className="text-[11px] text-[#999] tabular-nums shrink-0">{count.toLocaleString()}</span>
               </div>
 
               <div className="p-2 space-y-2 min-h-24 max-h-128 overflow-y-auto">
@@ -135,11 +135,11 @@ export default function LeadStageBoard({
                           </span>
                         )}
                         <button onClick={() => onOpen(lead.id)} className="min-w-0 flex-1 text-left">
-                          <p className="text-xs font-medium text-[#0a0a0a] truncate hover:text-[#0070f3] transition-colors">
+                          <p className="text-[12.5px] font-medium text-[#0a0a0a] truncate hover:text-[#0070f3] transition-colors">
                             {lead.companyName}
                           </p>
                           {(lead.pocName || lead.businessType) && (
-                            <p className="text-[10px] text-[#999] truncate mt-0.5">
+                            <p className="text-[11px] text-[#999] truncate mt-0.5">
                               {lead.pocName || lead.businessType}
                             </p>
                           )}
@@ -149,13 +149,13 @@ export default function LeadStageBoard({
                       <div className="flex items-center flex-wrap gap-1.5 mt-2">
                         {lead.priority && (
                           <span
-                            className={`text-[9px] font-semibold px-1.5 py-0.5 rounded ${PRIORITY_STYLES[lead.priority]}`}
+                            className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${PRIORITY_STYLES[lead.priority]}`}
                           >
                             {lead.priority.toUpperCase()}
                           </span>
                         )}
                         {overdue && (
-                          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-[#f31260]">
+                          <span className="flex items-center gap-0.5 text-[11px] font-semibold text-[#f31260]">
                             <AlertTriangle className="w-2.5 h-2.5" /> OVERDUE
                           </span>
                         )}
@@ -168,12 +168,12 @@ export default function LeadStageBoard({
                               <div
                                 className={`w-4 h-4 rounded-full ${colors.bg} ${colors.text} flex items-center justify-center shrink-0`}
                               >
-                                <span className="text-[7px] font-semibold">{getInitials(owner)}</span>
+                                <span className="text-[11px] font-semibold">{getInitials(owner)}</span>
                               </div>
-                              <span className="text-[10px] text-[#999] truncate">{owner}</span>
+                              <span className="text-[11px] text-[#999] truncate">{owner}</span>
                             </>
                           ) : (
-                            <span className="text-[10px] text-[#ccc]">Unassigned</span>
+                            <span className="text-[11px] text-[#ccc]">Unassigned</span>
                           )}
                         </div>
                         <Building2 className="w-3 h-3 text-[#e5e5e5] shrink-0" />

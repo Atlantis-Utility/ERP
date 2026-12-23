@@ -255,7 +255,7 @@ export default function DateTimePicker({
       {/* Day-of-week header */}
       <div className="grid grid-cols-7 mb-1">
         {DAY_LABELS.map((d) => (
-          <p key={d} className="text-center text-[10px] font-semibold text-[#bbb] py-0.5 uppercase tracking-wider">
+          <p key={d} className="text-center text-[11px] font-semibold text-[#bbb] py-0.5 uppercase tracking-wider">
             {d}
           </p>
         ))}
@@ -269,7 +269,7 @@ export default function DateTimePicker({
               <button
                 type="button"
                 onClick={() => selectDay(day)}
-                className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors ${
+                className={`w-8 h-8 rounded-lg text-[12.5px] font-medium transition-colors ${
                   isSelected(day)
                     ? "bg-[#0a0a0a] text-white"
                     : isToday(day)
@@ -316,7 +316,7 @@ export default function DateTimePicker({
             >
               <div className="flex items-center gap-1.5 flex-1">
                 <Clock className="w-3.5 h-3.5 text-[#999] shrink-0" />
-                <span className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Time</span>
+                <span className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Time</span>
               </div>
               <span className="text-sm font-medium text-[#0a0a0a] bg-[#f5f5f5] rounded-lg px-2.5 py-1">
                 {formatTime12(time) || "Set"}
@@ -337,7 +337,7 @@ export default function DateTimePicker({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="mt-3 w-full text-xs font-semibold bg-[#0a0a0a] text-white py-2 rounded-lg hover:bg-[#333] transition-colors tracking-wide"
+            className="mt-3 w-full text-[12.5px] font-semibold bg-[#0a0a0a] text-white py-2 rounded-lg hover:bg-[#333] transition-colors tracking-wide"
           >
             Confirm
           </button>

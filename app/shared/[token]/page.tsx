@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { copyWithAutoClear } from "@/lib/vault-client-utils";
 import type { VaultSharedCredentials, VaultSharedLinkPreview, VaultExternalShareStatus } from "@/lib/vault-types";
+import BrandMark from "@/components/ui/BrandMark";
 
 type View =
   | { kind: "loading" }
@@ -62,15 +63,11 @@ export default function SharedCredentialPage({ params }: { params: Promise<{ tok
   return (
     <div className="w-full max-w-md">
       <div className="flex items-center gap-2.5 justify-center mb-8">
-        <div className="w-8 h-8 rounded-xl bg-[#0a0a0a] flex items-center justify-center shrink-0">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path d="M8 2L14 13H2L8 2Z" fill="white" fillOpacity="0.9" />
-          </svg>
-        </div>
+        <BrandMark size={32} />
         <span className="text-[17px] font-semibold text-[#0a0a0a] tracking-tight">Atlantis Utility</span>
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-2xl shadow-sm overflow-hidden">
+      <div className="card overflow-hidden">
         {view.kind === "loading" && (
           <div className="flex items-center justify-center py-20">
             <div className="w-5 h-5 border-2 border-[#0a0a0a] border-t-transparent rounded-full animate-spin" />
@@ -124,7 +121,7 @@ function Preview({
       <div className="w-11 h-11 rounded-xl bg-[#f5f5f5] flex items-center justify-center mb-5">
         <KeyRound className="w-5 h-5 text-[#0a0a0a]" />
       </div>
-      <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Secure share</p>
+      <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Secure share</p>
       <h1 className="text-xl font-semibold text-[#0a0a0a] mt-1 break-words">{preview.entryName}</h1>
       <p className="text-sm text-[#666] mt-2">
         <span className="font-medium text-[#0a0a0a]">{preview.senderName}</span> shared these login details with{" "}
@@ -133,7 +130,7 @@ function Preview({
 
       {preview.message && (
         <div className="mt-5 border-l-[3px] border-[#0a0a0a] bg-[#fafafa] rounded-r-lg px-4 py-3">
-          <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">Message</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider mb-1">Message</p>
           <p className="text-sm text-[#444] whitespace-pre-wrap break-words">{preview.message}</p>
         </div>
       )}
@@ -151,7 +148,7 @@ function Preview({
       <button
         onClick={onReveal}
         disabled={revealing}
-        className="w-full mt-6 flex items-center justify-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium py-3 rounded-xl hover:bg-[#333] transition-colors disabled:opacity-50"
+        className="btn btn-primary btn-sm w-full mt-6"
       >
         <Lock className="w-4 h-4" />
         {revealing ? "Opening…" : "View login details"}
@@ -182,9 +179,9 @@ function Revealed({ creds, senderName }: { creds: VaultSharedCredentials; sender
   return (
     <>
       <div className="px-8 pt-8 pb-5 border-b border-[#f0f0f0]">
-        <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Login details</p>
+        <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Login details</p>
         <h1 className="text-xl font-semibold text-[#0a0a0a] mt-1 break-words">{creds.entryName}</h1>
-        <p className="text-xs text-[#999] mt-1.5">Shared by {senderName}</p>
+        <p className="text-[12.5px] text-[#999] mt-1.5">Shared by {senderName}</p>
       </div>
 
       {hidden ? (
@@ -205,7 +202,7 @@ function Revealed({ creds, senderName }: { creds: VaultSharedCredentials; sender
           <div className="border border-[#eaeaea] rounded-xl px-4 py-3">
             <div className="flex items-center gap-1.5 mb-1">
               <StickyNote className="w-3.5 h-3.5 text-[#999]" />
-              <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">Notes</p>
+              <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">Notes</p>
             </div>
             <p className="text-sm text-[#444] whitespace-pre-wrap break-words">{creds.notes}</p>
           </div>
@@ -223,7 +220,7 @@ function Revealed({ creds, senderName }: { creds: VaultSharedCredentials; sender
         </p>
         <button
           onClick={() => setHidden((h) => !h)}
-          className="shrink-0 flex items-center gap-1.5 border border-[#eaeaea] bg-white text-xs font-medium text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors"
+          className="shrink-0 flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[12.5px] font-medium text-[#444] px-3 py-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors"
         >
           {hidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           {hidden ? "Show" : "Hide"}
@@ -259,7 +256,7 @@ function Fact({ icon: Icon, label, value, detail }: { icon: React.ElementType; l
     <div className="border border-[#eaeaea] rounded-xl px-3.5 py-3 min-w-0">
       <div className="flex items-center gap-1.5">
         <Icon className="w-3.5 h-3.5 text-[#999]" />
-        <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
       </div>
       <p className="text-sm font-medium text-[#0a0a0a] mt-1 truncate">{value}</p>
       <p className="text-[11px] text-[#999] truncate" data-tip={detail}>{detail}</p>
@@ -297,7 +294,7 @@ function Field({
     <div className="border border-[#eaeaea] rounded-xl px-4 py-3">
       <div className="flex items-center gap-1.5">
         <Icon className="w-3.5 h-3.5 text-[#999]" />
-        <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
       </div>
       <div className="flex items-center gap-2 mt-1">
         {href ? (

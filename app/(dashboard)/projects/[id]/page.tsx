@@ -262,7 +262,7 @@ export default function ProjectDetailPage() {
         {isAdmin && (
           <button
             onClick={openEdit}
-            className="flex items-center gap-1.5 text-sm font-medium bg-[#0a0a0a] text-white px-3 py-1.5 rounded-lg hover:bg-[#333] transition-colors shrink-0"
+            className="btn btn-primary btn-sm shrink-0"
           >
             <Pencil className="w-3.5 h-3.5" />
             Edit
@@ -271,17 +271,17 @@ export default function ProjectDetailPage() {
       </div>
 
       {/* Header card */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl p-6 mb-6">
+      <div className="card p-6 mb-6">
         <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold text-[#0a0a0a] leading-tight mb-2">{project.name}</h1>
             <p className="text-sm text-[#666] leading-relaxed">{project.description}</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${st.bg} ${st.text}`}>
+            <span className={`inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-semibold ${st.bg} ${st.text}`}>
               {st.label}
             </span>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-[#444] bg-[#f7f7f7] px-3 py-1 rounded-full border border-[#eaeaea]">
+            <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#444] bg-[#f7f7f7] px-3 py-1 rounded-full border border-[#eaeaea]">
               <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: pr.color }} />
               {pr.label} Priority
             </span>
@@ -306,7 +306,7 @@ export default function ProjectDetailPage() {
               return (
                 <div
                   key={def.id}
-                  className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-[#eaeaea] bg-[#fafafa]"
+                  className="flex items-center gap-1.5 text-[12.5px] px-2.5 py-1 rounded-full border border-[#eaeaea] bg-[#fafafa]"
                   style={{ color: textColor }}
                 >
                   <span
@@ -334,10 +334,10 @@ export default function ProjectDetailPage() {
           />
 
           {/* Team */}
-          <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+          <div className="card p-5">
             <div className="flex items-center justify-between mb-4">
               <p className="text-sm font-semibold text-[#0a0a0a]">Team</p>
-              <span className="text-xs text-[#999]">
+              <span className="text-[12.5px] text-[#999]">
                 {project.team.length} member{project.team.length !== 1 ? "s" : ""}
               </span>
             </div>
@@ -347,7 +347,7 @@ export default function ProjectDetailPage() {
                 return (
                   <div key={name} className="flex items-center gap-3 py-1">
                     <div className={`w-8 h-8 rounded-full ${c.bg} ${c.text} flex items-center justify-center shrink-0`}>
-                      <span className="text-xs font-semibold">{getInitials(name)}</span>
+                      <span className="text-[12.5px] font-semibold">{getInitials(name)}</span>
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-[#0a0a0a]">{name}</p>
@@ -364,20 +364,20 @@ export default function ProjectDetailPage() {
         <div className="lg:col-span-1 space-y-5">
 
           {/* Project details */}
-          <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+          <div className="card p-5">
             <p className="text-sm font-semibold text-[#0a0a0a] mb-4">Details</p>
             <div className="space-y-4">
               <div>
-                <p className="text-[10px] text-[#999] uppercase tracking-wider mb-1.5">Assigned To</p>
+                <p className="text-[11px] text-[#999] uppercase tracking-wider mb-1.5">Assigned To</p>
                 <div className="flex flex-wrap gap-1.5">
                   {project.team.map((name) => {
                     const c = getAvatarColor(name);
                     return (
                       <div key={name} className="flex items-center gap-1.5 bg-[#fafafa] border border-[#eaeaea] rounded-full px-2 py-1">
                         <div className={`w-4 h-4 rounded-full ${c.bg} ${c.text} flex items-center justify-center shrink-0`}>
-                          <span className="text-[8px] font-semibold">{getInitials(name)}</span>
+                          <span className="text-[11px] font-semibold">{getInitials(name)}</span>
                         </div>
-                        <span className="text-xs text-[#444]">{name.split(" ")[0]}</span>
+                        <span className="text-sm text-[#444]">{name.split(" ")[0]}</span>
                       </div>
                     );
                   })}
@@ -385,16 +385,16 @@ export default function ProjectDetailPage() {
                 </div>
               </div>
               <div>
-                <p className="text-[10px] text-[#999] uppercase tracking-wider mb-1">Owner</p>
+                <p className="text-[11px] text-[#999] uppercase tracking-wider mb-1">Owner</p>
                 <div className="flex items-center gap-2">
                   <div className={`w-6 h-6 rounded-full ${getAvatarColor(project.owner).bg} ${getAvatarColor(project.owner).text} flex items-center justify-center shrink-0`}>
-                    <span className="text-[9px] font-semibold">{getInitials(project.owner)}</span>
+                    <span className="text-[11px] font-semibold">{getInitials(project.owner)}</span>
                   </div>
                   <p className="text-sm font-medium text-[#0a0a0a]">{project.owner}</p>
                 </div>
               </div>
               <div>
-                <p className="text-[10px] text-[#999] uppercase tracking-wider mb-1">Deadline</p>
+                <p className="text-[11px] text-[#999] uppercase tracking-wider mb-1">Deadline</p>
                 {project.deadlineTbd ? (
                   <p className="text-sm font-medium text-[#999]">To be decided</p>
                 ) : (
@@ -409,25 +409,25 @@ export default function ProjectDetailPage() {
                 )}
               </div>
               <div>
-                <p className="text-[10px] text-[#999] uppercase tracking-wider mb-1">Status</p>
-                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${st.bg} ${st.text}`}>
+                <p className="text-[11px] text-[#999] uppercase tracking-wider mb-1">Status</p>
+                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${st.bg} ${st.text}`}>
                   {st.label}
                 </span>
               </div>
               {(project.ispPrimary ?? project.isp) && (
                 <div>
-                  <p className="text-[10px] text-[#999] uppercase tracking-wider mb-2">ISP</p>
+                  <p className="text-[11px] text-[#999] uppercase tracking-wider mb-2">ISP</p>
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-1.5">
                       <Wifi className="w-3.5 h-3.5 text-[#0070f3] shrink-0" />
                       <p className="text-sm font-medium text-[#0a0a0a]">{project.ispPrimary ?? project.isp}</p>
-                      <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Primary</span>
+                      <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Primary</span>
                     </div>
                     {project.ispSecondary && (
                       <div className="flex items-center gap-1.5">
                         <Wifi className="w-3.5 h-3.5 text-[#999] shrink-0" />
                         <p className="text-sm font-medium text-[#444]">{project.ispSecondary}</p>
-                        <span className="text-[9px] font-semibold text-[#666] bg-[#f1f1f1] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Secondary</span>
+                        <span className="text-[11px] font-semibold text-[#666] bg-[#f1f1f1] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Secondary</span>
                       </div>
                     )}
                   </div>
@@ -437,7 +437,7 @@ export default function ProjectDetailPage() {
           </div>
 
           {/* Quick stats */}
-          <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+          <div className="card p-5">
             <p className="text-sm font-semibold text-[#0a0a0a] mb-4">Quick Stats</p>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
@@ -445,7 +445,7 @@ export default function ProjectDetailPage() {
                   <BarChart3 className="w-3.5 h-3.5 text-[#0070f3]" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#999] uppercase tracking-wider mb-0.5">Progress</p>
+                  <p className="text-[11px] text-[#999] uppercase tracking-wider mb-0.5">Progress</p>
                   <p className="text-sm font-semibold text-[#0a0a0a]">{computedProgress}%</p>
                 </div>
               </div>
@@ -454,7 +454,7 @@ export default function ProjectDetailPage() {
                   <CalendarDays className={`w-3.5 h-3.5 ${isOverdue ? "text-[#f31260]" : "text-[#f5a524]"}`} />
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#999] uppercase tracking-wider mb-0.5">
+                  <p className="text-[11px] text-[#999] uppercase tracking-wider mb-0.5">
                     {project.deadlineTbd ? "Deadline" : project.status === "completed" ? "Completed" : isOverdue ? "Overdue By" : "Days Left"}
                   </p>
                   <p className={`text-sm font-semibold ${isOverdue ? "text-[#f31260]" : project.deadlineTbd ? "text-[#999]" : "text-[#0a0a0a]"}`}>
@@ -467,7 +467,7 @@ export default function ProjectDetailPage() {
                   <Users className="w-3.5 h-3.5 text-[#7c3aed]" />
                 </div>
                 <div>
-                  <p className="text-[10px] text-[#999] uppercase tracking-wider mb-0.5">Team Size</p>
+                  <p className="text-[11px] text-[#999] uppercase tracking-wider mb-0.5">Team Size</p>
                   <p className="text-sm font-semibold text-[#0a0a0a]">{project.team.length}</p>
                 </div>
               </div>
@@ -476,7 +476,7 @@ export default function ProjectDetailPage() {
 
           {/* Client info */}
           {project.clientName && (
-            <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+            <div className="card p-5">
               <p className="text-sm font-semibold text-[#0a0a0a] mb-4">Client</p>
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
@@ -498,7 +498,7 @@ export default function ProjectDetailPage() {
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(project.clientLocation)}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 shrink-0 text-xs font-medium border border-[#eaeaea] text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
+                        className="inline-flex items-center gap-1.5 shrink-0 text-[12.5px] font-medium border border-[#eaeaea] text-[#444] px-2.5 py-1.5 rounded-lg hover:bg-[#f5f5f5] hover:border-[#d4d4d4] transition-colors"
                       >
                         <ExternalLink className="w-3 h-3" />
                         Maps
@@ -518,10 +518,10 @@ export default function ProjectDetailPage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           {contact.name && (
-                            <p className="text-xs font-semibold text-[#0a0a0a]">{contact.name}</p>
+                            <p className="text-[12.5px] font-semibold text-[#0a0a0a]">{contact.name}</p>
                           )}
                           {contact.isMain && (
-                            <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0">Main</span>
+                            <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0">Main</span>
                           )}
                         </div>
                         {contact.designation && (
@@ -532,7 +532,7 @@ export default function ProjectDetailPage() {
                     {contact.email && (
                       <div className="flex items-center gap-2">
                         <Mail className="w-3 h-3 text-[#999] shrink-0" />
-                        <a href={`mailto:${contact.email}`} className="text-xs text-[#0070f3] hover:underline truncate">
+                        <a href={`mailto:${contact.email}`} className="text-[12.5px] text-[#0070f3] hover:underline truncate">
                           {contact.email}
                         </a>
                       </div>
@@ -540,7 +540,7 @@ export default function ProjectDetailPage() {
                     {contact.phone && (
                       <div className="flex items-center gap-2">
                         <Phone className="w-3 h-3 text-[#999] shrink-0" />
-                        <a href={`tel:${contact.phone}`} className="text-xs text-[#444] hover:text-[#0070f3] transition-colors">
+                        <a href={`tel:${contact.phone}`} className="text-sm text-[#444] hover:text-[#0070f3] transition-colors">
                           {formatPhone(contact.phone)}
                         </a>
                       </div>
@@ -583,7 +583,7 @@ export default function ProjectDetailPage() {
               </button>
               <button
                 onClick={handleSave}
-                className="bg-[#0a0a0a] text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-[#333] transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 Save Changes
               </button>
@@ -591,7 +591,7 @@ export default function ProjectDetailPage() {
           }
         >
           <div className="space-y-4">
-            <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Project Details</p>
+            <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Project Details</p>
 
             <FormField label="Project Name" required>
               <input
@@ -658,14 +658,14 @@ export default function ProjectDetailPage() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-xs font-medium text-[#444]">
+                <span className="text-[12.5px] font-medium text-[#444]">
                   Deadline
                   {!form.deadlineTbd && <span className="text-[#f31260] ml-0.5">*</span>}
                 </span>
                 <button
                   type="button"
                   onClick={() => setField("deadlineTbd", !form.deadlineTbd)}
-                  className="flex items-center gap-1.5 text-[10px] text-[#999] hover:text-[#555] transition-colors select-none"
+                  className="flex items-center gap-1.5 text-[11px] text-[#999] hover:text-[#555] transition-colors select-none"
                 >
                   <div className={`w-3.5 h-3.5 rounded border flex items-center justify-center transition-colors ${
                     form.deadlineTbd
@@ -691,7 +691,7 @@ export default function ProjectDetailPage() {
             </div>
 
             <div className="border-t border-[#f7f7f7] pt-4">
-              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">Ownership</p>
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">Ownership</p>
             </div>
 
             <FormField label="Owner" required>
@@ -703,7 +703,7 @@ export default function ProjectDetailPage() {
             </FormField>
 
             <div className="border-t border-[#f7f7f7] pt-4">
-              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
                 Client / Company
                 <span className="ml-2 normal-case font-normal text-[#999]">Optional</span>
               </p>
@@ -731,15 +731,15 @@ export default function ProjectDetailPage() {
               <input className={inputClass} value={form.clientLocation} onChange={(e) => setField("clientLocation", e.target.value)} />
             </FormField>
             <div>
-              <p className="text-[10px] font-medium text-[#999] mb-2 uppercase tracking-wider">Points of Contact</p>
+              <p className="text-[11px] font-medium text-[#999] mb-2 uppercase tracking-wider">Points of Contact</p>
               <div className="space-y-3">
                 {form.contacts.map((contact, i) => (
                   <div key={i} className="border border-[#eaeaea] rounded-lg p-3 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <p className="text-xs font-medium text-[#444]">Contact {i + 1}</p>
+                        <p className="text-[12.5px] font-medium text-[#444]">Contact {i + 1}</p>
                         {contact.isMain && form.contacts.length > 1 && (
-                          <span className="text-[9px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
+                          <span className="text-[11px] font-semibold text-[#0070f3] bg-[#e8f2ff] px-1.5 py-0.5 rounded-full uppercase tracking-wide">Main</span>
                         )}
                       </div>
                       <div className="flex items-center gap-3">
@@ -747,7 +747,7 @@ export default function ProjectDetailPage() {
                           <button
                             type="button"
                             onClick={() => setMainContact(i)}
-                            className={`flex items-center gap-1.5 text-[10px] transition-colors select-none ${contact.isMain ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
+                            className={`flex items-center gap-1.5 text-[11px] transition-colors select-none ${contact.isMain ? "text-[#0070f3]" : "text-[#999] hover:text-[#555]"}`}
                           >
                             <div className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center transition-colors ${contact.isMain ? "border-[#0070f3]" : "border-[#d4d4d4] hover:border-[#999]"}`}>
                               {contact.isMain && <div className="w-1.5 h-1.5 rounded-full bg-[#0070f3]" />}
@@ -759,7 +759,7 @@ export default function ProjectDetailPage() {
                           <button
                             type="button"
                             onClick={() => removeContact(i)}
-                            className="text-[10px] text-[#f31260] hover:text-[#d00050] transition-colors"
+                            className="text-[11px] text-[#f31260] hover:text-[#d00050] transition-colors"
                           >
                             Remove
                           </button>
@@ -817,7 +817,7 @@ export default function ProjectDetailPage() {
             </div>
 
             <div className="border-t border-[#f7f7f7] pt-4">
-              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-widest mb-3">
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-3">
                 Team Members
                 {form.team.length > 0 && (
                   <span className="ml-2 normal-case font-normal text-[#0070f3]">{form.team.length} selected</span>
@@ -843,13 +843,13 @@ export default function ProjectDetailPage() {
                     <div
                       className={`w-7 h-7 rounded-full ${selected ? "bg-[#0070f3]" : colors.bg} ${selected ? "text-white" : colors.text} flex items-center justify-center shrink-0`}
                     >
-                      <span className="text-[10px] font-semibold">{getInitials(emp.name)}</span>
+                      <span className="text-[11px] font-semibold">{getInitials(emp.name)}</span>
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-xs font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
+                      <p className={`text-[12.5px] font-medium truncate ${selected ? "text-[#0070f3]" : "text-[#0a0a0a]"}`}>
                         {emp.name}
                       </p>
-                      <p className="text-[10px] text-[#999] truncate">{emp.department}</p>
+                      <p className="text-[11px] text-[#999] truncate">{emp.department}</p>
                     </div>
                   </button>
                 );

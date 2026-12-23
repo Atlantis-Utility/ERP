@@ -15,23 +15,311 @@
 /* Class-based dark mode for Tailwind v4 */
 @variant dark (&:where(.dark.dark *));
 
+/* ── Design tokens ───────────────────────────────────────────────────────────
+   The same system as the portal (../SMS, app/globals.css) and the website
+   (altantis, src/styles/tokens.css). Every colour is a pair: a light value
+   on :root and its dark counterpart on html.dark. Tailwind classes built on
+   them (bg-surface, text-fg, border-line, bg-brand, bg-tint-blue…) switch
+   with the theme by themselves.
+
+   Neutrals : canvas (the page) < surface (cards) < surface-2/3 (wells, hovers)
+   Text     : fg > fg-muted. Nothing a person reads goes below fg-muted -
+              fg-subtle and fg-faint are for icons, rules, disabled controls
+              and placeholders only. The pre-token greys (#999, #bbb and the
+              rest) are mapped onto fg-muted in the compatibility layer at
+              the bottom of this file for the same reason: they were chosen
+              against a plain white page, and on the warm canvas, at the
+              sizes this app is written in, they read as missing.
+   Brand    : Atlantis orange - focus, links, the current page, selection
+   ink-*    : a strong status colour (icons, solid marks)
+   tint-*   : its soft background (badges, icon tiles, selected rows)
+
+   New UI should use these. The compatibility layer near the bottom maps the
+   app's older hard-coded hex classes onto them, so pages written before the
+   change follow the palette without being rewritten.
+   ─────────────────────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
+  /* The website's look (atlantisutility.com): a warm off-white page, white
+     cards with soft warm hairlines, near-black ink with a brown undertone,
+     and the Atlantis orange. */
+  --background: #fcf7f4;
+  --foreground: #161210;
+
+  --canvas: #fcf7f4;
+  --surface: #ffffff;
+  --surface-2: #fff9f6;                  /* the site's "paper" */
+  --surface-3: #f5f0ed;                  /* the site's "sand": chips, wells, rows */
+  --fill: rgb(110 80 64 / 0.08);         /* warm grey fill: quiet buttons, hovers */
+  --fill-strong: rgb(110 80 64 / 0.14);
+  --line: #ebe4e0;
+  --line-soft: #f3eeea;
+  --line-strong: #d8d0cc;
+  --fg: #161210;
+  --fg-muted: #6b625e;
+  --fg-subtle: #8f8682;
+  --fg-faint: #d0c6c0;
+  --input: #ffffff;
+
+  --brand: #df3700;
+  --brand-hover: #c43000;
+  --brand-strong: #c43000;               /* orange text on a tint or on small type (4.9:1) */
+  --brand-tint: #fdede6;
+
+  --shadow-xs: 0 1px 2px rgb(22 18 16 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(22 18 16 / 0.04), 0 4px 12px -2px rgb(22 18 16 / 0.06);
+  --shadow-lg: 0 24px 48px -16px rgb(22 18 16 / 0.22), 0 6px 14px -6px rgb(22 18 16 / 0.08);
+
+  --ink-indigo: #5856d6; --tint-indigo: #eeeefc;
+  --ink-blue:   #2563eb; --tint-blue:   #ebf1fe;
+  --ink-violet: #9b45d0; --tint-violet: #f6ecfc;
+  --ink-teal:   #0e8f8a; --tint-teal:   #e3f6f4;
+  --ink-cyan:   #1d8fc4; --tint-cyan:   #e7f5fc;
+  --ink-amber:  #b86e00; --tint-amber:  #fff4e0;
+  --ink-orange: #d56d00; --tint-orange: #fff1e3;
+  --ink-green:  #1f8a4c; --tint-green:  #e7f6ec;
+  --ink-pink:   #e0245e; --tint-pink:   #fdeaf0;
+  --ink-rose:   #d23a1e; --tint-rose:   #fdecea;
+  --ink-slate:  #6b625e; --tint-slate:  #f5f0ed;
+
+  /* Chart series. The ink-* steps above are tuned for text and run too
+     light to sit as fills on a dark surface, so the dark column below is
+     its own set of steps, not an automatic flip. This order is the one
+     that passes: on-hold next to active, because amber beside either
+     green or rose is indistinguishable under deuteranopia. Measured with
+     the data-viz validator - worst adjacent pair (overdue/completed) is
+     delta-E 7.0 light, 7.1 dark, which is legal only because every row
+     carries its own swatch and name. Re-run it before changing a value. */
+  --chart-hold:   #b86e00;
+  --chart-active: #5856d6;
+  --chart-done:   #1f8a4c;
+  --chart-late:   #d23a1e;
+  --switch-on: #1f8a4c;
 }
 
 html.dark {
   color-scheme: dark;
-  --background: #111111;
-  --foreground: #f0f0f0;
+  --background: #121010;
+  --foreground: #f7f2ef;
+
+  --canvas: #121010;
+  --surface: #1b1817;
+  --surface-2: #211d1b;
+  --surface-3: #2a2522;
+  --fill: rgb(180 160 150 / 0.13);
+  --fill-strong: rgb(180 160 150 / 0.2);
+  --line: #322c29;
+  --line-soft: #2a2522;
+  --line-strong: #433b37;
+  --fg: #f7f2ef;
+  --fg-muted: #b3aaa5;
+  --fg-subtle: #8f8682;
+  --fg-faint: #4d4541;
+  --input: #211d1b;
+
+  --brand: #f2561d;
+  --brand-hover: #ff6a33;
+  --brand-strong: #ff7a45;
+  --brand-tint: #3a1b0f;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 20px 48px -12px rgb(0 0 0 / 0.7), 0 6px 14px -6px rgb(0 0 0 / 0.5);
+
+  --ink-indigo: #8e8bff; --tint-indigo: #1f1d3d;
+  --ink-blue:   #5b9bff; --tint-blue:   #0f2240;
+  --ink-violet: #c77df2; --tint-violet: #2b1636;
+  --ink-teal:   #3fc9c2; --tint-teal:   #0c2b2a;
+  --ink-cyan:   #64d2ff; --tint-cyan:   #0d2a38;
+  --ink-amber:  #ffb340; --tint-amber:  #33240a;
+  --ink-orange: #ff9f3d; --tint-orange: #33200a;
+  --ink-green:  #3ccf73; --tint-green:  #0d2e19;
+  --ink-pink:   #ff5c8a; --tint-pink:   #3a0f1c;
+  --ink-rose:   #ff6a52; --tint-rose:   #3a1410;
+  --ink-slate:  #b3aaa5; --tint-slate:  #2a2522;
+
+  --chart-hold:   #c28831;
+  --chart-active: #8e8bff;
+  --chart-done:   #35b665;
+  --chart-late:   #d15743;
+  --switch-on: #3ccf73;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-line-seed), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-faint: var(--fg-faint);
+  --color-input: var(--input);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-switch-on: var(--switch-on);
+
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-tint: var(--brand-tint);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-lg: var(--shadow-lg);
+
+  --color-ink-indigo: var(--ink-indigo); --color-tint-indigo: var(--tint-indigo);
+  --color-ink-blue: var(--ink-blue);     --color-tint-blue: var(--tint-blue);
+  --color-ink-violet: var(--ink-violet); --color-tint-violet: var(--tint-violet);
+  --color-ink-teal: var(--ink-teal);     --color-tint-teal: var(--tint-teal);
+  --color-ink-cyan: var(--ink-cyan);     --color-tint-cyan: var(--tint-cyan);
+  --color-ink-amber: var(--ink-amber);   --color-tint-amber: var(--tint-amber);
+  --color-ink-orange: var(--ink-orange); --color-tint-orange: var(--tint-orange);
+  --color-ink-green: var(--ink-green);   --color-tint-green: var(--tint-green);
+  --color-ink-pink: var(--ink-pink);     --color-tint-pink: var(--tint-pink);
+  --color-ink-rose: var(--ink-rose);     --color-tint-rose: var(--tint-rose);
+  --color-ink-slate: var(--ink-slate);   --color-tint-slate: var(--tint-slate);
+
+  --color-chart-hold: var(--chart-hold);
+  --color-chart-active: var(--chart-active);
+  --color-chart-done: var(--chart-done);
+  --color-chart-late: var(--chart-late);
 }
+
+/* ── Building blocks ─────────────────────────────────────────────────────────
+   One look for every button, field, card and badge, after the website
+   (atlantisutility.com): pill buttons, a filled Atlantis orange for the
+   main action, white outlined fields and cards on a warm page, sand chips.
+
+     .btn + .btn-primary    the main action (Save, Add, Create): filled orange
+          | .btn-secondary  everything else: white, hairline outline
+          | .btn-tinted     a softer call to action: orange on peach
+          | .btn-ghost      quiet toolbar and icon buttons
+          | .btn-plain      an orange text button ("Edit", "View all")
+          | .btn-danger | .btn-danger-ghost
+          | .btn-brand      the same as primary (kept for older markup)
+          + .btn-sm (30px) | .btn-icon (round)
+     .input                 white field, warm hairline, orange ring on focus
+     .field-label, .field-hint
+     .card                  a panel: white, warm hairline, rounded 16px
+     .segmented / .segmented-item   filter chips: sand pills, the chosen one peach
+     .badge + .badge-neutral | -brand | -blue | -green | -amber | -rose | -violet
+     .section-title         a small heading inside a card
+     .logo-plate            a customer's logo on white, in either mode
+   Extra utilities on the element still win (they're in a later layer), so
+   `btn btn-primary w-full` works.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-full text-[14px] font-medium leading-none tracking-[-0.01em] whitespace-nowrap select-none transition-[background-color,color,box-shadow,opacity,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn > svg { @apply w-4 h-4 shrink-0; }
+  .btn-sm { @apply h-[30px] px-3 gap-1.5 text-[13px]; }
+  .btn-sm > svg { @apply w-3.5 h-3.5; }
+  .btn-icon { @apply w-9 px-0; }
+  .btn-sm.btn-icon { @apply w-[30px] px-0; }
+
+  .btn-primary, .btn-brand { @apply bg-brand text-white font-semibold hover:bg-brand-hover; }
+  .btn-secondary { @apply bg-surface text-fg border border-line shadow-xs hover:bg-surface-2 hover:border-line-strong; }
+  .btn-tinted { @apply bg-brand-tint text-brand-strong font-semibold hover:bg-brand/15; }
+  .btn-ghost { @apply text-fg-muted hover:bg-fill hover:text-fg; }
+  .btn-plain { @apply text-brand-strong font-semibold hover:bg-brand-tint px-2.5; }
+  .btn-danger { @apply bg-ink-rose text-white font-semibold hover:bg-ink-rose/90; }
+  .btn-danger-ghost { @apply text-ink-rose hover:bg-tint-rose; }
+
+  .input {
+    @apply w-full h-9 px-3 rounded-[10px] border border-line bg-input text-[14px] text-fg placeholder:text-fg-subtle outline-none transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong focus:bg-surface focus:border-brand focus:ring-4 focus:ring-brand/12 disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+  textarea.input { @apply h-auto py-2 leading-relaxed; }
+  select.input { @apply pr-8 appearance-none cursor-pointer; }
+
+  .field-label { @apply block text-[13px] font-medium text-fg-muted mb-1.5; }
+  .field-hint { @apply block text-xs text-fg-muted mt-1.5; }
+
+  .card { @apply bg-surface border border-line rounded-[16px] shadow-xs; }
+  .section-title { @apply text-[15px] font-bold tracking-[-0.015em] text-fg; }
+
+  /* The website's filter chips: sand pills, the chosen one orange on peach. */
+  .segmented { @apply inline-flex items-center gap-1; }
+  .segmented-item { @apply h-8 px-3.5 rounded-full bg-surface-3 text-[13px] font-medium text-fg-muted whitespace-nowrap transition-[background-color,color,box-shadow] duration-150 hover:text-fg hover:bg-fill-strong; }
+  .segmented-item[aria-pressed="true"], .segmented-item[aria-selected="true"], .segmented-item[data-active="true"] { @apply bg-brand-tint text-brand-strong font-semibold; }
+
+  /* Tabs. The portal floats its tab group on a sand track; here the group
+     sits on the hairline that already divides a panel's header from its
+     body, so a tab row reads as part of the panel rather than a control
+     dropped on top of one. The selected tab takes the brand tint and a
+     2px brand edge where it meets the rail. */
+  .tab-rail { @apply flex items-center gap-1 px-3 pt-2 border-b border-line overflow-x-auto; scrollbar-width: none; }
+  .tab-rail::-webkit-scrollbar { display: none; }
+  .tab-rail > .segmented-item {
+    @apply h-9 shrink-0 bg-transparent rounded-b-none rounded-t-[10px] -mb-px border-b-2 border-transparent;
+  }
+  .tab-rail > .segmented-item:hover { @apply bg-fill; }
+  .tab-rail > .segmented-item[aria-pressed="true"],
+  .tab-rail > .segmented-item[aria-selected="true"] { @apply bg-brand-tint text-brand-strong border-b-brand; }
+
+  /* The count a tab carries. Parenthesised numbers read as an aside; this
+     reads as part of the tab, and goes brand when the tab is selected. */
+  .tab-count { @apply inline-flex items-center h-[18px] px-1.5 rounded-full bg-fill text-fg-muted text-[11px] font-semibold tabular-nums; }
+  .segmented-item[aria-pressed="true"] .tab-count,
+  .segmented-item[aria-selected="true"] .tab-count { @apply bg-surface/70 text-brand-strong; }
+
+  .badge { @apply inline-flex items-center gap-1 h-5 px-2 rounded-full text-[11px] font-medium leading-none whitespace-nowrap; }
+  .badge-neutral { @apply bg-fill text-fg-muted; }
+  .badge-blue { @apply bg-tint-blue text-ink-blue; }
+  .badge-brand { @apply bg-brand-tint text-brand-strong; }
+  .badge-green { @apply bg-tint-green text-ink-green; }
+  .badge-amber { @apply bg-tint-amber text-ink-amber; }
+  .badge-rose { @apply bg-tint-rose text-ink-rose; }
+  .badge-violet { @apply bg-tint-violet text-ink-violet; }
+}
+
+/* A white plate for a customer's logo, white in both modes.
+   Logos are drawn for a white page; on the dark surface a dark wordmark on
+   a transparent background vanishes. Size and padding go on the element. */
+.logo-plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #ffffff;
+  border: 1px solid var(--line);
+}
+html.dark .logo-plate {
+  border-color: rgb(255 255 255 / 0.08);
+}
+.logo-plate > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* A focus card: dark warm ink in both modes. Inside it "surface" means the
+   light text colour, so text-surface / bg-surface/10 read as ink-on-dark. */
+.ink-panel {
+  --surface: #fcf7f4;
+  --color-surface: #fcf7f4;
+  background-color: #1c1513;
+  color: #fcf7f4;
+}
+html.dark .ink-panel {
+  background-color: #241c19;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* Page titles in the website's display face. */
+h1 { font-family: var(--font-display); }
+
+/* The Atlantis mark, in the brand orange. */
+.brand-mark { background: var(--brand); color: #ffffff; }
 
 * {
   box-sizing: border-box;
@@ -40,9 +328,18 @@ html.dark {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font-size: 14px;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+::selection { background: color-mix(in srgb, var(--brand) 22%, transparent); }
+
+/* Native radios, checkboxes and ranges in the brand colour, not the browser's blue. */
+:root { accent-color: var(--brand); }
 
 /* Pointer cursor on all interactive elements */
 button:not(:disabled),
@@ -68,183 +365,241 @@ button:disabled {
   }
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+/* Scrollbar: a slim warm-sand pill that darkens under the pointer, on a
+   clear track. Chrome, Edge and Safari take the ::-webkit rules; Firefox
+   only understands scrollbar-color, so it gets that alone - in Chrome,
+   setting it would switch the ::-webkit rules off. The transparent border
+   is padding: the pill sits 3px in from the edge and the hit area stays
+   12px wide. */
+::-webkit-scrollbar { width: 12px; height: 12px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #b0b0b0; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--fg-subtle); }
+::-webkit-scrollbar-thumb:active { background-color: var(--fg-muted); }
+@supports (-moz-appearance: none) {
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
 
-/* ── Dark mode overrides ─────────────────────────────────────────────────────
-   Rules outside @layer have higher precedence than Tailwind's @layer utilities,
-   so these automatically cascade over every hardcoded Tailwind class app-wide.
+/* ╔═══════════════════════════════════════════════════════════════════════════╗
+   ║  Compatibility layer: the old palette, re-pointed at the tokens above.    ║
+   ╚═══════════════════════════════════════════════════════════════════════════╝
+
+   The ERP predates the design system and writes colour as a hard-coded hex
+   in the markup - 6,336 of them across 150 files, in roughly a hundred
+   distinct shades. Rewriting every one by hand would be a very large diff
+   with a bug behind any slip, so instead each shade is mapped onto the
+   token that now carries its meaning. Rules outside @layer outrank
+   Tailwind's utilities, so the mapping reaches every page at once and the
+   whole app follows the palette - including dark mode, free, because the
+   tokens already switch.
+
+   Two consequences worth knowing:
+     - The old accent was a blue (#0070f3). It is the Atlantis orange now,
+       everywhere, along with the pale blue tints that went with it.
+     - A new page should use the tokens and building blocks directly. This
+       layer is for what was written before; it is not a palette to add to.
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Scrollbar */
-html.dark ::-webkit-scrollbar-thumb { background: #3a3a3a; }
-html.dark ::-webkit-scrollbar-thumb:hover { background: #555555; }
+/* ── Surfaces ── */
+.bg-white,
+.bg-\[\#fff\],
+.bg-\[\#ffffff\]            { background-color: var(--surface); }
+.bg-\[\#fafafa\],
+.bg-\[\#f8f8f8\],
+.bg-\[\#f7f7f7\]            { background-color: var(--surface-2); }
+.bg-\[\#f5f5f5\],
+.bg-\[\#f4f4f4\],
+.bg-\[\#f2f2f2\],
+.bg-\[\#f1f1f1\],
+.bg-\[\#f0f0f0\],
+.bg-\[\#eee\],
+.bg-\[\#eeeeee\]            { background-color: var(--surface-3); }
+.bg-\[\#eaeaea\],
+.bg-\[\#e5e5e5\],
+.bg-\[\#e0e0e0\],
+.bg-\[\#ddd\]               { background-color: var(--fill-strong); }
 
-/* ── Backgrounds ── */
-html.dark .bg-white            { background-color: #111111; }
-html.dark .bg-\[\#fafafa\]     { background-color: #171717; }
-html.dark .bg-\[\#f5f5f5\]     { background-color: #222222; }
-html.dark .bg-\[\#f4f4f4\]     { background-color: #1e1e1e; }
-html.dark .bg-\[\#f8f8f8\]     { background-color: #1c1c1c; }
-html.dark .bg-\[\#f0f0f0\]     { background-color: #262626; }
-html.dark .bg-\[\#f1f1f1\]     { background-color: #222222; }
-html.dark .bg-\[\#fef2f2\]     { background-color: #2d1515; }
-html.dark .bg-\[\#f0fdf4\]     { background-color: #0f2318; }
-html.dark .bg-\[\#eff6ff\]     { background-color: #0f1a2d; }
-html.dark .bg-\[\#fefce8\]     { background-color: #1f1a0d; }
-/* Lead pipeline stage pills (lib/leads-constants.ts), violet/orange/cyan
-   tints that had no dark counterpart, so the stage pill rendered as a light
-   block in dark mode. */
-html.dark .bg-\[\#f3e8ff\]     { background-color: #231831; }
-html.dark .bg-\[\#fff7e6\]     { background-color: #2a1e0c; }
-html.dark .bg-\[\#ecfeff\]     { background-color: #0c2226; }
-/* "Main contact" on Quick Access vendor cards (amber), and the Vault's
-   outside-link status pills, so neither renders as a light block. */
-html.dark .bg-\[\#fffbeb\]     { background-color: #1f1a0d; }
-html.dark .bg-\[\#fef3c7\]     { background-color: #33270b; }
-html.dark .border-\[\#fde68a\] { border-color: #4a3a10; }
-html.dark .border-\[\#fcd34d\] { border-color: #6b5214; }
-html.dark .text-\[\#92400e\]   { color: #fcd34d; }
-html.dark .text-\[\#15803d\]   { color: #4ade80; }
-html.dark .text-\[\#b91c1c\]   { color: #f87171; }
-html.dark .border-\[\#fecdd3\] { border-color: #7f1d1d; }
+/* ── Lines ── */
+.border-\[\#eaeaea\],
+.border-\[\#e5e5e5\],
+.border-\[\#e8e8e8\],
+.border-\[\#e0e0e0\],
+.border-\[\#eee\],
+.border-\[\#eeeeee\]        { border-color: var(--line); }
+.border-\[\#f8f8f8\],
+.border-\[\#f7f7f7\],
+.border-\[\#f5f5f5\],
+.border-\[\#f4f4f4\],
+.border-\[\#f2f2f2\],
+.border-\[\#f1f1f1\],
+.border-\[\#f0f0f0\]        { border-color: var(--line-soft); }
+.border-\[\#d4d4d4\],
+.border-\[\#ccc\],
+.border-\[\#ddd\],
+.border-\[\#aaa\]           { border-color: var(--line-strong); }
 
-/* ── Borders ── */
-html.dark .border-\[\#eaeaea\]  { border-color: #2e2e2e; }
-html.dark .border-\[\#f4f4f4\]  { border-color: #252525; }
-html.dark .border-\[\#f5f5f5\]  { border-color: #282828; }
-html.dark .border-\[\#d4d4d4\]  { border-color: #3a3a3a; }
-html.dark .border-\[\#f0f0f0\]  { border-color: #2a2a2a; }
-html.dark .border-\[\#e5e5e5\]  { border-color: #2e2e2e; }
-html.dark .border-\[\#fecaca\]  { border-color: #7f1d1d; }
-html.dark .border-\[\#bbf7d0\]  { border-color: #14532d; }
+.divide-\[\#f8f8f8\] > :not([hidden]) ~ :not([hidden]),
+.divide-\[\#f7f7f7\] > :not([hidden]) ~ :not([hidden]),
+.divide-\[\#f4f4f4\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--line-soft); }
+.divide-\[\#eaeaea\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--line); }
 
-/* Hairline row borders. Thirty-eight files use one of these as the divider
-   between table rows and list items, and neither had a dark counterpart, so
-   every one of them drew a near-white line across a dark table. */
-html.dark .border-\[\#f8f8f8\]  { border-color: #1e1e1e; }
-html.dark .border-\[\#f7f7f7\]  { border-color: #1e1e1e; }
+/* ── Text, darkest to faintest ── */
+.text-\[\#0a0a0a\],
+.text-\[\#111\],
+.text-\[\#111827\],
+.text-\[\#222\]             { color: var(--fg); }
+.text-\[\#333\],
+.text-\[\#444\],
+.text-\[\#555\],
+.text-\[\#666\],
+.text-\[\#6b7280\],
+.text-\[\#777\]             { color: var(--fg-muted); }
+.text-\[\#888\],
+.text-\[\#999\]             { color: var(--fg-muted); }
+.text-\[\#aaa\],
+.text-\[\#bbb\],
+.text-\[\#ccc\],
+.text-\[\#ddd\],
+.text-\[\#e5e5e5\]          { color: var(--fg-muted); }
 
-/* Hover borders. These are meant to lift a shade on hover; unmapped they
-   jumped to near-white on a dark surface, which read as a flash rather than
-   a highlight. */
-html.dark .border-\[\#ccc\]     { border-color: #4a4a4a; }
-html.dark .border-\[\#ddd\]     { border-color: #3f3f3f; }
-html.dark .border-\[\#aaa\]     { border-color: #555555; }
+.bg-\[\#999\],
+.bg-\[\#9ca3af\],
+.bg-\[\#bbb\],
+.bg-\[\#ccc\]               { background-color: var(--fg-subtle); }
 
-/* ── Tinted surfaces that had no dark counterpart ──
-   Each of these is a pale badge or callout background. Unmapped, a tinted
-   surface stays the light-mode tint under html.dark and renders as a bright
-   block on a near-black page - the failure the list above exists to prevent,
-   just with colours nobody had got round to adding. They are mapped onto the
-   dark tints already chosen for their nearest equivalent, so a red callout
-   is the same red whichever hex the page happened to reach for.
+/* ── The accent: was a blue, is the Atlantis orange ── */
+.text-\[\#0070f3\],
+.text-\[\#0060d0\],
+.text-\[\#0060df\],
+.text-\[\#2563eb\],
+.text-\[\#1d4ed8\],
+.text-\[\#3b5bdb\]          { color: var(--brand-strong); }
+.bg-\[\#0070f3\],
+.bg-\[\#0060df\]            { background-color: var(--brand); color: #ffffff; }
+.border-\[\#0070f3\]        { border-color: var(--brand); }
+.ring-\[\#0070f3\]          { --tw-ring-color: var(--brand); }
+.bg-\[\#e8f2ff\],
+.bg-\[\#eff6ff\],
+.bg-\[\#f0f7ff\],
+.bg-\[\#f5faff\],
+.bg-\[\#f0f4ff\],
+.bg-\[\#eef2ff\],
+.bg-\[\#f5f3ff\]            { background-color: var(--brand-tint); }
+.bg-\[\#d8eaff\],
+.hover\:bg-\[\#d8eaff\]:hover { background-color: color-mix(in srgb, var(--brand) 15%, transparent); }
 
-   Any text sitting on them is already handled: the muted text colours
-   (#0a0a0a, #666, #92400e, #b91c1c, #15803d) all lift in dark mode, and the
-   saturated ones stay saturated and read fine against a dark tint. */
-html.dark .bg-\[\#e8f2ff\]     { background-color: #0f1a2d; }  /* blue   */
-html.dark .bg-\[\#eef2ff\]     { background-color: #161a2e; }  /* indigo */
-html.dark .bg-\[\#e8fdf0\]     { background-color: #0f2318; }  /* green  */
-html.dark .bg-\[\#fff0f3\]     { background-color: #2d1515; }  /* red    */
-html.dark .bg-\[\#fff5f5\]     { background-color: #2d1515; }
-html.dark .bg-\[\#fff0f5\]     { background-color: #2d1515; }
-html.dark .bg-\[\#fff1f2\]     { background-color: #2d1515; }
-html.dark .bg-\[\#fff0f0\]     { background-color: #2d1515; }
-html.dark .bg-\[\#fee\]        { background-color: #2d1515; }
-html.dark .bg-\[\#fff8e6\]     { background-color: #2a1e0c; }  /* amber  */
-html.dark .bg-\[\#fff7ed\]     { background-color: #2a1e0c; }
-html.dark .bg-\[\#fff2d4\]     { background-color: #2a1e0c; }
-html.dark .bg-\[\#eee\]        { background-color: #262626; }
-html.dark .border-\[\#eee\]    { border-color: #2e2e2e; }  /* grey   */
-html.dark .bg-\[\#fff\]        { background-color: #111111; }
+/* ── The main action: was a near-black rectangle, is an orange pill ──
+   Scoped to buttons and links, so a dark avatar or chip that happens to use
+   the same hex keeps its ink. [data-toggle] is a switch track, not an
+   action, and keeps its own meaning below. */
+button.bg-\[\#0a0a0a\]:not([data-toggle]),
+a.bg-\[\#0a0a0a\] {
+  background-color: var(--brand);
+  color: #ffffff;
+  border-radius: 9999px;
+}
+button.bg-\[\#0a0a0a\]:not([data-toggle]):hover:not(:disabled),
+a.bg-\[\#0a0a0a\]:hover { background-color: var(--brand-hover); }
+button.bg-\[\#0a0a0a\]:not([data-toggle]):disabled { opacity: 0.4; }
+.border-\[\#0a0a0a\]        { border-color: var(--brand); }
+.ring-\[\#0a0a0a\]          { --tw-ring-color: var(--brand); }
 
-/* ── Divide colors ── */
-html.dark .divide-\[\#f8f8f8\] > :not([hidden]) ~ :not([hidden]) { border-color: #1e1e1e; }
-html.dark .divide-\[\#f4f4f4\] > :not([hidden]) ~ :not([hidden]) { border-color: #252525; }
-html.dark .divide-\[\#eaeaea\] > :not([hidden]) ~ :not([hidden]) { border-color: #2e2e2e; }
+/* ── Status colours ── */
+.text-\[\#f31260\],
+.text-\[\#dc2626\],
+.text-\[\#b91c1c\],
+.text-\[\#ef4444\],
+.text-\[\#d00050\]          { color: var(--ink-rose); }
+.bg-\[\#f31260\],
+.bg-\[\#dc2626\],
+.bg-\[\#ef4444\]            { background-color: var(--ink-rose); color: #ffffff; }
+.border-\[\#f31260\]        { border-color: var(--ink-rose); }
+.border-\[\#fecaca\],
+.border-\[\#fecdd3\]        { border-color: color-mix(in srgb, var(--ink-rose) 35%, transparent); }
+.bg-\[\#fef2f2\],
+.bg-\[\#fff0f3\],
+.bg-\[\#fff5f5\],
+.bg-\[\#fff0f5\],
+.bg-\[\#fff1f2\],
+.bg-\[\#fff0f0\],
+.bg-\[\#fee\],
+.bg-\[\#fdeaea\],
+.bg-\[\#fde8e8\]            { background-color: var(--tint-rose); }
 
-/* ── Text ── */
-html.dark .text-\[\#0a0a0a\]   { color: #f0f0f0; }
-html.dark .text-\[\#111\]      { color: #f0f0f0; }
-html.dark .text-\[\#333\]      { color: #d0d0d0; }
-html.dark .text-\[\#444\]      { color: #cccccc; }
-html.dark .text-\[\#555\]      { color: #b0b0b0; }
-html.dark .text-\[\#666\]      { color: #a0a0a0; }
-html.dark .text-\[\#777\]      { color: #909090; }
-html.dark .text-\[\#888\]      { color: #8a8a8a; }
-html.dark .text-\[\#999\]      { color: #717171; }
-html.dark .text-\[\#aaa\]      { color: #646464; }
-html.dark .text-\[\#bbb\]      { color: #5a5a5a; }
-html.dark .text-\[\#ccc\]      { color: #494949; }
-html.dark .text-\[\#ddd\]      { color: #3a3a3a; }
+.text-\[\#17c964\],
+.text-\[\#16a34a\],
+.text-\[\#15803d\]          { color: var(--ink-green); }
+.bg-\[\#17c964\]            { background-color: var(--ink-green); color: #ffffff; }
+.bg-\[\#f0fdf4\],
+.bg-\[\#e8fdf0\]            { background-color: var(--tint-green); }
+.border-\[\#bbf7d0\]        { border-color: color-mix(in srgb, var(--ink-green) 35%, transparent); }
 
-/* The accent blue - links, the "Clear" buttons, the sortable-column hints.
-   #0070f3 on the #111111 dark background is roughly 3:1, under the floor
-   for readable text, so in dark mode it lifts instead of staying the
-   light-mode blue. Deliberately only the text colour: a filled
-   bg-[#0070f3] button is white on blue and reads fine either way. */
-html.dark .text-\[\#0070f3\]   { color: #4da3ff; }
+.text-\[\#f5a524\],
+.text-\[\#f59e0b\],
+.text-\[\#b45309\],
+.text-\[\#92400e\],
+.text-\[\#d97706\],
+.text-\[\#946c00\]          { color: var(--ink-amber); }
+.bg-\[\#f5a524\],
+.bg-\[\#f59e0b\],
+.bg-\[\#d97706\]            { background-color: var(--ink-amber); color: #ffffff; }
+.bg-\[\#fefce8\],
+.bg-\[\#fffbeb\],
+.bg-\[\#fff7e6\],
+.bg-\[\#fff8e6\],
+.bg-\[\#fff7ed\],
+.bg-\[\#fff2d4\],
+.bg-\[\#fef3c7\]            { background-color: var(--tint-amber); }
+.border-\[\#fde68a\],
+.border-\[\#fcd34d\],
+.border-\[\#f7e6a8\],
+.border-\[\#f5a524\]        { border-color: color-mix(in srgb, var(--ink-amber) 35%, transparent); }
 
-/* The status colours, which the app spells several ways. #92400e, #15803d
-   and #b91c1c already lift; these are the same three meanings written in
-   different hexes, and they were staying at their light-mode value where a
-   dark surface leaves them too dim to read. */
-html.dark .text-\[\#dc2626\]   { color: #f87171; }  /* red    */
-html.dark .text-\[\#d97706\]   { color: #fbbf24; }  /* amber  */
-html.dark .text-\[\#b45309\]   { color: #fcd34d; }
-html.dark .text-\[\#946c00\]   { color: #e3b341; }
-html.dark .text-\[\#16a34a\]   { color: #4ade80; }  /* green  */
+.text-\[\#7c3aed\]          { color: var(--ink-violet); }
+.bg-\[\#7c3aed\]            { background-color: var(--ink-violet); color: #ffffff; }
+.bg-\[\#f3e8ff\]            { background-color: var(--tint-violet); }
+.text-\[\#0891b2\]          { color: var(--ink-cyan); }
+.bg-\[\#ecfeff\]            { background-color: var(--tint-cyan); }
+.border-\[\#0d9488\]        { border-color: var(--ink-teal); }
 
-/* ── Tooltip backgrounds (dark tooltip blends into dark body) ── */
-html.dark .bg-\[\#111\]        { background-color: #303030; }
+/* ── Dark-mode leftovers ─────────────────────────────────────────────────────
+   Everything above switches with the tokens, so only the handful of rules
+   that are genuinely mode-specific remain.
+   ─────────────────────────────────────────────────────────────────────────── */
 
-/* ── Primary action buttons: flip dark→light so they're visible on dark bg ──
-   Exclude [data-toggle] buttons which have their own dark-mode logic below.  */
-html.dark button.bg-\[\#0a0a0a\]:not([data-toggle])            { background-color: #efefef; color: #111111; }
-html.dark button.bg-\[\#0a0a0a\]:not([data-toggle]):hover:not(:disabled) { background-color: #d5d5d5; }
-html.dark button.bg-\[\#0a0a0a\]:not([data-toggle]):disabled   { background-color: #282828; color: #555555; }
-/* Same for a link styled as the primary action (Quick Access "Call"). */
-html.dark a.bg-\[\#0a0a0a\]       { background-color: #efefef; color: #111111; }
-html.dark a.bg-\[\#0a0a0a\]:hover { background-color: #d5d5d5; }
+/* The tooltip bubble is dark by design; on a dark page it has to lift. */
+.bg-\[\#111\],
+.bg-\[\#333\]               { background-color: #1c1513; }
+html.dark .bg-\[\#111\],
+html.dark .bg-\[\#333\]     { background-color: #3a3330; }
 
-/* ── Toggle switch track: keep semantic meaning in dark mode ── */
-html.dark button[data-toggle].bg-\[\#0a0a0a\] { background-color: #d4d4d4; }  /* "on"  */
-html.dark button[data-toggle].bg-\[\#e0e0e0\] { background-color: #2e2e2e; }  /* "off" */
+/* Toggle switch track: the meaning has to survive the theme. */
+button[data-toggle].bg-\[\#0a0a0a\]      { background-color: var(--switch-on); }  /* "on"  */
+button[data-toggle].bg-\[\#e0e0e0\]      { background-color: var(--fill-strong); } /* "off" */
 
-/* ── Form inputs / selects / textareas ── */
-html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+/* Form controls the pages style themselves rather than through .input. */
+html.dark input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
 html.dark select,
-html.dark textarea {
-  background-color: #1a1a1a;
-  color: #f0f0f0;
+html.dark textarea:not(.bg-transparent) {
+  background-color: var(--input);
+  color: var(--fg);
 }
-
 html.dark input::placeholder,
-html.dark textarea::placeholder {
-  color: #555555;
-}
+html.dark textarea::placeholder { color: var(--fg-subtle); }
 
-/* Focus ring stays visible */
-html.dark input:focus,
-html.dark select:focus,
-html.dark textarea:focus {
-  border-color: #666666;
-}
-
-/* ── DateTimePicker popover ── */
-html.dark .bg-\[\#f5f5f5\].border.rounded-lg { background-color: #2a2a2a; color: #f0f0f0; }
-html.dark .shadow-xl { box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+html.dark .shadow-xl { box-shadow: var(--shadow-lg); }
 
 /* ── Tooltip (components/ui/TooltipLayer.tsx) ───────────────────────────────
    One bubble for the whole app, moved and filled imperatively. Only the bits
    that can't be Tailwind classes live here: the fixed positioning it is
    placed with, the fade, and an arrow that flips with the bubble.
-   The #111 background is in the dark-mode list above, so it lifts to #303030
-   against a dark body instead of disappearing into it.
    ─────────────────────────────────────────────────────────────────────────── */
 .tooltip-bubble {
   position: fixed;
@@ -291,3 +646,43 @@ html.dark .shadow-xl { box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
     transform: translateX(0);
   }
 }
+
+/* ── Focus rings ─────────────────────────────────────────────────────────────
+   A click leaves no ring behind. Keyboard focus still shows, softly, in the
+   brand colour - people tabbing need to see it.
+   ─────────────────────────────────────────────────────────────────────────── */
+button:focus,
+a:focus,
+[role="button"]:focus { outline: none; }
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ╔══════════════════════════════════════════════════════════════════════════╗
+   ║  Type scale: the portal's, reached without editing a thousand call sites ║
+   ╚══════════════════════════════════════════════════════════════════════════╝
+   Counted across ../SMS, the portal's type is 13px (244 uses), 11px (133),
+   12px (74) and 15px (16), over a 14px body, with text-xs and text-sm left
+   at Tailwind's own 12 and 14. It has no fold layer of its own - those are
+   simply the sizes it is written in.
+
+   The ERP was written a step smaller: 523 uses of 10px and 42 of 9px, down
+   to 6px, against twelve and two in the portal. That gap - not the named
+   classes - is why the same table read smaller here. So only the sizes the
+   portal has effectively abandoned are folded up onto its floor, and
+   everything it actually uses is left alone.
+
+   An earlier version of this block also pulled text-sm down to 13px. That
+   was backwards: the portal's text-sm is 14px, so the fold moved the two
+   apps apart rather than together. It is gone.
+
+   text-xl is deliberately never folded - it is the base half of the page
+   title's `text-xl md:text-[26px]`, and a rule out here would outrank the
+   md: variant and pin the title to one size on every screen.  */
+
+.text-\[6px\], .text-\[7px\], .text-\[8px\], .text-\[8\.5px\],
+.text-\[9px\], .text-\[9\.5px\], .text-\[10px\] { font-size: 11px; }
+.text-\[13\.5px\], .text-\[14\.5px\] { font-size: 14px; }

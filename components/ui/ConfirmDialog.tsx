@@ -37,7 +37,7 @@ export default function ConfirmDialog({
       dismissable={!loading}
       className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
     >
-      <div className="bg-white rounded-2xl border border-[#eaeaea] shadow-2xl w-full max-w-sm p-6">
+      <div className="card shadow-2xl w-full max-w-sm p-6">
         {/* Icon */}
         <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${
           isDanger ? "bg-[#fff0f0] border border-[#fecaca]" : "bg-[#fffbeb] border border-[#fde68a]"
@@ -55,7 +55,7 @@ export default function ConfirmDialog({
           <button
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 border border-[#eaeaea] bg-white text-sm font-medium text-[#444] py-2.5 rounded-xl hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+            className="btn btn-secondary btn-sm flex-1"
           >
             Cancel
           </button>

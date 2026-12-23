@@ -146,7 +146,7 @@ export default function BillingPage() {
             <button
               onClick={refresh}
               disabled={state === "loading"}
-              className="flex items-center gap-2 border border-[#eaeaea] bg-white text-sm font-medium text-[#0a0a0a] px-4 py-2 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+              className="btn btn-secondary btn-sm"
             >
               <RefreshCw className={`w-4 h-4 ${state === "loading" ? "animate-spin" : ""}`} />
               Sync
@@ -158,12 +158,12 @@ export default function BillingPage() {
       {state === "ok" && notice && (
         <div className="flex items-start gap-2.5 bg-[#fff7e6] border border-[#eaeaea] rounded-xl px-4 py-3 mb-6">
           <Info className="w-4 h-4 text-[#92400e] shrink-0 mt-0.5" />
-          <p className="text-xs text-[#92400e] leading-relaxed">{notice}</p>
+          <p className="text-[12.5px] text-[#92400e] leading-relaxed">{notice}</p>
         </div>
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <DollarSign className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -171,9 +171,9 @@ export default function BillingPage() {
             {state === "ok" ? usd(owed) : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Outstanding</p>
-          <p className="text-xs text-[#999]">Across every account</p>
+          <p className="text-[12.5px] text-[#999]">Across every account</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <CheckCircle className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -181,9 +181,9 @@ export default function BillingPage() {
             {state === "ok" ? live.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Open Accounts</p>
-          <p className="text-xs text-[#999]">Still billing</p>
+          <p className="text-[12.5px] text-[#999]">Still billing</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <AlertCircle className="w-4 h-4 text-[#f31260]" />
           </div>
@@ -191,9 +191,9 @@ export default function BillingPage() {
             {state === "ok" ? overLimit.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Over Credit Limit</p>
-          <p className="text-xs text-[#999]">Where a limit is recorded</p>
+          <p className="text-[12.5px] text-[#999]">Where a limit is recorded</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Users className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -201,7 +201,7 @@ export default function BillingPage() {
             {state === "ok" ? clients.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Clients</p>
-          <p className="text-xs text-[#999]">On the portal list</p>
+          <p className="text-[12.5px] text-[#999]">On the portal list</p>
         </div>
       </div>
 
@@ -211,7 +211,7 @@ export default function BillingPage() {
           session for data that is sitting in memory. */}
       <ReceivablesPanel accounts={clients} />
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <p className="text-sm font-semibold text-[#0a0a0a]">Client Balances</p>
           <input
@@ -234,7 +234,7 @@ export default function BillingPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">The portal login isn&apos;t configured</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               Balances come from the reseller portal, so this needs{" "}
               <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_PORTAL_USERNAME</code> and its password.
             </p>
@@ -245,7 +245,7 @@ export default function BillingPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Balances need their own permission</p>
-            <p className="text-xs text-[#999]">{error}</p>
+            <p className="text-[12.5px] text-[#999]">{error}</p>
           </div>
         )}
 
@@ -253,8 +253,8 @@ export default function BillingPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Couldn&apos;t load balances</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={refresh} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={refresh} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -272,7 +272,7 @@ export default function BillingPage() {
                   {COLUMNS.map((h, i) => (
                     <th
                       key={h}
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-5 py-3 ${
+                      className={`text-[11px] font-semibold uppercase tracking-wider px-5 py-3 ${
                         i === 2 || i === 3 ? "text-right" : "text-left"
                       }`}
                     >
@@ -300,7 +300,7 @@ export default function BillingPage() {
                     <tr key={c.id} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors">
                       <td className="px-5 py-3">
                         <p className="text-sm font-medium text-[#0a0a0a]">{c.company || c.id}</p>
-                        <p className="text-[10px] text-[#999]">{c.id}</p>
+                        <p className="text-[11px] text-[#999]">{c.id}</p>
                       </td>
                       <td className="px-5 py-3 text-sm text-[#666]">{c.contact || "-"}</td>
                       <td className="px-5 py-3 text-right">
@@ -313,7 +313,7 @@ export default function BillingPage() {
                       </td>
                       <td className="px-5 py-3">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
                             live ? "bg-[#f0fdf4] text-[#15803d]" : "bg-[#f5f5f5] text-[#666]"
                           }`}
                         >

@@ -166,7 +166,7 @@ export default function RecordingsPage() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Mic className="w-4 h-4 text-[#0070f3]" />
           </div>
@@ -174,9 +174,9 @@ export default function RecordingsPage() {
             {state === "ok" ? rows.length : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Recordings</p>
-          <p className="text-xs text-[#999]">In the last {days === 1 ? "24 hours" : `${days} days`}</p>
+          <p className="text-[12.5px] text-[#999]">In the last {days === 1 ? "24 hours" : `${days} days`}</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <Clock className="w-4 h-4 text-[#17c964]" />
           </div>
@@ -184,9 +184,9 @@ export default function RecordingsPage() {
             {state === "ok" ? formatLength(totalSeconds) : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Total Audio</p>
-          <p className="text-xs text-[#999]">Across every recording below</p>
+          <p className="text-[12.5px] text-[#999]">Across every recording below</p>
         </div>
-        <div className="bg-white border border-[#eaeaea] rounded-xl p-5">
+        <div className="card p-5">
           <div className="bg-[#fafafa] border border-[#eaeaea] p-2 rounded-lg w-fit mb-3">
             <PhoneCall className="w-4 h-4 text-[#7c3aed]" />
           </div>
@@ -194,13 +194,13 @@ export default function RecordingsPage() {
             {state === "ok" ? scanned : "-"}
           </p>
           <p className="text-sm text-[#666] mb-1">Calls Looked At</p>
-          <p className="text-xs text-[#999]">
+          <p className="text-[12.5px] text-[#999]">
             {state === "ok" ? `${asked} could have had audio` : "-"}
           </p>
         </div>
       </div>
 
-      <div className="bg-white border border-[#eaeaea] rounded-xl">
+      <div className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#eaeaea]">
           <div className="flex items-center gap-1 bg-[#fafafa] border border-[#eaeaea] rounded-lg p-0.5">
             {WINDOWS.map((w) => (
@@ -208,7 +208,7 @@ export default function RecordingsPage() {
                 key={w.days}
                 onClick={() => ask(w.days)}
                 disabled={state === "loading"}
-                className={`text-xs font-medium px-3 py-1.5 rounded-md transition-colors disabled:opacity-50 ${
+                className={`text-[12.5px] font-medium px-3 py-1.5 rounded-md transition-colors disabled:opacity-50 ${
                   days === w.days ? "bg-white text-[#0a0a0a] border border-[#eaeaea]" : "text-[#666] hover:text-[#0a0a0a]"
                 }`}
               >
@@ -232,7 +232,7 @@ export default function RecordingsPage() {
           <div className="p-12 text-center">
             <RefreshCw className="w-6 h-6 animate-spin text-[#999] mx-auto mb-3" />
             <p className="text-sm text-[#666]">Looking through recent calls…</p>
-            <p className="text-xs text-[#999] mt-1">
+            <p className="text-[12.5px] text-[#999] mt-1">
               Each call has to be asked about separately, so this takes a moment.
             </p>
           </div>
@@ -242,7 +242,7 @@ export default function RecordingsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f5a524] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">RingLogix isn&apos;t configured</p>
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               Set <code className="bg-[#f1f1f1] px-1 rounded">RINGLOGIX_API_ID</code> and the rest in the
               environment, then restart.
             </p>
@@ -253,8 +253,8 @@ export default function RecordingsPage() {
           <div className="p-12 text-center">
             <AlertCircle className="w-6 h-6 text-[#f31260] mx-auto mb-3" />
             <p className="text-sm font-medium text-[#0a0a0a] mb-1">Couldn&apos;t load recordings</p>
-            <p className="text-xs text-[#999] mb-4">{error}</p>
-            <button onClick={() => ask(days)} className="text-xs text-[#0070f3] hover:underline">Retry</button>
+            <p className="text-[12.5px] text-[#999] mb-4">{error}</p>
+            <button onClick={() => ask(days)} className="text-[12.5px] text-[#0070f3] hover:underline">Retry</button>
           </div>
         )}
 
@@ -265,7 +265,7 @@ export default function RecordingsPage() {
             {/* Said with the numbers, because a bare "no recordings" reads
                 as a broken page when it usually means recording is off for
                 the extensions that were busy. */}
-            <p className="text-xs text-[#999]">
+            <p className="text-[12.5px] text-[#999]">
               {asked} of {scanned} calls could have had audio, and none of them did.
             </p>
           </div>
@@ -287,7 +287,7 @@ export default function RecordingsPage() {
                 <div key={key} className="px-5 py-3.5 hover:bg-[#fafafa] transition-colors">
                   <div className="flex flex-wrap items-center gap-3">
                     <span
-                      className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md shrink-0 ${
+                      className={`text-[11px] font-semibold uppercase tracking-wider px-2 py-1 rounded-md shrink-0 ${
                         DIRECTION_STYLE[r.call.direction] ?? "bg-[#f5f5f5] text-[#666]"
                       }`}
                     >
@@ -296,7 +296,7 @@ export default function RecordingsPage() {
 
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-[#0a0a0a] truncate">{o.name || o.number}</p>
-                      <p className="text-xs text-[#999] truncate">
+                      <p className="text-[12.5px] text-[#999] truncate">
                         {o.name ? `${o.number} · ` : ""}
                         {when(r.call.startedAt)}
                         {r.call.extension ? ` · ext ${r.call.extension}` : ""}
@@ -309,13 +309,13 @@ export default function RecordingsPage() {
 
                     {/* "archived" plays as readily as "converted" - it says
                         where the file lives, not whether it is ready. */}
-                    <span className="text-[10px] text-[#999] uppercase tracking-wider shrink-0 w-16 text-right">
+                    <span className="text-[11px] text-[#999] uppercase tracking-wider shrink-0 w-16 text-right">
                       {r.recording.status}
                     </span>
 
                     <button
                       onClick={() => setPlaying(isOpen ? null : key)}
-                      className={`text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors shrink-0 ${
+                      className={`text-[12.5px] font-medium px-3 py-1.5 rounded-lg border transition-colors shrink-0 ${
                         isOpen
                           ? "bg-[#f5f5f5] border-[#eaeaea] text-[#0a0a0a]"
                           : "bg-white border-[#eaeaea] text-[#0a0a0a] hover:bg-[#fafafa]"

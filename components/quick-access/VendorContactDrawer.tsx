@@ -114,7 +114,7 @@ export default function VendorContactDrawer({ contact, onClose, onSaved }: Props
           <button
             onClick={save}
             disabled={saving}
-            className="text-[13px] font-medium text-white bg-[#0a0a0a] px-4 py-1.5 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+            className="btn btn-primary btn-sm"
           >
             {saving ? "Saving…" : contact ? "Save changes" : "Add vendor"}
           </button>
@@ -299,7 +299,7 @@ export default function VendorContactDrawer({ contact, onClose, onSaved }: Props
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-[#bbb] mt-2">
+          <p className="text-[11px] text-[#bbb] mt-2">
             Blank contacts aren&apos;t saved. Star the person to call first so nobody has to guess.
           </p>
         </div>
@@ -313,7 +313,7 @@ export default function VendorContactDrawer({ contact, onClose, onSaved }: Props
           />
         </FormField>
 
-        {error && <p className="text-xs text-[#f31260]">{error}</p>}
+        {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
       </div>
     </Drawer>
   );

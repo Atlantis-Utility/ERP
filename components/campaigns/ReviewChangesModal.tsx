@@ -142,7 +142,7 @@ export default function ReviewChangesModal({
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
       dismissable={!busy}>
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <ClipboardCheck className="w-4 h-4 text-[#f5a524] shrink-0" />
@@ -169,13 +169,13 @@ export default function ReviewChangesModal({
           ) : requests.length === 0 ? (
             <div className="py-12 text-center">
               <p className="text-sm font-medium text-[#0a0a0a] mb-1">Nothing waiting</p>
-              <p className="text-xs text-[#999]">
+              <p className="text-[12.5px] text-[#999]">
                 Corrections made on a campaign sheet by someone with edit access show up here.
               </p>
             </div>
           ) : (
             <>
-              <p className="text-xs text-[#666] mb-4 leading-relaxed">
+              <p className="text-sm text-[#666] mb-4 leading-relaxed">
                 {requests.length.toLocaleString()} correction{requests.length !== 1 ? "s" : ""} across{" "}
                 {groups.length.toLocaleString()} compan{groups.length !== 1 ? "ies" : "y"}. Approving writes the new
                 value onto the lead and records it in that lead&apos;s history. Turning one down leaves the lead as it
@@ -203,7 +203,7 @@ export default function ReviewChangesModal({
                           aria-label={`Select every change to ${g.company}`}
                         />
                         <p className="text-[13px] font-medium text-[#0a0a0a] truncate flex-1">{g.company}</p>
-                        {g.campaign && <span className="text-[10px] text-[#999] shrink-0">{g.campaign}</span>}
+                        {g.campaign && <span className="text-[11px] text-[#999] shrink-0">{g.campaign}</span>}
                       </div>
                       <div className="divide-y divide-[#f7f7f7]">
                         {g.items.map((r) => (
@@ -218,7 +218,7 @@ export default function ReviewChangesModal({
                               className="w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer mt-0.5"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-[10px] font-semibold text-[#999] uppercase tracking-wider mb-1">
+                              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-wider mb-1">
                                 {LEAD_FIELD_LABELS[r.field] ?? r.field}
                               </p>
                               {/* Before and after, side by side: the whole
@@ -233,7 +233,7 @@ export default function ReviewChangesModal({
                                   {r.newValue || "(cleared)"}
                                 </span>
                               </div>
-                              <p className="text-[10px] text-[#bbb] mt-1.5">
+                              <p className="text-[11px] text-[#bbb] mt-1.5">
                                 {r.requestedByName ?? "Someone"} ·{" "}
                                 {new Date(r.requestedAt).toLocaleString("en-US", {
                                   month: "short",
@@ -254,7 +254,7 @@ export default function ReviewChangesModal({
           )}
 
           {error && (
-            <p className="text-xs text-[#f31260] mt-3 flex items-center gap-1.5">
+            <p className="text-[12.5px] text-[#f31260] mt-3 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
             </p>
           )}
@@ -265,7 +265,7 @@ export default function ReviewChangesModal({
             <button
               onClick={() => run("approve", null)}
               disabled={busy}
-              className="text-xs font-medium text-[#666] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+              className="text-[12.5px] font-medium text-[#666] px-2.5 py-1.5 rounded-md hover:bg-[#fafafa] transition-colors disabled:opacity-50"
               data-tip="Approve every correction in this queue, including any not shown"
             >
               Approve all {Math.max(totalPending, requests.length).toLocaleString()}
@@ -274,14 +274,14 @@ export default function ReviewChangesModal({
               <button
                 onClick={() => run("reject", selectedIds)}
                 disabled={busy || selectedIds.length === 0}
-                className="text-sm font-medium border border-[#eaeaea] bg-white text-[#f31260] px-3 py-1.5 rounded-lg hover:bg-[#fff0f3] transition-colors disabled:opacity-50"
+                className="btn btn-secondary btn-sm text-[#f31260] hover:bg-[#fff0f3]"
               >
                 Turn down {selectedIds.length > 0 ? selectedIds.length.toLocaleString() : ""}
               </button>
               <button
                 onClick={() => run("approve", selectedIds)}
                 disabled={busy || selectedIds.length === 0}
-                className="flex items-center gap-2 text-sm font-medium bg-[#0a0a0a] text-white px-4 py-1.5 rounded-lg hover:bg-[#333] transition-colors disabled:opacity-50"
+                className="btn btn-primary btn-sm"
               >
                 {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                 Approve {selectedIds.length > 0 ? selectedIds.length.toLocaleString() : ""}

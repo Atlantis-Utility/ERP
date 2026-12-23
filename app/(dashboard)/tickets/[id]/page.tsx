@@ -267,55 +267,55 @@ export default function TicketDetailPage() {
         {/* Thread conversation */}
         <div className="flex-1 min-w-0 space-y-3">
           {/* Subject header */}
-          <div className="bg-white border border-[#eaeaea] rounded-xl px-6 py-4">
+          <div className="card px-6 py-4">
             <h1 className="text-lg font-semibold text-[#0a0a0a] leading-snug">
               {email?.subject ?? id}
             </h1>
-            <p className="text-xs text-[#999] mt-1">
+            <p className="text-[12.5px] text-[#999] mt-1">
               {(email?.messages?.length ?? 1)} message{(email?.messages?.length ?? 1) !== 1 ? "s" : ""} in thread
             </p>
           </div>
 
           {/* Each message in the thread */}
           {(email?.messages ?? (email ? [email] : [])).map((msg, idx) => (
-            <div key={msg.id} className="bg-white border border-[#eaeaea] rounded-xl overflow-hidden">
+            <div key={msg.id} className="card overflow-hidden">
               {/* Message header */}
               <div className="px-6 py-4 border-b border-[#f4f4f4]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-[#f0f0f0] flex items-center justify-center shrink-0 text-xs font-semibold text-[#666]">
+                    <div className="w-8 h-8 rounded-full bg-[#f0f0f0] flex items-center justify-center shrink-0 text-[12.5px] font-semibold text-[#666]">
                       {(msg.fromName || msg.from).charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0a0a0a] truncate">
                         {msg.fromName && msg.fromName !== msg.from ? msg.fromName : msg.from}
                       </p>
-                      <p className="text-xs text-[#999] truncate">{msg.from}</p>
+                      <p className="text-[12.5px] text-[#999] truncate">{msg.from}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {msg.isUnread && (
-                      <span className="inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
+                      <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d4ed8]">
                         NEW
                       </span>
                     )}
                     {idx === 0 && (
-                      <span className="inline-flex items-center text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#f5f5f5] text-[#666]">
+                      <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#f5f5f5] text-[#666]">
                         Original
                       </span>
                     )}
-                    <span className="text-xs text-[#999]">{formatDate(msg.receivedAt)}</span>
+                    <span className="text-[12.5px] text-[#999]">{formatDate(msg.receivedAt)}</span>
                   </div>
                 </div>
 
                 <div className="mt-2.5 ml-10.5 space-y-1">
                   {msg.to && (
-                    <p className="text-xs text-[#999]">
+                    <p className="text-[12.5px] text-[#999]">
                       <span className="font-medium">To:</span> {msg.to}
                     </p>
                   )}
                   {msg.cc && (
-                    <p className="text-xs text-[#999]">
+                    <p className="text-[12.5px] text-[#999]">
                       <span className="font-medium">CC:</span> {msg.cc}
                     </p>
                   )}
@@ -336,23 +336,23 @@ export default function TicketDetailPage() {
 
         {/* Metadata panel */}
         <div className="w-full lg:w-72 shrink-0">
-          <div className="bg-white border border-[#eaeaea] rounded-xl p-5 space-y-4 sticky top-4">
+          <div className="card p-5 space-y-4 sticky top-4">
             <h3 className="text-sm font-semibold text-[#0a0a0a]">Ticket Details</h3>
 
             {/* Status + Priority badges (read view) */}
             {meta && (
               <div className="flex items-center gap-2">
-                <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_CONFIG[meta.status].bg} ${STATUS_CONFIG[meta.status].text}`}>
+                <span className={`inline-flex items-center text-[12.5px] font-medium px-2.5 py-1 rounded-full ${STATUS_CONFIG[meta.status].bg} ${STATUS_CONFIG[meta.status].text}`}>
                   {STATUS_CONFIG[meta.status].label}
                 </span>
-                <span className={`inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full ${PRIORITY_CONFIG[meta.priority].bg} ${PRIORITY_CONFIG[meta.priority].text}`}>
+                <span className={`inline-flex items-center text-[12.5px] font-medium px-2.5 py-1 rounded-full ${PRIORITY_CONFIG[meta.priority].bg} ${PRIORITY_CONFIG[meta.priority].text}`}>
                   {PRIORITY_CONFIG[meta.priority].label}
                 </span>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Status</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Status</label>
               <Select
                 value={status}
                 onChange={(v) => setStatus(v as TicketStatus)}
@@ -361,7 +361,7 @@ export default function TicketDetailPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Priority</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Priority</label>
               <Select
                 value={priority}
                 onChange={(v) => setPriority(v as TicketPriority)}
@@ -370,7 +370,7 @@ export default function TicketDetailPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Assignee</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Assignee</label>
               <Select
                 value={assigneeId}
                 onChange={setAssigneeId}
@@ -382,7 +382,7 @@ export default function TicketDetailPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#444] mb-1.5">Notes</label>
+              <label className="block text-[12.5px] font-medium text-[#444] mb-1.5">Notes</label>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
@@ -405,14 +405,14 @@ export default function TicketDetailPage() {
             </button>
 
             {meta?.updatedAt && (
-              <p className="text-[10px] text-[#bbb] text-center">
+              <p className="text-[11px] text-[#bbb] text-center">
                 Last updated {formatDate(meta.updatedAt)}
               </p>
             )}
 
             <button
               onClick={() => router.push("/tickets")}
-              className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-[#666] hover:text-[#0a0a0a] transition-colors py-1"
+              className="w-full flex items-center justify-center gap-1.5 text-[12.5px] font-medium text-[#666] hover:text-[#0a0a0a] transition-colors py-1"
             >
               <ExternalLink className="w-3 h-3" />
               View all tickets

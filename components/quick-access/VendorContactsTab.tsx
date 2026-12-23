@@ -219,10 +219,10 @@ export default function VendorContactsTab() {
   return (
     <div>
       {contacts.length === 0 ? (
-        <div className="bg-white border border-[#eaeaea] rounded-xl py-20 text-center">
+        <div className="card py-20 text-center">
           <Building2 className="w-5 h-5 text-[#ccc] mx-auto mb-3" />
           <p className="text-sm font-medium text-[#0a0a0a] mb-1">No vendor contacts yet</p>
-          <p className="text-xs text-[#999] max-w-sm mx-auto">
+          <p className="text-[12.5px] text-[#999] max-w-sm mx-auto">
             {isAdmin
               ? "Add the providers we use, then fill in each one's support line and point of contact."
               : "An admin hasn't added any vendor contacts yet."}
@@ -233,7 +233,7 @@ export default function VendorContactsTab() {
                 <button
                   onClick={runSeed}
                   disabled={busy}
-                  className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#0a0a0a] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+                  className="btn btn-secondary btn-sm"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Add our {missingSeed.length} providers
@@ -241,7 +241,7 @@ export default function VendorContactsTab() {
               )}
               <button
                 onClick={() => edit(null)}
-                className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-[13px] font-medium px-3 py-1.5 rounded-lg hover:bg-[#333] transition-colors"
+                className="btn btn-primary btn-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add vendor
@@ -253,7 +253,7 @@ export default function VendorContactsTab() {
         <div
           ref={fitRef}
           style={fitHeight ? { height: fitHeight } : undefined}
-          className="bg-white border border-[#eaeaea] rounded-xl overflow-hidden grid md:grid-cols-[300px_minmax(0,1fr)]"
+          className="card overflow-hidden grid md:grid-cols-[300px_minmax(0,1fr)]"
         >
           {/* ── Vendor list ── */}
           <div className={`${mobileDetail ? "hidden md:flex" : "flex"} flex-col min-h-0 md:border-r border-[#eaeaea]`}>
@@ -271,7 +271,7 @@ export default function VendorContactsTab() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => edit(null)}
-                    className="flex-1 flex items-center justify-center gap-1.5 bg-[#0a0a0a] text-white text-[12px] font-medium px-3 py-1.5 rounded-lg hover:bg-[#333] transition-colors"
+                    className="btn btn-primary btn-sm flex-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add vendor
@@ -281,7 +281,7 @@ export default function VendorContactsTab() {
                       onClick={runSeed}
                       disabled={busy}
                       data-tip={`Add the ${missingSeed.length} providers we use that aren't listed yet`}
-                      className="flex items-center justify-center gap-1.5 border border-[#eaeaea] bg-white text-[12px] font-medium text-[#0a0a0a] px-3 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors disabled:opacity-50"
+                      className="btn btn-secondary btn-sm"
                     >
                       <Download className="w-3.5 h-3.5" />
                       {missingSeed.length}
@@ -293,11 +293,11 @@ export default function VendorContactsTab() {
 
             <div className={`flex-1 overflow-y-auto ${NO_SCROLLBAR}`}>
               {groups.length === 0 ? (
-                <p className="text-xs text-[#999] text-center py-10 px-4">Nothing matches “{query}”.</p>
+                <p className="text-[12.5px] text-[#999] text-center py-10 px-4">Nothing matches “{query}”.</p>
               ) : (
                 groups.map((g) => (
                   <div key={g.category}>
-                    <p className="sticky top-0 z-10 bg-[#fafafa] border-b border-[#f0f0f0] px-4 py-1.5 text-[10px] font-semibold text-[#999] uppercase tracking-wider">
+                    <p className="sticky top-0 z-10 bg-[#fafafa] border-b border-[#f0f0f0] px-4 py-1.5 text-[11px] font-semibold text-[#999] uppercase tracking-wider">
                       {g.category} · {g.vendors.length}
                     </p>
                     {g.vendors.map((c) => {
@@ -350,7 +350,7 @@ export default function VendorContactsTab() {
                 onMakeMain={(p) => makeMain(selected, p)}
               />
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-[#999] py-20">Pick a vendor</div>
+              <div className="h-full flex items-center justify-center text-[12.5px] text-[#999] py-20">Pick a vendor</div>
             )}
           </div>
         </div>
@@ -422,7 +422,7 @@ function VendorDetail({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-semibold text-[#0a0a0a]">{c.company}</h2>
-              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-[#f1f1f1] text-[#666]">
+              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium bg-[#f1f1f1] text-[#666]">
                 {c.category}
               </span>
             </div>
@@ -445,7 +445,7 @@ function VendorDetail({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={onEdit}
-                className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-[12px] font-medium text-[#0a0a0a] px-2.5 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+                className="btn btn-secondary btn-sm"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Edit</span>
@@ -483,7 +483,7 @@ function VendorDetail({
                   {main.phone && (
                     <a
                       href={telHref(main.phone)}
-                      className="flex items-center gap-2 bg-[#0a0a0a] text-white text-[13px] font-medium px-3.5 py-2 rounded-lg hover:bg-[#333] transition-colors"
+                      className="btn btn-primary btn-sm"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       Call {formatPhone(main.phone)}
@@ -492,7 +492,7 @@ function VendorDetail({
                   {main.email && (
                     <a
                       href={`mailto:${main.email}`}
-                      className="flex items-center gap-2 border border-[#eaeaea] bg-white text-[13px] font-medium text-[#0a0a0a] px-3.5 py-2 rounded-lg hover:bg-[#fafafa] transition-colors min-w-0"
+                      className="btn btn-secondary btn-sm min-w-0"
                     >
                       <Mail className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{main.email}</span>
@@ -591,7 +591,7 @@ function VendorDetail({
                     <button
                       onClick={() => onMakeMain(p)}
                       data-tip="Make this the main contact"
-                      className="shrink-0 flex items-center gap-1 text-[11px] font-medium text-[#666] border border-[#eaeaea] bg-white px-2 py-1 rounded-md hover:text-[#0a0a0a] hover:border-[#d4d4d4] transition-colors"
+                      className="btn btn-secondary btn-sm shrink-0"
                     >
                       <Star className="w-3 h-3" />
                       <span className="hidden sm:inline">Make main</span>

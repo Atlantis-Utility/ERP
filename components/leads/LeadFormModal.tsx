@@ -82,7 +82,7 @@ function parseTags(input: string): string[] | undefined {
 
 const inputClass =
   "text-sm border border-[#eaeaea] rounded-lg px-3 py-1.5 outline-none focus:border-[#0070f3] transition-colors w-full";
-const labelClass = "text-[10px] font-semibold text-[#999] uppercase tracking-wider";
+const labelClass = "text-[11px] font-semibold text-[#999] uppercase tracking-wider";
 
 export default function LeadFormModal({
   lead,
@@ -217,7 +217,7 @@ export default function LeadFormModal({
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/30 flex items-center justify-center z-50 p-4"
       dismissable={!saving}>
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-[#eaeaea] shrink-0">
           <p className="text-sm font-semibold text-[#0a0a0a]">{lead ? "Edit Lead" : "Add Lead"}</p>
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-[#f5f5f5] transition-colors text-[#999]">
@@ -408,7 +408,7 @@ export default function LeadFormModal({
                 </div>
               )}
               {!canAssign && (
-                <p className="text-[10px] text-[#999]">
+                <p className="text-[11px] text-[#999]">
                   Leads you create are assigned to you. An administrator can reassign them.
                 </p>
               )}
@@ -450,9 +450,9 @@ export default function LeadFormModal({
             />
           </div>
 
-          {error && <p className="text-xs text-[#f31260]">{error}</p>}
+          {error && <p className="text-[12.5px] text-[#f31260]">{error}</p>}
           {queued > 0 && (
-            <p className="text-xs text-[#946c00] bg-[#fff8e6] rounded-lg px-3 py-2">
+            <p className="text-[12.5px] text-[#946c00] bg-[#fff8e6] rounded-lg px-3 py-2">
               Saved. {queued === 1 ? "One change" : `${queued} changes`} to the company&apos;s details{" "}
               {queued === 1 ? "is" : "are"} waiting on an administrator to approve.
             </p>
@@ -462,7 +462,7 @@ export default function LeadFormModal({
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-[#eaeaea] shrink-0">
           <button
             onClick={onClose}
-            className="text-sm border border-[#eaeaea] bg-white text-[#0a0a0a] font-medium px-4 py-1.5 rounded-lg hover:bg-[#fafafa] transition-colors"
+            className="btn btn-secondary btn-sm"
           >
             {queued > 0 ? "Close" : "Cancel"}
           </button>
@@ -470,7 +470,7 @@ export default function LeadFormModal({
             <button
               onClick={save}
               disabled={saving}
-              className="text-sm bg-[#0070f3] text-white font-medium px-4 py-1.5 rounded-lg hover:bg-[#005fcc] transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="btn btn-primary btn-sm"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {lead ? "Save Changes" : "Add Lead"}

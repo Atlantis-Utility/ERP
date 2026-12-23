@@ -82,7 +82,7 @@ export default function ProjectsPage() {
             <ExportMenu data={exportData} disabled={filtered.length === 0} />
             <button
               onClick={() => setDrawerOpen(true)}
-              className="flex items-center gap-2 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Plus className="w-4 h-4" />
               New Project
@@ -103,7 +103,7 @@ export default function ProjectsPage() {
           <div key={label} className="bg-white md:flex-1 px-4 py-4 md:px-5 md:py-5 hover:bg-[#fafafa] transition-colors last:col-span-2 md:last:col-span-1">
             <p className={`text-2xl font-bold tabular-nums leading-none ${valueColor ?? "text-[#0a0a0a]"}`}>{value}</p>
             <p className="text-[11px] text-[#999] mt-1.5 font-medium uppercase tracking-wide">{label}</p>
-            <p className={`text-[10px] mt-0.5 ${subColor ?? "text-[#bbb]"}`}>{sub}</p>
+            <p className={`text-[11px] mt-0.5 ${subColor ?? "text-[#bbb]"}`}>{sub}</p>
           </div>
         ))}
       </div>
@@ -122,7 +122,7 @@ export default function ProjectsPage() {
           >
             {tab.label}
             {tab.key !== "all" && (
-              <span className="ml-1.5 text-[10px] opacity-70">
+              <span className="ml-1.5 text-[11px] opacity-70">
                 {counts[tab.key as ProjectStatus]}
               </span>
             )}
@@ -131,18 +131,18 @@ export default function ProjectsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-[#eaeaea] rounded-xl overflow-x-auto">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-200">
           <thead>
             <tr className="border-b border-[#eaeaea] bg-[#fafafa]">
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Project</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Client</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Priority</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Owner</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Progress</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Deadline</th>
-              <th className="text-left text-[10px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Team</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Project</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Client</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Status</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Priority</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Owner</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Progress</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Deadline</th>
+              <th className="text-left text-[11px] font-semibold text-[#999] uppercase tracking-wider px-4 py-3">Team</th>
             </tr>
           </thead>
           <tbody>
@@ -161,14 +161,14 @@ export default function ProjectsPage() {
                   <tr key={project.id} onClick={() => router.push(`/projects/${project.id}`)} className="border-b border-[#f7f7f7] last:border-0 hover:bg-[#fafafa] transition-colors cursor-pointer">
                     <td className="px-4 py-3 max-w-50">
                       <p className="text-sm font-medium text-[#0a0a0a]">{project.name}</p>
-                      <p className="text-xs text-[#999] mt-0.5 truncate">{project.description}</p>
+                      <p className="text-[12.5px] text-[#999] mt-0.5 truncate">{project.description}</p>
                     </td>
                     <td className="px-4 py-3 max-w-45">
                       {project.clientName ? (
                         <div>
                           <div className="flex items-center gap-1.5 mb-1">
                             <Building2 className="w-3 h-3 text-[#999] shrink-0" />
-                            <p className="text-xs font-medium text-[#0a0a0a] truncate">{project.clientName}</p>
+                            <p className="text-[12.5px] font-medium text-[#0a0a0a] truncate">{project.clientName}</p>
                           </div>
                           {/* Show first contact inline; +N badge if more */}
                           {(() => {
@@ -182,10 +182,10 @@ export default function ProjectsPage() {
                             return (
                               <div className="ml-4 space-y-0.5">
                                 {first.name && (
-                                  <p className="text-[10px] text-[#666] truncate">{first.name}</p>
+                                  <p className="text-[11px] text-[#666] truncate">{first.name}</p>
                                 )}
                                 {first.designation && (
-                                  <p className="text-[10px] text-[#bbb] truncate">{first.designation}</p>
+                                  <p className="text-[11px] text-[#bbb] truncate">{first.designation}</p>
                                 )}
                                 <div className="flex items-center gap-2">
                                   {first.email && (
@@ -209,7 +209,7 @@ export default function ProjectsPage() {
                                     </a>
                                   )}
                                   {all.length > 1 && (
-                                    <span className="text-[9px] text-[#999] bg-[#f1f1f1] px-1.5 py-0.5 rounded-full">
+                                    <span className="text-[11px] text-[#999] bg-[#f1f1f1] px-1.5 py-0.5 rounded-full">
                                       +{all.length - 1} more
                                     </span>
                                   )}
@@ -219,16 +219,16 @@ export default function ProjectsPage() {
                           })()}
                         </div>
                       ) : (
-                        <span className="text-xs text-[#ccc]">-</span>
+                        <span className="text-[12.5px] text-[#ccc]">-</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${st.bg} ${st.text}`}>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12.5px] font-medium ${st.bg} ${st.text}`}>
                         {st.label}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="flex items-center gap-1.5 text-xs font-medium text-[#444]">
+                      <span className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#444]">
                         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: pr.color }} />
                         {pr.label}
                       </span>
@@ -247,12 +247,12 @@ export default function ProjectsPage() {
                             }}
                           />
                         </div>
-                        <span className="text-xs text-[#666] w-8 shrink-0">{project.progress}%</span>
+                        <span className="text-sm text-[#666] w-8 shrink-0">{project.progress}%</span>
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       {project.deadlineTbd ? (
-                        <span className="text-xs text-[#bbb] font-medium">TBD</span>
+                        <span className="text-[12.5px] text-[#bbb] font-medium">TBD</span>
                       ) : (
                         <span className={`text-sm ${isOverdue ? "text-[#f31260] font-medium" : "text-[#666]"}`}>
                           {formatDate(project.deadline)}
@@ -267,14 +267,14 @@ export default function ProjectsPage() {
                             <div
                               key={name}
                               data-tip={name}
-                              className={`w-6 h-6 rounded-full ${c.bg} ${c.text} flex items-center justify-center border-2 border-white text-[9px] font-semibold`}
+                              className={`w-6 h-6 rounded-full ${c.bg} ${c.text} flex items-center justify-center border-2 border-white text-[11px] font-semibold`}
                             >
                               {getInitials(name)}
                             </div>
                           );
                         })}
                         {project.team.length > 3 && (
-                          <div className="w-6 h-6 rounded-full bg-[#f1f1f1] text-[#666] flex items-center justify-center border-2 border-white text-[9px] font-semibold">
+                          <div className="w-6 h-6 rounded-full bg-[#f1f1f1] text-[#666] flex items-center justify-center border-2 border-white text-[11px] font-semibold">
                             +{project.team.length - 3}
                           </div>
                         )}

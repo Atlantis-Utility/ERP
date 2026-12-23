@@ -30,7 +30,7 @@ function Row({ icon: Icon, label, value, href }: { icon: React.ElementType; labe
     <div className="flex items-start gap-3 py-2.5 border-b border-[#f5f5f5] last:border-0">
       <Icon className="w-3.5 h-3.5 text-[#999] mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
         {href ? (
           <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm text-[#0070f3] hover:underline truncate flex items-center gap-1 mt-0.5">
             {value} <ExternalLink className="w-3 h-3 shrink-0" />
@@ -51,7 +51,7 @@ function RowList({ icon: Icon, label, values }: { icon: React.ElementType; label
     <div className="flex items-start gap-3 py-2.5 border-b border-[#f5f5f5] last:border-0">
       <Icon className="w-3.5 h-3.5 text-[#999] mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
+        <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">{label}</p>
         <div className="mt-0.5 space-y-0.5">
           {values.map((v, i) => (
             <p key={i} className="text-sm text-[#0a0a0a] truncate">{v}</p>
@@ -187,14 +187,14 @@ export default function VaultDetailDrawer({
           <>
             <button
               onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-1.5 border border-[#eaeaea] bg-white text-sm font-medium text-[#f31260] px-4 py-2 rounded-lg hover:bg-[#fff0f5] transition-colors"
+              className="btn btn-secondary text-[#f31260] hover:bg-[#fff0f5]"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Delete
             </button>
             <button
               onClick={() => onEdit(entry)}
-              className="flex items-center gap-1.5 bg-[#0a0a0a] text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-[#333] transition-colors"
+              className="btn btn-primary"
             >
               <Pencil className="w-3.5 h-3.5" />
               Edit
@@ -206,7 +206,7 @@ export default function VaultDetailDrawer({
       <div className="space-y-5">
         {/* Password */}
         <div>
-          <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Password</p>
+          <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Password</p>
           <div className="flex items-center gap-2 border border-[#eaeaea] rounded-lg px-3 py-2.5 bg-[#fafafa]">
             <span className="flex-1 font-mono text-sm text-[#0a0a0a] truncate select-all">
               {revealedPassword ?? "••••••••••••••••"}
@@ -229,7 +229,7 @@ export default function VaultDetailDrawer({
             </button>
           </div>
           {entry.lastRevealedAt && (
-            <p className="text-[10px] text-[#bbb] mt-1.5">
+            <p className="text-[11px] text-[#bbb] mt-1.5">
               Last viewed {formatDate(entry.lastRevealedAt)}{entry.lastRevealedBy ? ` by ${entry.lastRevealedBy}` : ""}
             </p>
           )}
@@ -242,16 +242,16 @@ export default function VaultDetailDrawer({
             where they will find it without being able to edit it. */}
         {onMove && (
           <div>
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Folder</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Folder</p>
             {folders.length === 0 ? (
-              <p className="text-xs text-[#bbb]">
+              <p className="text-[12.5px] text-[#bbb]">
                 You have no folders yet. Make one from the rail on the Vault page.
               </p>
             ) : (
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => onMove(entry.id, null)}
-                  className={`text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors ${
+                  className={`text-[12.5px] font-medium px-2.5 py-1 rounded-lg border transition-colors ${
                     entry.folderId
                       ? "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
                       : "border-[#0070f3] text-[#0070f3] bg-[#eff6ff]"
@@ -266,7 +266,7 @@ export default function VaultDetailDrawer({
                     <button
                       key={f.id}
                       onClick={() => onMove(entry.id, on ? null : f.id)}
-                      className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors ${
+                      className={`flex items-center gap-1.5 text-[12.5px] font-medium px-2.5 py-1 rounded-lg border transition-colors ${
                         on
                           ? `border-[#0070f3] ${tone.bg} ${tone.text}`
                           : "border-[#eaeaea] text-[#666] hover:bg-[#fafafa]"
@@ -285,7 +285,7 @@ export default function VaultDetailDrawer({
         {/* PIN */}
         {entry.hasPin && (
           <div>
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">PIN</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">PIN</p>
             <div className="flex items-center gap-2 border border-[#eaeaea] rounded-lg px-3 py-2.5 bg-[#fafafa]">
               <span className="flex-1 font-mono text-sm text-[#0a0a0a] truncate select-all">
                 {revealedPin ?? "••••••"}
@@ -310,9 +310,9 @@ export default function VaultDetailDrawer({
           </div>
         )}
 
-        {error && <p className="text-[10px] text-[#f31260]">{error}</p>}
+        {error && <p className="text-[11px] text-[#f31260]">{error}</p>}
         {(revealedPassword || revealedPin) && (
-          <p className="text-[10px] text-[#999] -mt-3">Auto-hides in 20s · clipboard clears automatically</p>
+          <p className="text-[11px] text-[#999] -mt-3">Auto-hides in 20s · clipboard clears automatically</p>
         )}
 
         {/* Access */}
@@ -321,14 +321,14 @@ export default function VaultDetailDrawer({
             {entry.isOwner ? (
               <>
                 <Users className="w-3.5 h-3.5 text-[#999] shrink-0" />
-                <p className="text-xs text-[#666] truncate">
+                <p className="text-sm text-[#666] truncate">
                   {entry.shareCount ? `Shared with ${entry.shareCount} ${entry.shareCount === 1 ? "person" : "people"}` : "Not shared with anyone"}
                 </p>
               </>
             ) : (
               <>
                 <Share2 className="w-3.5 h-3.5 text-[#999] shrink-0" />
-                <p className="text-xs text-[#666] truncate">
+                <p className="text-sm text-[#666] truncate">
                   {entry.isAdminView ? `Owned by ${entry.ownerName || "another employee"}` : `Shared with you by ${entry.ownerName || "the owner"}`}
                 </p>
               </>
@@ -338,7 +338,7 @@ export default function VaultDetailDrawer({
             <div className="shrink-0 flex items-center gap-3 ml-3">
               <button
                 onClick={() => onManageAccess(entry, "outside")}
-                className="flex items-center gap-1 text-xs font-medium text-[#0070f3] hover:underline"
+                className="flex items-center gap-1 text-[12.5px] font-medium text-[#0070f3] hover:underline"
                 data-tip="Email a secure, expiring link to someone outside the organization"
               >
                 <Send className="w-3 h-3" />
@@ -346,7 +346,7 @@ export default function VaultDetailDrawer({
               </button>
               <button
                 onClick={() => onManageAccess(entry, "team")}
-                className="text-xs font-medium text-[#0070f3] hover:underline"
+                className="text-[12.5px] font-medium text-[#0070f3] hover:underline"
               >
                 Manage
               </button>
@@ -365,7 +365,7 @@ export default function VaultDetailDrawer({
             <div className="flex items-start gap-3 py-2.5 border-b border-[#f5f5f5] last:border-0">
               <Building2 className="w-3.5 h-3.5 text-[#999] mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider">Linked Company</p>
+                <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider">Linked Company</p>
                 <Link href={`/customers/${entry.customerId}`} className="text-sm text-[#0070f3] hover:underline truncate block mt-0.5">
                   {entry.customerName || "View customer"}
                 </Link>
@@ -378,10 +378,10 @@ export default function VaultDetailDrawer({
 
         {entry.tags.length > 0 && (
           <div>
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Tags</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Tags</p>
             <div className="flex flex-wrap gap-1.5">
               {entry.tags.map((tag) => (
-                <span key={tag} className="text-[10px] font-medium text-[#666] bg-[#f5f5f5] px-2 py-1 rounded-full">{tag}</span>
+                <span key={tag} className="text-[11px] font-medium text-[#666] bg-[#f5f5f5] px-2 py-1 rounded-full">{tag}</span>
               ))}
             </div>
           </div>
@@ -389,12 +389,12 @@ export default function VaultDetailDrawer({
 
         {entry.notes && (
           <div>
-            <p className="text-[10px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Notes</p>
+            <p className="text-[11px] font-medium text-[#999] uppercase tracking-wider mb-1.5">Notes</p>
             <p className="text-sm text-[#444] whitespace-pre-wrap">{entry.notes}</p>
           </div>
         )}
 
-        <div className="pt-2 border-t border-[#f5f5f5] flex items-center gap-1.5 text-[10px] text-[#bbb]">
+        <div className="pt-2 border-t border-[#f5f5f5] flex items-center gap-1.5 text-[11px] text-[#bbb]">
           <Clock className="w-3 h-3" />
           Updated {formatDate(entry.updatedAt)} by {entry.updatedBy}
         </div>

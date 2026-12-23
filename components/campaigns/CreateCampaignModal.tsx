@@ -182,7 +182,7 @@ export default function CreateCampaignModal({
   return (
     <Overlay onDismiss={onClose} className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
       dismissable={!saving}>
-      <div className="bg-white border border-[#eaeaea] rounded-xl shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col">
+      <div className="card shadow-xl w-full max-w-2xl max-h-[88vh] flex flex-col">
         <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-[#f0f0f0]">
           <div className="min-w-0">
             <h2 className="text-base font-semibold text-[#0a0a0a] tracking-tight">New campaign</h2>
@@ -358,14 +358,14 @@ export default function CreateCampaignModal({
             )}
             <button
               onClick={onClose}
-              className="text-[13px] font-medium border border-[#eaeaea] bg-white text-[#444] px-3.5 py-2 rounded-md hover:bg-[#fafafa] transition-colors"
+              className="btn btn-secondary btn-sm"
             >
               Cancel
             </button>
             <button
               onClick={submit}
               disabled={saving}
-              className="flex items-center gap-1.5 text-[13px] font-medium bg-[#0a0a0a] text-white px-4 py-2 rounded-md hover:bg-[#333] transition-colors disabled:opacity-40"
+              className="btn btn-primary btn-sm"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {mode === "csv" ? "Continue to file" : "Create campaign"}

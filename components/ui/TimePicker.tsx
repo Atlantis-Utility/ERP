@@ -162,9 +162,9 @@ export default function TimePicker({
   const display = formatTime12(value);
 
   const panel = (
-    <div className="w-60 bg-white border border-[#eaeaea] rounded-xl shadow-xl shadow-black/8 p-3">
+    <div className="card w-60 shadow-xl shadow-black/8 p-3">
       <div className="flex items-center justify-between mb-2.5">
-        <span className="text-[10px] font-semibold text-[#999] uppercase tracking-wider">Time</span>
+        <span className="text-[11px] font-semibold text-[#999] uppercase tracking-wider">Time</span>
         <button
           type="button"
           onClick={() => {
@@ -198,7 +198,7 @@ export default function TimePicker({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="flex-1 text-xs font-semibold bg-[#0a0a0a] text-white py-2 rounded-lg hover:bg-[#333] transition-colors tracking-wide"
+          className="flex-1 text-[12.5px] font-semibold bg-[#0a0a0a] text-white py-2 rounded-lg hover:bg-[#333] transition-colors tracking-wide"
         >
           Done
         </button>
@@ -213,7 +213,7 @@ export default function TimePicker({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-2.5 px-3 h-9 text-sm rounded-lg border border-[#eaeaea] bg-white hover:border-[#ccc] transition-colors text-left focus:outline-none focus:ring-2 focus:ring-[#0a0a0a]/10 disabled:opacity-60"
+        className="btn btn-secondary w-full text-left focus:outline-none focus:ring-2 focus:ring-[#0a0a0a]/10"
       >
         <Clock className="w-3.5 h-3.5 text-[#999] shrink-0" />
         <span className={display ? "text-[#0a0a0a] flex-1 truncate" : "text-[#bbb] flex-1 truncate"}>
