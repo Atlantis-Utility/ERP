@@ -16,6 +16,7 @@ import {
   type Lead,
   type LeadStatus,
 } from "@/lib/db/leads";
+import { captureReasons, serviceFit, SERVICES, type ServiceKey } from "@/lib/leads/service-fit";
 import {
   Phone, Globe, MapPin, Star, UserPlus, Check, X, Sparkles, AlertCircle, Inbox,
 } from "lucide-react";
@@ -116,6 +117,7 @@ export default function AiLeadsPage() {
   const [lane, setLane] = useState<Lane>("to_call");
   const [town, setTown] = useState("");
   const [trade, setTrade] = useState("");
+  const [service, setService] = useState("");
 
   const actor = useMemo(
     () => (access.myEmployeeId ? { id: access.myEmployeeId, name: access.myName } : null),
@@ -173,15 +175,48 @@ export default function AiLeadsPage() {
     return [...seen.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [leads]);
 
+  /**
+   * The other towns each company name turns up in, across the whole board.
+   *
+   * Free - it is grouping rows we already hold, no extra scrape - and it is
+   * the one thing here that is a reason to ring in its own right: four
+   * branches with four phone bills is a conversation, one plumber is a
+   * cold call.
+   */
+  const alsoIn = useMemo(() => {
+    const norm = (n: string) =>
+      n.toLowerCase()
+        .replace(/\b(inc|llc|ltd|co|corp|company|the|and)\b/g, " ")
+        .replace(/[^a-z ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const towns = new Map<string, Set<string>>();
+    for (const l of leads) {
+      const k = norm(l.companyName);
+      if (k.length < 6) continue;
+      const set = towns.get(k) ?? new Set<string>();
+      if (l.city) set.add(l.city.trim());
+      towns.set(k, set);
+    }
+    const byLead = new Map<string, string[]>();
+    for (const l of leads) {
+      const set = towns.get(norm(l.companyName));
+      const mine = (l.city ?? "").trim();
+      byLead.set(l.id, set ? [...set].filter((t) => t && t !== mine) : []);
+    }
+    return byLead;
+  }, [leads]);
+
   const visible = useMemo(() => {
     return leads.filter((l) => {
       if (town && (l.city ?? "").trim().toLowerCase() !== town.toLowerCase()) return false;
       if (trade && (l.businessType ?? "").trim().toLowerCase() !== trade.toLowerCase()) return false;
+      if (service && !serviceFit(l).some((f) => f.key === service)) return false;
       if (lane === "to_call") return l.status === "new";
       if (lane === "contacted") return WORKED.includes(l.status);
       return true;
     });
-  }, [leads, lane, town, trade]);
+  }, [leads, lane, town, trade, service]);
 
   /** Day groups, newest first, each group's rows alphabetical so a town reads together. */
   const groups = useMemo(() => {
@@ -330,6 +365,20 @@ export default function AiLeadsPage() {
               ]}
             />
           </div>
+          <div className="w-48">
+            <Select
+              value={service}
+              onChange={setService}
+              placeholder="Any pitch"
+              options={[
+                { value: "", label: "Any pitch" },
+                ...(Object.keys(SERVICES) as ServiceKey[]).map((k) => ({
+                  value: k,
+                  label: SERVICES[k].label,
+                })),
+              ]}
+            />
+          </div>
         </div>
       </div>
 
@@ -367,6 +416,9 @@ export default function AiLeadsPage() {
               <div className="card divide-y divide-line overflow-hidden">
                 {group.rows.map((lead) => {
                   const rating = ratingOf(lead);
+                  const elsewhere = alsoIn.get(lead.id) ?? [];
+                  const why = captureReasons(lead, elsewhere);
+                  const pitch = serviceFit(lead);
                   const stage = STAGE_BADGE[lead.status];
                   const busy = busyId === lead.id;
                   const mine = Boolean(lead.assignedTo);
@@ -414,6 +466,30 @@ export default function AiLeadsPage() {
                           )}
                           {lead.assignedToName && ` · ${lead.assignedToName}`}
                         </p>
+
+                        {/* What to ring them about, and why this one is on
+                            the board at all. Both are read off the row - the
+                            sweep buys a listing, not an intent signal, so
+                            nothing here claims they asked us to call. */}
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                          {pitch.map((f) => (
+                            <span
+                              key={f.key}
+                              className="badge badge-neutral"
+                              title={`${SERVICES[f.key].blurb}\n\nWhy: ${f.why}`}
+                            >
+                              {f.label}
+                            </span>
+                          ))}
+                        </div>
+                        {why[0] && (
+                          <p className="mt-1 text-[12px] text-fg-muted" title={why.join("\n")}>
+                            {why[0]}
+                            {why.length > 1 && (
+                              <span className="text-fg-subtle"> · +{why.length - 1} more</span>
+                            )}
+                          </p>
+                        )}
                       </div>
 
                       {/* The ways in. No email: the sweep buys places, not
