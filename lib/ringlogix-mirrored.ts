@@ -23,7 +23,14 @@ import { mirrorKey, readMirror, writeMirror } from "./db/ringlogix-mirror";
  * rate-limiting, or behind a login challenge, these pages used to go blank.
  * Now they show this morning's answer with a date on it.
  */
-const DEFAULT_TTL_MS = 30 * 60_000; // matches the cron in vercel.json
+// How long a saved copy is considered current. Deliberately NOT tied to the
+// cron in vercel.json: this account is on Vercel's Hobby plan, which refuses
+// any cron that runs more than once a day (the deploy fails outright, it
+// doesn't silently downgrade). The cron is a warmer that fills the copy
+// before the first visitor of the day; the freshness anyone actually sees
+// comes from the stale-while-revalidate above, which refreshes behind
+// whichever page load first finds the copy older than this.
+const DEFAULT_TTL_MS = 30 * 60_000;
 
 export type MirrorSource = "live" | "mirror" | "stale";
 
