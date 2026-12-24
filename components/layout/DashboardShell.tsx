@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Sidebar from "./Sidebar";
 import GlobalSearch from "./GlobalSearch";
+import Assistant from "@/components/assistant/Assistant";
 import { Menu, Bell, LogOut, User, ChevronDown } from "lucide-react";
 import { getUnreadCount } from "@/lib/notifications";
 import { hasPageAccess } from "@/lib/nav-pages";
@@ -119,6 +120,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             <span className="text-[13px] font-semibold text-[#0a0a0a]">Atlantis Utility</span>
           </div>
           <div className="flex items-center gap-1">
+            {authUser?.isAdmin && <Assistant />}
             <Link href={notificationsHref} className="relative p-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors" aria-label="Notifications">
               <Bell className="w-4 h-4 text-[#666]" />
               {unreadCount > 0 && (
@@ -145,6 +147,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         <div className="hidden md:flex items-center justify-between gap-4 px-8 h-14 border-b border-[#f5f5f5]">
           <GlobalSearch allowedHrefs={allowedHrefs} />
           <div className="flex items-center gap-3 shrink-0">
+          {authUser?.isAdmin && <Assistant />}
           <Link href={notificationsHref} className="relative p-1.5 rounded-lg hover:bg-[#f5f5f5] transition-colors" aria-label="Notifications">
             <Bell className="w-4 h-4 text-[#666]" />
             {unreadCount > 0 && (
