@@ -32,7 +32,14 @@ export type LeadSource =
   | "manual"
   | "website"
   /** The nightly Apify sweep - see lib/leads/prospector.ts */
-  | "prospector";
+  | "prospector"
+  /**
+   * A business that said in public it is shopping - see
+   * lib/leads/linkedin-intent.ts. Kept apart from "prospector" because the
+   * two are different claims: a prospector lead fits our customer shape, an
+   * intent lead has asked. Only this one can be quoted back to them.
+   */
+  | "linkedin_intent";
 export type LeadPriority = "low" | "medium" | "high";
 
 /**

@@ -127,14 +127,26 @@ export default function AiLeadsPage() {
 
   const load = useCallback(async () => {
     try {
-      const rows = await fetchLeadsPage({
-        filters: { ...EMPTY_FILTERS, source: "prospector" },
-        sort: "updated_at",
-        desc: true,
-        page: 0,
-        pageSize: PAGE_SIZE,
-      });
-      setLeads(rows);
+      // Two lanes, two fetches: the filter takes one source at a time, and
+      // both belong on this page. Intent leads are the rarer and better half,
+      // so a failure to load them must not pass silently as an empty board.
+      const [fit, intent] = await Promise.all([
+        fetchLeadsPage({
+          filters: { ...EMPTY_FILTERS, source: "prospector" },
+          sort: "updated_at",
+          desc: true,
+          page: 0,
+          pageSize: PAGE_SIZE,
+        }),
+        fetchLeadsPage({
+          filters: { ...EMPTY_FILTERS, source: "linkedin_intent" },
+          sort: "updated_at",
+          desc: true,
+          page: 0,
+          pageSize: PAGE_SIZE,
+        }),
+      ]);
+      setLeads([...intent, ...fit]);
       setLoadError(null);
     } catch (err) {
       setLoadError(getErrorMessage(err, "Could not load the sweep's leads"));

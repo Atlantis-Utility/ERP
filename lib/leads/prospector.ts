@@ -33,6 +33,14 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "crypto";
+import {
+  COST_PER_POST,
+  QUERIES_PER_RUN as INTENT_QUERIES_PER_RUN,
+  classifyIntent,
+  describeIntent,
+  findIntentPosts,
+  queriesAt as intentQueriesAt,
+} from "@/lib/leads/linkedin-intent";
 import { budget, BudgetSpent, isApifyConfigured, runActor } from "@/lib/apify";
 import { findPhoneComplaints } from "./complaints";
 import type { Lead, LeadPriority } from "@/lib/db/leads";
@@ -60,6 +68,14 @@ const COST = {
    * budget but never over it.
    */
   scan: 0.004,
+  /**
+   * One LinkedIn post, measured at $0.0401 for 30 on 2026-12-23.
+   *
+   * Taken from the module that spends it rather than written twice - a
+   * price that drifts apart from the code charging it is how a budget
+   * silently stops being a budget.
+   */
+  intentPost: COST_PER_POST,
 };
 
 /**
@@ -71,6 +87,23 @@ const COST = {
  * fifth fewer businesses and checks most of the ones it keeps.
  */
 const SCAN_SHARE = 0.4;
+
+/**
+ * The share of a day's money spent on businesses publicly asking to buy.
+ *
+ * This lane is different in kind from the other two. Those find a business
+ * that looks like our customers and infer a reason to ring; this one finds a
+ * business that has written down that it is shopping. When it lands, it is
+ * the best lead of the day by a distance.
+ *
+ * It is a quarter rather than a half because the yield is measured and low:
+ * one buyer per thirty posts, and the thirty are mostly our own competitors
+ * advertising. At a full $5 month a quarter buys about thirty posts a day,
+ * so roughly one real buyer a day. On a depleted month it buys a handful of
+ * posts and finds nothing for days at a time - that is the budget talking,
+ * not a fault, and raising this number is the only lever.
+ */
+const INTENT_SHARE = 0.25;
 
 /**
  * Below this, scanning is money spent on an empty page.
@@ -126,6 +159,18 @@ function db() {
 
 interface State {
   cursor: number;
+  /** Where the LinkedIn buyer-phrase list got to. Rotates independently. */
+  intentCursor: number;
+  /**
+   * Post ids already seen, newest last, capped.
+   *
+   * The sweep only ever asks for the last week, so a few hundred ids covers
+   * far more history than it can return - this is a small list on purpose.
+   * It lives here rather than being derived from the leads table because a
+   * post we read and rejected as a vendor advert leaves no lead behind, and
+   * those are most of them.
+   */
+  seenIntentPosts: string[];
 }
 
 async function readState(): Promise<State> {
@@ -137,6 +182,10 @@ async function readState(): Promise<State> {
   const v = (data?.value ?? {}) as Partial<State>;
   return {
     cursor: typeof v.cursor === "number" ? v.cursor : 0,
+    intentCursor: typeof v.intentCursor === "number" ? v.intentCursor : 0,
+    seenIntentPosts: Array.isArray(v.seenIntentPosts)
+      ? v.seenIntentPosts.filter((x): x is string => typeof x === "string")
+      : [],
   };
 }
 
@@ -225,6 +274,10 @@ export interface ProspectResult {
   scanned: number;
   /** Of those, how many had a customer saying the phone goes unanswered. */
   complaints: number;
+  /** LinkedIn posts read in the buying-intent lane. */
+  intentPosts: number;
+  /** Of those, how many were a business actually asking to buy. */
+  intentBuyers: number;
   spentBeforeUsd: number;
   spentAfterUsd: number;
   notes: string[];
@@ -245,6 +298,8 @@ export async function runProspector(
     unusable: 0,
     scanned: 0,
     complaints: 0,
+    intentPosts: 0,
+    intentBuyers: 0,
     spentBeforeUsd: 0,
     spentAfterUsd: 0,
     notes,
@@ -275,11 +330,102 @@ export async function runProspector(
 
   const state = await readState();
 
-  // Split the day: most of it finds businesses, the rest asks what their
-  // customers say about reaching them.
-  const scanUsd = dailyUsd * SCAN_SHARE;
-  const placesUsd = dailyUsd - scanUsd;
+  // Split the day three ways: most of it finds businesses, some asks what
+  // their customers say about reaching them, and a quarter looks for the
+  // rare business that has publicly said it is shopping.
+  let intentUsd = dailyUsd * INTENT_SHARE;
+  let scanUsd = dailyUsd * SCAN_SHARE;
+  let placesUsd = dailyUsd - scanUsd - intentUsd;
+
+  // Unless the first two cannot run at all, in which case they must not sit
+  // on the money. A place costs $0.004 and five queries have to be asked, so
+  // below about $0.02 a day the fit sweep is not merely small - it is zero,
+  // and scanning its results is zero with it. Found on 2026-12-23, when a
+  // depleted month left $0.052 a day: the fit lane asked for nothing while
+  // holding three-quarters of the budget, and the intent lane was handed
+  // nine posts to divide between six queries, which is too thin to find
+  // anything. Rolling a dead lane's share into the live one is the whole
+  // fix; it changes nothing on a healthy month, where all three run.
+  const fitCanRun =
+    Math.min(MAX_PLACES_PER_DAY, Math.floor(placesUsd / PER_PLACE)) >= QUERIES_PER_RUN;
+  if (!fitCanRun) {
+    intentUsd = dailyUsd;
+    scanUsd = 0;
+    placesUsd = 0;
+  }
+
   const maxScans = Math.floor(scanUsd / COST.scan);
+
+  /* ── 0. intent: who has said in public that they are buying ──────────── */
+
+  // First, and guarded separately, because this is the best lead of the day
+  // when it lands and the cheapest per post. A budget too thin to fund the
+  // fit sweep below can still fund this one, and the early return under it
+  // must not take this lane down with it.
+  const maxPosts = Math.floor(intentUsd / COST.intentPost);
+
+  if (maxPosts >= INTENT_QUERIES_PER_RUN && !opts.dryRun) {
+    try {
+      const { queries: intentQueries, next } = intentQueriesAt(state.intentCursor);
+      const posts = await findIntentPosts({ queries: intentQueries, maxPosts });
+
+      const seen = new Set(state.seenIntentPosts);
+      const fresh = posts.filter((p) => !seen.has(p.id));
+      result.intentPosts = fresh.length;
+
+      // Advance the cursor and the memory whatever the verdicts say. A post
+      // read once has been paid for; re-reading it next week to reach the
+      // same answer is the one waste this lane can afford least.
+      state.intentCursor = next;
+      state.seenIntentPosts = [...state.seenIntentPosts, ...posts.map((p) => p.id)].slice(-500);
+
+      const buyers = await classifyIntent(fresh);
+      result.intentBuyers = buyers.length;
+
+      if (buyers.length > 0) {
+        const now = new Date().toISOString();
+        const intentRows = buyers.map((b) => {
+          const lead: Lead = {
+            id: randomUUID(),
+            companyName: b.company,
+            email: b.contact && b.contact.includes("@") ? b.contact : undefined,
+            phone: b.contact && !b.contact.includes("@") ? b.contact : undefined,
+            city: b.region ?? undefined,
+            linkedinUrl: b.url,
+            source: "linkedin_intent",
+            status: "new",
+            description: describeIntent(b),
+            // Always high. Somebody who has written down that they are
+            // buying outranks every inferred lead on the board.
+            priority: "high" as LeadPriority,
+            tags: ["linkedin-intent", "asking-to-buy"],
+            createdAt: now,
+            updatedAt: now,
+          };
+          return { id: lead.id, status: lead.status, updated_at: now, data: lead };
+        });
+
+        const { error } = await db().from("leads").insert(intentRows);
+        if (error) {
+          result.intentBuyers = 0;
+          notes.push(`Buying-intent leads could not be saved: ${error.message}`);
+        }
+      }
+
+      notes.push(
+        `Buying intent: read ${fresh.length} LinkedIn post(s), ${result.intentBuyers} were a business asking to buy.`,
+      );
+    } catch (err) {
+      // A failed sweep costs the day its intent, not its leads.
+      notes.push(
+        `Buying-intent sweep failed: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  } else if (maxPosts < INTENT_QUERIES_PER_RUN) {
+    notes.push(
+      `Buying intent skipped: $${intentUsd.toFixed(3)} a day buys ${maxPosts} post(s), under the ${INTENT_QUERIES_PER_RUN} it takes to ask each phrase once.`,
+    );
+  }
 
   const places = Math.min(
     MAX_PLACES_PER_DAY,
@@ -287,8 +433,15 @@ export async function runProspector(
   );
   if (places < QUERIES_PER_RUN) {
     notes.push(
-      `Only $${dailyUsd.toFixed(3)} a day left over ${daysLeft} days - not enough for a run.`,
+      `Only $${dailyUsd.toFixed(3)} a day left over ${daysLeft} days - not enough to look for more businesses.`,
     );
+    // The intent lane above may still have run and written leads, so this is
+    // not a no-op day and its cursor must not be rolled back. Without this
+    // save a thin month re-reads the same three phrases every night.
+    if (!opts.dryRun) await writeState(state);
+    result.ran = result.intentPosts > 0 || result.intentBuyers > 0;
+    const thin = await budget();
+    result.spentAfterUsd = thin.spentUsd;
     return result;
   }
 
