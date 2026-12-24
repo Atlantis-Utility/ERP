@@ -27,6 +27,16 @@ interface Props {
 
 const PAGE_SECTIONS = Array.from(new Set(NAV_PAGES.map((p) => p.section)));
 
+/**
+ * The pages one "AI access" switch grants.
+ *
+ * Review is in here even though the sidebar files it under Operations: what
+ * lands on it is the sweep's contact suggestions and the support agent's
+ * drafted replies, so granting the AI pages without it hands somebody a
+ * queue they cannot clear. Grouping it here does not move it in the menu.
+ */
+const AI_PAGES = ["/ai/leads", "/ai/support", "/review"];
+
 export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   const router = useRouter();
   const { authUser } = useAuth();
@@ -112,6 +122,27 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
     );
   }
 
+  // What the AI access switch reads, and what the mailbox toggle is allowed
+  // to be. Derived rather than stored, so a page revoked singly in Page
+  // Access above turns the switch off here without a second source of truth.
+  const aiAccess = AI_PAGES.every((page) => access.includes(page));
+  const companyAddress = form.email.trim().toLowerCase().endsWith("@atlantisutility.com");
+  // The checkbox cannot be ticked without both, so never save it with either
+  // missing - a stale true would otherwise keep reading a mailbox the UI
+  // shows as off.
+  const mailboxOn = emailIntel && companyAddress && aiAccess;
+
+  function toggleAiAccess() {
+    if (!isAdmin) return;
+    if (aiAccess) {
+      setAccess((prev) => prev.filter((page) => !AI_PAGES.includes(page)));
+      // Nothing left for the nightly read to write to.
+      setEmailIntel(false);
+    } else {
+      setAccess((prev) => Array.from(new Set([...prev, ...AI_PAGES])));
+    }
+  }
+
   function validate() {
     const errs: Partial<Record<keyof typeof form, string>> = {};
     if (!form.name.trim())     errs.name     = "Name is required";
@@ -185,7 +216,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
           pageOptions: pageOptions.filter((key) =>
             PAGE_OPTIONS.some((o) => o.key === key && access.includes(o.page)),
           ),
-          emailIntel,
+          emailIntel: mailboxOn,
         });
       }
     } catch (err) {
@@ -571,45 +602,77 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
           })}
         </div>
 
-        {/* Mail analysis. Deliberately its own section rather than another
-            box in the grant list above: everything up there decides what
-            this person may see, and this decides what is done to them. */}
+        {/* AI access. One switch for the three pages the AI features live
+            on, because granting two of the three is how somebody ends up
+            with a queue and nowhere to clear it.
+
+            The mailbox toggle stays a separate, explicit opt-in inside it.
+            It is the one control here that does something TO a person
+            rather than showing something to them, and a master switch that
+            quietly started reading somebody's mail would be exactly the
+            kind of consent nobody gave. */}
         <div className="border-t border-[#f7f7f7] pt-4">
-          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1">Mail analysis</p>
+          <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1">AI access</p>
           <p className="text-[12.5px] text-[#999] mb-3">
             Off for everyone until you turn it on, one person at a time.
           </p>
-          {(() => {
-            const companyAddress = form.email.trim().toLowerCase().endsWith("@atlantisutility.com");
-            const locked = !isAdmin || !companyAddress;
-            return (
-              <label
-                className={`flex items-start gap-2.5 px-3 py-2 rounded-lg border transition-colors ${
-                  locked ? "cursor-not-allowed opacity-70" : "cursor-pointer hover:bg-[#fafafa]"
-                } ${emailIntel ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={emailIntel && companyAddress}
-                  disabled={locked}
-                  onChange={() => setEmailIntel((prev) => !prev)}
-                  className="mt-0.5 w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
-                />
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-medium text-[#0a0a0a]">
-                    Read this mailbox each night
-                  </span>
-                  <span className="block text-[11px] text-[#999]">
-                    {companyAddress
-                      ? "Finds new customer contacts in their mail and writes them a daily summary on Tasks. " +
-                        "Their subject lines stay theirs — administrators can't read another person's review queue. " +
-                        "Tell them before you switch this on."
-                      : "Only a company mailbox can be read. This address isn't one."}
-                  </span>
+
+          <div className="space-y-2">
+            <label
+              className={`flex items-start gap-2.5 px-3 py-2 rounded-lg border transition-colors ${
+                isAdmin ? "cursor-pointer hover:bg-[#fafafa]" : "cursor-not-allowed opacity-70"
+              } ${aiAccess ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
+            >
+              <input
+                type="checkbox"
+                checked={aiAccess}
+                disabled={!isAdmin}
+                onChange={toggleAiAccess}
+                className="mt-0.5 w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
+              />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-[#0a0a0a]">
+                  Give this person the AI features
                 </span>
-              </label>
-            );
-          })()}
+                <span className="block text-[11px] text-[#999]">
+                  AI Leads, Support Agent and Review. Each one is still listed
+                  under Page Access above, so you can grant them singly if you
+                  need to.
+                </span>
+              </span>
+            </label>
+
+            <label
+              className={`flex items-start gap-2.5 px-3 py-2 ml-6 rounded-lg border transition-colors ${
+                isAdmin && companyAddress && aiAccess
+                  ? "cursor-pointer hover:bg-[#fafafa]"
+                  : "cursor-not-allowed opacity-70"
+              } ${mailboxOn ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
+            >
+              <input
+                type="checkbox"
+                checked={mailboxOn}
+                disabled={!isAdmin || !companyAddress || !aiAccess}
+                onChange={() => setEmailIntel((prev) => !prev)}
+                className="mt-0.5 w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
+              />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-[#0a0a0a]">
+                  Read this mailbox each night
+                </span>
+                <span className="block text-[11px] text-[#999]">
+                  {!companyAddress
+                    ? "Only a company mailbox can be read. This address isn't one."
+                    : !aiAccess
+                      ? "Turn the AI features on first - this writes to the pages above."
+                      : "Finds new customer contacts in their mail and writes them a daily " +
+                        "summary on Tasks. Their subject lines stay theirs: administrators " +
+                        "cannot read another person's review queue. Tell them before you " +
+                        "switch this on."}
+                </span>
+              </span>
+            </label>
+          </div>
         </div>
 
         {/* Danger zone */}

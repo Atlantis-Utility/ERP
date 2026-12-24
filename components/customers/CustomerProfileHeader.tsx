@@ -85,10 +85,17 @@ export default function CustomerProfileHeader({
             }
           />
 
-          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          {/* The row above is pulled up 46px so the logo can break into the
+              banner, and the buttons ride up with it - they ended up two
+              pixels under the banner's edge, reading as if they were stuck
+              to it. The logo is the only thing that should overlap, so the
+              buttons are pushed back down out of the overlap. */}
+          {actions && (
+            <div className="flex items-center gap-2 shrink-0 -mb-3">{actions}</div>
+          )}
         </div>
 
-        <div className="mt-3.5 min-w-0">
+        <div className="mt-6 min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h1 className="font-display text-xl md:text-[26px] font-bold tracking-[-0.02em] text-fg truncate">
               {company}
