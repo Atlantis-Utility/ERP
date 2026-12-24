@@ -20,11 +20,19 @@ export interface MapPoint {
   sublabel: string;
   lat: number;
   lon: number;
-  /** Drives the pin colour. "hq" is us; the rest are account states. */
+  /** Drives the pin's ring colour. "hq" is us; the rest are account states. */
   kind: "hq" | "open" | "suspended" | "terminated" | "other";
   /** Miles from the office, already worked out. */
   miles?: number;
   href?: string;
+  /** The customer's square mark, where they have one. Initials otherwise. */
+  logo?: string;
+  /** Two letters, for when there is no mark. */
+  initials: string;
+  /** What the card shows under the name. Only filled rows are drawn. */
+  details?: { label: string; value: string; tone?: "normal" | "warn" }[];
+  /** The account's own word for its state: Open, Suspended, Terminate. */
+  status?: string;
 }
 
 interface Props {
@@ -77,6 +85,120 @@ function fallbackStyle(dark: boolean) {
       },
     ],
   };
+}
+
+/**
+ * Repaint the basemap in the app's colours.
+ *
+ * Positron is a cool grey map and this is a warm off-white app, so dropping
+ * one into the other looks like an embedded widget from somewhere else. The
+ * values are read off the live stylesheet rather than written out here, so
+ * the map follows the tokens: change --canvas in globals.css and the land
+ * changes with it, in both modes, with nothing here to keep in step.
+ *
+ * Every layer is checked for before it is touched. These ids come from
+ * somebody else's style file and can be renamed by them at any time; a
+ * missing one should cost a slightly less tinted map, not an exception that
+ * leaves the page blank.
+ */
+function paintLikeTheApp(m: MapLibreMap) {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name: string, fallback: string) =>
+    css.getPropertyValue(name).trim() || fallback;
+
+  const canvas = token("--canvas", "#fcf7f4");
+  const surface = token("--surface", "#ffffff");
+  const sand = token("--surface-3", "#f5f0ed");
+  const line = token("--line", "#ebe4e0");
+  const lineStrong = token("--line-strong", "#d8d0cc");
+  const fg = token("--fg", "#1a1614");
+  const fgMuted = token("--fg-muted", "#6b625e");
+  const water = token("--tint-cyan", "#e7f5fc");
+  const waterInk = token("--ink-cyan", "#1d8fc4");
+
+  const fills: [string, string][] = [
+    ["park", sand],
+    ["landuse_park", sand],
+    ["landuse_residential", sand],
+    ["landcover_wood", sand],
+    ["building", line],
+    ["water", water],
+    ["aeroway-area", surface],
+    ["road_area_pier", canvas],
+  ];
+  const lines: [string, string][] = [
+    ["waterway", waterInk],
+    ["highway_minor", line],
+    ["highway_path", line],
+    ["highway_major_casing", lineStrong],
+    ["highway_major_inner", surface],
+    ["highway_motorway_casing", lineStrong],
+    ["highway_motorway_bridge_casing", lineStrong],
+    ["railway", line],
+    ["railway_transit", line],
+    ["railway_service", line],
+    ["boundary_2", lineStrong],
+    ["boundary_3", lineStrong],
+    ["boundary_state", lineStrong],
+    ["boundary_country_z0-4", lineStrong],
+    ["boundary_country_z5-", lineStrong],
+    ["highway_motorway_inner", surface],
+    ["highway_motorway_bridge_inner", surface],
+    ["tunnel_motorway_casing", lineStrong],
+    ["tunnel_motorway_inner", surface],
+    ["railway_minor", line],
+    ["road_pier", canvas],
+  ];
+  const labels: [string, string][] = [
+    ["label_city", fg],
+    ["label_city_capital", fg],
+    ["label_town", fg],
+    ["label_village", fgMuted],
+    ["label_state", fgMuted],
+    ["label_other", fgMuted],
+    ["highway-name-major", fgMuted],
+    ["highway-name-minor", fgMuted],
+    ["highway-name-path", fgMuted],
+    ["water_name_point_label", waterInk],
+    ["water_name_line_label", waterInk],
+    ["waterway_line_label", waterInk],
+    ["airport", fgMuted],
+    // The dark style is a different file with its own layer names for
+    // the same things; both sets are listed and getLayer skips the half
+    // that is not in the style currently loaded.
+    ["place_city_large", fg],
+    ["place_city", fg],
+    ["place_town", fg],
+    ["place_village", fgMuted],
+    ["place_suburb", fgMuted],
+    ["place_state", fgMuted],
+    ["place_other", fgMuted],
+    ["highway_name_motorway", fgMuted],
+    ["highway_name_other", fgMuted],
+    ["water_name", waterInk],
+  ];
+
+  // The property name is narrowed per layer type by MapLibre's types, and
+  // this helper is deliberately generic across them; every call below pairs
+  // a real layer with a property that layer has.
+  const set = (id: string, prop: string, value: string) => {
+    if (!m.getLayer(id)) return;
+    try {
+      m.setPaintProperty(id, prop as Parameters<typeof m.setPaintProperty>[1], value);
+    } catch {
+      /* the style changed shape under us; the map is still usable */
+    }
+  };
+
+  if (m.getLayer("background")) set("background", "background-color", canvas);
+  for (const [id, c] of fills) set(id, "fill-color", c);
+  for (const [id, c] of lines) set(id, "line-color", c);
+  for (const [id, c] of labels) {
+    set(id, "text-color", c);
+    // The stock halo is white, which disappears on the dark surface and
+    // leaves place names unreadable over the land.
+    set(id, "text-halo-color", canvas);
+  }
 }
 
 const PIN_COLOR: Record<MapPoint["kind"], string> = {
@@ -151,6 +273,12 @@ export default function CustomerMap({
       setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
       const dark = document.documentElement.classList.contains("dark");
+      // Record the theme the map is built with, here rather than on the theme
+      // effect's first run: the map is created asynchronously, so that effect
+      // usually runs first against a null map and returns before it can note
+      // anything. Left to it, the first real theme change was read as the
+      // first run and swallowed, and dark mode kept the light basemap.
+      appliedTheme.current = dark ? "dark" : "light";
       const m = new Map({
         container: holder.current,
         style: dark ? STYLE.dark : STYLE.light,
@@ -181,7 +309,21 @@ export default function CustomerMap({
 
       // The rings live in the style, so they have to be put back every time
       // the style changes - which is what switching to dark mode does.
-      m.on("style.load", () => drawRings(m));
+      m.on("style.load", () => {
+        paintLikeTheApp(m);
+        drawRings(m);
+      });
+
+      // Logos need room. A hundred and thirty of them at county zoom is a
+      // heap of overlapping discs that shows nothing; the same pins as
+      // small dots read as a distribution, which is what that zoom is for.
+      // So the face of the pin appears at the zoom where it can be seen.
+      const sizePins = () => {
+        holder.current?.classList.toggle("map-compact-pins", m.getZoom() < 10.5);
+      };
+      m.on("zoom", sizePins);
+      m.on("load", sizePins);
+      sizePins();
 
       map.current = m;
 
@@ -209,12 +351,9 @@ export default function CustomerMap({
   useEffect(() => {
     const m = map.current;
     if (!m) return;
-    if (appliedTheme.current === null) {
-      // First run: the map was built with this theme's style a moment ago.
-      appliedTheme.current = theme;
-      return;
-    }
-    if (appliedTheme.current === theme) return;
+    // null means the map has not been built yet; its creation records the
+    // theme it was built with, so there is nothing to switch to.
+    if (appliedTheme.current === null || appliedTheme.current === theme) return;
     appliedTheme.current = theme;
     // Markers are DOM nodes on top of the canvas, not part of the style, so
     // they survive this; the rings do not, and style.load puts them back.
@@ -224,6 +363,9 @@ export default function CustomerMap({
   // ---- rings ---------------------------------------------------------------
   function drawRings(m: MapLibreMap) {
     const { origin: o, showRings: on } = latest.current;
+    const css = getComputedStyle(document.documentElement);
+    const ringInk = css.getPropertyValue("--brand").trim() || "#df3700";
+    const ringHalo = css.getPropertyValue("--canvas").trim() || "#fcf7f4";
     const data = {
       type: "FeatureCollection" as const,
       features: o && on ? RING_MILES.map((mi) => ringPolygon(o, mi)) : [],
@@ -240,7 +382,7 @@ export default function CustomerMap({
       type: "line",
       source: "distance-rings",
       paint: {
-        "line-color": "#df3700",
+        "line-color": ringInk,
         "line-width": 1,
         "line-opacity": 0.35,
         "line-dasharray": [2, 3],
@@ -262,8 +404,11 @@ export default function CustomerMap({
         "text-offset": [0, -0.6],
       },
       paint: {
-        "text-color": "#df3700",
-        "text-halo-color": "rgba(255,255,255,0.85)",
+        "text-color": ringInk,
+        // The halo has to be the land behind it, not white: on the dark
+        // basemap a white halo draws a pale blob at every label, and the
+        // rings repeat theirs the whole way round.
+        "text-halo-color": ringHalo,
         "text-halo-width": 1.5,
         "text-opacity": 0.8,
       },
@@ -303,11 +448,28 @@ export default function CustomerMap({
         el.setAttribute("aria-label", p.label);
         el.className = p.kind === "hq" ? "map-pin map-pin-hq" : "map-pin";
         el.style.setProperty("--pin", PIN_COLOR[p.kind]);
+        if (p.logo) {
+          const img = document.createElement("img");
+          img.src = p.logo;
+          img.alt = "";
+          img.loading = "lazy";
+          // A logo that 404s would otherwise leave an empty white disc with
+          // no way to tell which customer it is.
+          img.addEventListener("error", () => {
+            img.remove();
+            el.textContent = p.initials;
+            el.classList.add("map-pin-initials");
+          });
+          el.appendChild(img);
+        } else {
+          el.textContent = p.initials;
+          el.classList.add("map-pin-initials");
+        }
 
         const popup = new Popup({
           offset: 14,
           closeButton: false,
-          maxWidth: "280px",
+          maxWidth: "300px",
           className: "map-popup",
         }).setHTML(popupHtml(p));
 
@@ -381,18 +543,51 @@ function escapeHtml(s: string): string {
 }
 
 function popupHtml(p: MapPoint): string {
+  // Built as a string because MapLibre owns this node: it is created, moved
+  // and destroyed outside React, so there is no component to render into it.
+  // Every value therefore goes through escapeHtml -- a company name with an
+  // ampersand in it ("B & L Plumbing") is ordinary here, and a customer
+  // record is not a place to trust that nothing ever contains a bracket.
+  const mark = p.logo
+    ? `<img class="map-popup-logo" src="${escapeHtml(p.logo)}" alt="" />`
+    : `<span class="map-popup-logo map-popup-logo-initials">${escapeHtml(p.initials)}</span>`;
+
+  const status = p.status
+    ? `<span class="map-popup-status" data-state="${escapeHtml(p.kind)}">${escapeHtml(p.status)}</span>`
+    : "";
+
   const distance =
     p.miles === undefined
       ? ""
-      : `<div class="map-popup-meta">${p.miles < 1 ? "under a mile" : `${p.miles.toFixed(1)} miles`} from the office</div>`;
+      : `<span class="map-popup-distance">${
+          p.miles < 1 ? "under a mile away" : `${p.miles.toFixed(1)} miles away`
+        }</span>`;
+
+  const rows = (p.details ?? [])
+    .filter((d) => d.value.trim())
+    .map(
+      (d) => `<div class="map-popup-row">
+          <span class="map-popup-key">${escapeHtml(d.label)}</span>
+          <span class="map-popup-val${d.tone === "warn" ? " is-warn" : ""}">${escapeHtml(d.value)}</span>
+        </div>`,
+    )
+    .join("");
+
   const link = p.href
-    ? `<a class="map-popup-link" href="${escapeHtml(p.href)}">Open customer</a>`
+    ? `<a class="map-popup-cta" href="${escapeHtml(p.href)}">View customer</a>`
     : "";
+
   return `
     <div class="map-popup-body">
-      <div class="map-popup-title">${escapeHtml(p.label)}</div>
-      <div class="map-popup-sub">${escapeHtml(p.sublabel)}</div>
-      ${distance}
+      <div class="map-popup-head">
+        ${mark}
+        <span class="map-popup-heading">
+          <span class="map-popup-title">${escapeHtml(p.label)}</span>
+          <span class="map-popup-sub">${escapeHtml(p.sublabel)}</span>
+        </span>
+      </div>
+      <div class="map-popup-chips">${status}${distance}</div>
+      ${rows ? `<div class="map-popup-rows">${rows}</div>` : ""}
       ${link}
     </div>`;
 }

@@ -9,7 +9,9 @@ import { useToast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
 import { listCustomerProfiles, type CustomerProfileOverlay } from "@/lib/db/customer-profiles";
 import { listCustomerLocations, type CustomerLocation } from "@/lib/db/customer-locations";
-import { customerStatusKey, type CustomerStatusKey } from "@/lib/customer-status";
+import { customerStatusKey, balanceAmount, type CustomerStatusKey } from "@/lib/customer-status";
+import { customerMarkSrc } from "@/lib/customer-logos";
+import { formatPhone } from "@/lib/utils";
 import { milesBetween } from "@/lib/geocode";
 import type { PortalCustomer } from "@/lib/ringlogix-portal";
 import { Search, MapPin, Crosshair, RefreshCw, AlertCircle, Building2 } from "lucide-react";
@@ -46,10 +48,21 @@ interface Placed {
   status: string;
   statusKey: CustomerStatusKey;
   address: string;
+  phone: string;
+  balance: string;
+  isp: string;
+  website: string;
   lat: number;
   lon: number;
   miles: number | undefined;
   precision: CustomerLocation["precision"];
+}
+
+/** The company's initials, for a pin with no logo. Same rule as the list. */
+function initials(name: string): string {
+  const words = name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return "?";
+  return (words[0][0] + (words[1]?.[0] ?? "")).toUpperCase();
 }
 
 export default function MapPage() {
@@ -102,6 +115,11 @@ export default function MapPage() {
     return m;
   }, [profiles]);
 
+  const profileById = useMemo(
+    () => new Map(profiles.map((p) => [p.customerId, p])),
+    [profiles],
+  );
+
   const origin = useMemo(() => {
     const hq = locations.find((l) => l.customerId === HQ_CUSTOMER_ID);
     return hq ? { lat: hq.lat, lon: hq.lon } : null;
@@ -114,12 +132,17 @@ export default function MapPage() {
     for (const c of customers) {
       const loc = byId.get(c.id);
       if (!loc) continue;
+      const profile = profileById.get(c.id);
       rows.push({
         id: c.id,
         company: c.company,
         status: c.status,
         statusKey: customerStatusKey(c.status),
         address: addressById.get(c.id) ?? loc.matched,
+        phone: c.phone ?? "",
+        balance: c.balance ?? "",
+        isp: profile?.isp ?? "",
+        website: profile?.website ?? "",
         lat: loc.lat,
         lon: loc.lon,
         miles: origin ? milesBetween(origin, loc) : undefined,
@@ -127,7 +150,7 @@ export default function MapPage() {
       });
     }
     return rows.sort((a, b) => (a.miles ?? 1e9) - (b.miles ?? 1e9));
-  }, [customers, locations, addressById, origin]);
+  }, [customers, locations, addressById, profileById, origin]);
 
   /** Customers with an address on file that nothing has placed yet. */
   const awaitingPlacement = useMemo(() => {
@@ -155,16 +178,37 @@ export default function MapPage() {
   }, [placed, filter, query]);
 
   const points = useMemo<MapPoint[]>(() => {
-    const pins: MapPoint[] = visible.map((p) => ({
-      id: p.id,
-      label: p.company,
-      sublabel: p.address,
-      lat: p.lat,
-      lon: p.lon,
-      kind: p.statusKey,
-      miles: p.miles,
-      href: `/customers/${p.id}`,
-    }));
+    const pins: MapPoint[] = visible.map((p) => {
+      // What is worth reading before deciding to open the record. Phone
+      // first, because the usual reason to look a customer up on a map is
+      // to ring them about getting there. A balance only earns a row when
+      // money is actually owed -- a zero on every card is noise.
+      const owed = balanceAmount(p.balance);
+      return {
+        id: p.id,
+        label: p.company,
+        sublabel: p.address,
+        lat: p.lat,
+        lon: p.lon,
+        kind: p.statusKey,
+        miles: p.miles,
+        href: `/customers/${p.id}`,
+        logo: customerMarkSrc(p.id),
+        initials: initials(p.company),
+        status: p.status,
+        details: [
+          { label: "Phone", value: p.phone ? formatPhone(p.phone) : "" },
+          { label: "Internet", value: p.isp },
+          { label: "Website", value: p.website },
+          ...(owed > 0
+            ? [{ label: "Owes", value: `$${owed.toFixed(2)}`, tone: "warn" as const }]
+            : []),
+          ...(p.precision === "locality"
+            ? [{ label: "Pin", value: "Town centre, not the street" }]
+            : []),
+        ],
+      };
+    });
     // The office is always drawn, whatever the filter says: it is the thing
     // every distance on this page is measured from, so hiding it would leave
     // the rings centred on nothing.
@@ -176,10 +220,19 @@ export default function MapPage() {
         lat: origin.lat,
         lon: origin.lon,
         kind: "hq",
+        logo: customerMarkSrc(HQ_CUSTOMER_ID),
+        initials: "AU",
+        status: "Our office",
       });
     } else if (origin) {
       const i = pins.findIndex((p) => p.id === HQ_CUSTOMER_ID);
-      pins[i] = { ...pins[i], kind: "hq", label: "Atlantis Utility", miles: undefined };
+      pins[i] = {
+        ...pins[i],
+        kind: "hq",
+        label: "Atlantis Utility",
+        status: "Our office",
+        miles: undefined,
+      };
     }
     return pins;
   }, [visible, origin, addressById]);
