@@ -42,6 +42,7 @@ export const NAV_PAGES: NavPage[] = [
 
   { href: "/customers",     label: "Customers",     section: "Customers"   },
   { href: "/billing",       label: "Billing",       section: "Customers"   },
+  { href: "/map",           label: "Map",           section: "Customers"   },
   { href: "/contacts",      label: "Contacts",      section: "Customers"   },
   { href: "/departments",   label: "Departments",   section: "Customers"   },
 

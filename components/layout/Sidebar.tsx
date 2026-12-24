@@ -33,6 +33,7 @@ import {
   Boxes,
   Sparkles,
   Bot,
+  Map,
 } from "lucide-react";
 
 interface NavItem {
@@ -59,6 +60,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
       { label: "Dashboard", href: "/",          icon: LayoutDashboard },
       { label: "Customers", href: "/customers", icon: Building2       },
       { label: "Billing",   href: "/billing",   icon: DollarSign      },
+      { label: "Map",       href: "/map",       icon: Map              },
       { label: "Leads",     href: "/leads",     icon: Target          },
       { label: "Tickets",      href: "/tickets",      icon: TicketCheck },
       // Messages left the menu on 2026-12-18: the shared SMS inbox is the
