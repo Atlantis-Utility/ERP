@@ -8,13 +8,15 @@ import { useAuth } from "@/lib/auth-context";
 import { subscribeUserProfiles, setUserAdmin, type UserProfile } from "@/lib/db/user-profiles";
 import { useTheme } from "@/lib/theme-context";
 import WebsiteFormsTab from "@/components/settings/WebsiteFormsTab";
+import AssistantTab from "@/components/settings/AssistantTab";
 
-type Tab = "appearance" | "team" | "website-forms";
+type Tab = "appearance" | "team" | "website-forms" | "assistant";
 
 const TABS: { key: Tab; label: string; adminOnly?: boolean }[] = [
   { key: "appearance",    label: "Appearance"                       },
   { key: "team",          label: "Team",          adminOnly: true   },
   { key: "website-forms", label: "Website forms", adminOnly: true   },
+  { key: "assistant",     label: "AI assistant",  adminOnly: true   },
 ];
 
 // ── Sub-components ─────────────────────────────────────────────────────────
@@ -294,6 +296,7 @@ export default function SettingsPage() {
       {activeTab === "appearance" && <AppearanceTab onSave={showToast} />}
       {activeTab === "team" && isAdministrator && <TeamTab onSave={showToast} />}
       {activeTab === "website-forms" && isAdministrator && <WebsiteFormsTab onSave={showToast} />}
+      {activeTab === "assistant" && isAdministrator && <AssistantTab onSave={showToast} />}
 
       {toast && <Toast message={toast} onDone={() => setToast(null)} />}
     </div>

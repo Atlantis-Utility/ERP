@@ -12,7 +12,14 @@ import { ApiAuthError, requireAdmin } from "@/lib/api-auth";
 const portal = () => (process.env.PORTAL_URL ?? "").trim().replace(/\/+$/, "");
 const token = () => (process.env.PBX_SERVICE_TOKEN ?? "").trim();
 
-export async function forward(req: Request, path: "chat" | "act"): Promise<Response> {
+const PATHS = { chat: "/api/ai/chat", act: "/api/ai/act", setting: "/api/settings/ai" } as const;
+
+/**
+ * One request passed through to the portal. "setting" is the assistant's
+ * on/off: it lives only in the portal (accounts.ai_assistant), and both
+ * apps' Settings read and change that one value, so they can't disagree.
+ */
+export async function forward(req: Request, path: keyof typeof PATHS): Promise<Response> {
   let email: string;
   try {
     email = (await requireAdmin()).email;
@@ -23,10 +30,10 @@ export async function forward(req: Request, path: "chat" | "act"): Promise<Respo
   if (!portal() || token().length < 32) {
     return NextResponse.json({ error: "The assistant isn't connected to the portal yet (PORTAL_URL and PBX_SERVICE_TOKEN)." }, { status: 503 });
   }
-  const res = await fetch(`${portal()}/api/ai/${path}`, {
+  const res = await fetch(`${portal()}${PATHS[path]}`, {
     method: req.method,
     headers: { authorization: `Bearer ${token()}`, "x-acting-as": email, "Content-Type": "application/json" },
-    body: req.method === "POST" ? await req.text() : undefined,
+    body: req.method === "GET" ? undefined : await req.text(),
     cache: "no-store",
   }).catch(() => null);
   if (!res) return NextResponse.json({ error: "Couldn't reach the portal. Try again." }, { status: 502 });
