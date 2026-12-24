@@ -24,7 +24,6 @@ import {
   ChevronRight,
   X,
   DollarSign,
-  BookUser,
   Cpu,
   KeyRound,
   Zap,
@@ -103,23 +102,14 @@ const navSections: { label: string; items: NavItem[] }[] = [
   // live and grantable - a direct URL still works, and NAV_PAGES still gates
   // them - they just aren't a second front door.
   //
-  // What's left here is the reseller-wide part, the things that genuinely
-  // have no per-customer home: the contact and department directories (both
-  // read a domain the customer page never shows), the dial plan, and the
-  // device catalogue. Billing moved up next to Customers, because money is
-  // not a telephony setting.
-  {
-    label: "RingLogix",
-    items: [
-      { label: "Contacts",      href: "/contacts",      icon: BookUser    },
-      // Departments, Dial Rules and Device Models were taken out of the menu
-      // on 2026-12-18. Same reason as the pages below them: each is a
-      // reseller-wide list that the customer page already carries per
-      // customer, so the menu entry was a second front door to an answer you
-      // reach from the customer you were already looking at. The routes stay
-      // live and NAV_PAGES still grants them - only the links are gone.
-    ],
-  },
+  // The RingLogix section is gone entirely now. Contacts was the last link
+  // in it, removed on 2026-12-23; Departments, Dial Rules and Device Models
+  // went on 2026-12-18 for the same reason as the pages above - each is a
+  // reseller-wide list the customer page already carries per customer, so
+  // the menu entry was a second front door to an answer you reach from the
+  // customer you were already looking at. Every one of those routes stays
+  // live and NAV_PAGES still grants them: only the links are gone. Billing
+  // moved up next to Customers, because money is not a telephony setting.
   {
     label: "UniFi",
     items: [
