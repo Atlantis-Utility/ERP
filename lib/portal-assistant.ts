@@ -12,14 +12,17 @@ import { ApiAuthError, requireAdmin } from "@/lib/api-auth";
 const portal = () => (process.env.PORTAL_URL ?? "").trim().replace(/\/+$/, "");
 const token = () => (process.env.PBX_SERVICE_TOKEN ?? "").trim();
 
-const PATHS = { chat: "/api/ai/chat", act: "/api/ai/act", setting: "/api/settings/ai" } as const;
+const PATHS = { chat: "/api/ai/chat", act: "/api/ai/act", setting: "/api/settings/ai", chats: "/api/ai/chats" } as const;
+const CHAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * One request passed through to the portal. "setting" is the assistant's
  * on/off: it lives only in the portal (accounts.ai_assistant), and both
  * apps' Settings read and change that one value, so they can't disagree.
  */
-export async function forward(req: Request, path: keyof typeof PATHS): Promise<Response> {
+export async function forward(req: Request, path: keyof typeof PATHS, id?: string): Promise<Response> {
+  // Saved conversations are addressed by id; nothing else is passed on.
+  if (id !== undefined && (path !== "chats" || !CHAT_ID.test(id))) return NextResponse.json({ error: "Which conversation?" }, { status: 404 });
   let email: string;
   try {
     email = (await requireAdmin()).email;
@@ -30,10 +33,10 @@ export async function forward(req: Request, path: keyof typeof PATHS): Promise<R
   if (!portal() || token().length < 32) {
     return NextResponse.json({ error: "The assistant isn't connected to the portal yet (PORTAL_URL and PBX_SERVICE_TOKEN)." }, { status: 503 });
   }
-  const res = await fetch(`${portal()}${PATHS[path]}`, {
+  const res = await fetch(`${portal()}${PATHS[path]}${id ? `/${id}` : ""}`, {
     method: req.method,
     headers: { authorization: `Bearer ${token()}`, "x-acting-as": email, "Content-Type": "application/json" },
-    body: req.method === "GET" ? undefined : await req.text(),
+    body: req.method === "GET" || req.method === "DELETE" ? undefined : await req.text(),
     cache: "no-store",
   }).catch(() => null);
   if (!res) return NextResponse.json({ error: "Couldn't reach the portal. Try again." }, { status: 502 });
