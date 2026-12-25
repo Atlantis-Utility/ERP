@@ -471,7 +471,7 @@ export default function CustomerMap({
           closeButton: false,
           maxWidth: "300px",
           className: "map-popup",
-        }).setHTML(popupHtml(p));
+        }).setHTML(popupHtml(p, latest.current.origin));
 
         const marker = new Marker({ element: el })
           .setLngLat([p.lon, p.lat])
@@ -542,7 +542,61 @@ function escapeHtml(s: string): string {
   );
 }
 
-function popupHtml(p: MapPoint): string {
+/**
+ * Roughly how long the drive is.
+ *
+ * This is an estimate and is labelled as one on the card. We have the
+ * straight line between two points and nothing else: no routing service is
+ * called, because one more paid dependency to answer "about twenty minutes"
+ * is not worth it when the Directions link gives the real figure, with
+ * traffic, in one tap.
+ *
+ * Both the detour the roads add and the speed they allow depend on how far
+ * you are going: a two-mile trip across Ventura is all junctions and takes a
+ * crooked route, a three-hundred-mile one is the 101 and nearly a straight
+ * line. The bands below are calibrated against real routes -- Ventura to
+ * Santa Barbara, to Camarillo, and to Walnut Creek, the furthest customer --
+ * and land within a few minutes of each. Returned as null under a mile,
+ * where any number would be noise.
+ */
+function driveEstimate(miles: number): string | null {
+  if (miles < 1) return null;
+  const [detour, mph] =
+    miles < 5 ? [1.3, 24] : miles < 20 ? [1.25, 42] : miles < 60 ? [1.2, 50] : [1.15, 60];
+  const mins = Math.round(((miles * detour) / mph) * 60);
+  if (mins < 60) return `~${Math.max(mins, 3)} min drive`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `~${h} hr ${m} min drive` : `~${h} hr drive`;
+}
+
+/**
+ * A link that opens the route, in the maps app the reader actually has.
+ *
+ * Apple Maps on Apple hardware, Google Maps everywhere else: an iPad given
+ * a google.com/maps link opens a web map it cannot hand to CarPlay. Both
+ * take the same pair of coordinates, so the route starts at the office
+ * rather than wherever the phone currently is -- the distances on this page
+ * are all measured from the office, and a link that quietly measured from
+ * somewhere else would disagree with the card above it.
+ */
+function directionsUrl(from: { lat: number; lon: number } | null | undefined, to: MapPoint): string {
+  const dest = `${to.lat},${to.lon}`;
+  const apple =
+    typeof navigator !== "undefined" &&
+    /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+  if (!from) {
+    return apple
+      ? `https://maps.apple.com/?daddr=${dest}&dirflg=d`
+      : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+  }
+  const origin = `${from.lat},${from.lon}`;
+  return apple
+    ? `https://maps.apple.com/?saddr=${origin}&daddr=${dest}&dirflg=d`
+    : `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=driving`;
+}
+
+function popupHtml(p: MapPoint, origin?: { lat: number; lon: number } | null): string {
   // Built as a string because MapLibre owns this node: it is created, moved
   // and destroyed outside React, so there is no component to render into it.
   // Every value therefore goes through escapeHtml -- a company name with an
@@ -563,6 +617,12 @@ function popupHtml(p: MapPoint): string {
           p.miles < 1 ? "under a mile away" : `${p.miles.toFixed(1)} miles away`
         }</span>`;
 
+  const drive =
+    p.miles === undefined || p.kind === "hq" ? null : driveEstimate(p.miles);
+  const driveChip = drive
+    ? `<span class="map-popup-drive">${escapeHtml(drive)}</span>`
+    : "";
+
   const rows = (p.details ?? [])
     .filter((d) => d.value.trim())
     .map(
@@ -577,6 +637,15 @@ function popupHtml(p: MapPoint): string {
     ? `<a class="map-popup-cta" href="${escapeHtml(p.href)}">View customer</a>`
     : "";
 
+  // rel on a target=_blank link: without noopener the opened tab gets a
+  // handle on this one through window.opener.
+  const route =
+    p.kind === "hq"
+      ? ""
+      : `<a class="map-popup-cta map-popup-cta-plain" href="${escapeHtml(
+          directionsUrl(origin, p),
+        )}" target="_blank" rel="noopener noreferrer">Directions</a>`;
+
   return `
     <div class="map-popup-body">
       <div class="map-popup-head">
@@ -586,8 +655,8 @@ function popupHtml(p: MapPoint): string {
           <span class="map-popup-sub">${escapeHtml(p.sublabel)}</span>
         </span>
       </div>
-      <div class="map-popup-chips">${status}${distance}</div>
+      <div class="map-popup-chips">${status}${distance}${driveChip}</div>
       ${rows ? `<div class="map-popup-rows">${rows}</div>` : ""}
-      ${link}
+      ${link || route ? `<div class="map-popup-actions">${link}${route}</div>` : ""}
     </div>`;
 }
