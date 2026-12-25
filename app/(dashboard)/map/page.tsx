@@ -321,7 +321,7 @@ export default function MapPage() {
           in Santa Barbara on others. */}
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] text-fg-muted">
         <span className="flex items-center gap-1.5 font-semibold text-fg">
-          <Building2 className="w-3.5 h-3.5 text-brand-strong" />
+          <Building2 className="w-3.5 h-3.5" style={{ color: "var(--ink-indigo)" }} />
           Atlantis Utility
         </span>
         <span className="flex items-center gap-1.5">

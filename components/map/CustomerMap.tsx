@@ -203,7 +203,10 @@ function paintLikeTheApp(m: MapLibreMap) {
 }
 
 const PIN_COLOR: Record<MapPoint["kind"], string> = {
-  hq: "var(--brand)",
+  // Indigo, not the brand orange. Orange sits a hue away from the amber that
+  // means Suspended, and on a 13px dot a hue is all there is to go on, so the
+  // office read as a suspended customer. Nothing else on this page is indigo.
+  hq: "var(--ink-indigo)",
   open: "var(--ink-green)",
   suspended: "var(--ink-amber)",
   terminated: "var(--ink-slate)",
