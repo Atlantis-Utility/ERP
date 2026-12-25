@@ -122,8 +122,12 @@ export default function MapPage() {
 
   const origin = useMemo(() => {
     const hq = locations.find((l) => l.customerId === HQ_CUSTOMER_ID);
-    return hq ? { lat: hq.lat, lon: hq.lon } : null;
-  }, [locations]);
+    if (!hq) return null;
+    // The address in words goes with the coordinate: a maps app handed a bare
+    // point picks whichever business it knows nearest to it, which next door
+    // to us is not us.
+    return { lat: hq.lat, lon: hq.lon, address: addressById.get(HQ_CUSTOMER_ID) };
+  }, [locations, addressById]);
 
   /** Every customer we have a position for, with the office measured from. */
   const placed = useMemo<Placed[]>(() => {
@@ -195,6 +199,7 @@ export default function MapPage() {
         href: `/customers/${p.id}`,
         logo: customerMarkSrc(p.id),
         initials: initials(p.company),
+        vague: p.precision === "locality",
         status: p.status,
         details: [
           { label: "Phone", value: p.phone ? formatPhone(p.phone) : "" },

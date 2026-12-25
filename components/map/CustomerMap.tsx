@@ -30,6 +30,11 @@ export interface MapPoint {
   logo?: string;
   /** Two letters, for when there is no mark. */
   initials: string;
+  /**
+   * The pin sits on the town, not the street, so the address text is too
+   * vague to hand a maps app. Routing falls back to coordinates for these.
+   */
+  vague?: boolean;
   /** What the card shows under the name. Only filled rows are drawn. */
   details?: { label: string; value: string; tone?: "normal" | "warn" }[];
   /** The account's own word for its state: Open, Suspended, Terminate. */
@@ -39,7 +44,7 @@ export interface MapPoint {
 interface Props {
   points: MapPoint[];
   /** The office, so the rings have a centre. Null until it has been placed. */
-  origin: { lat: number; lon: number } | null;
+  origin: { lat: number; lon: number; address?: string } | null;
   /** Which point the page wants looked at, if any. */
   focusId?: string | null;
   /**
@@ -577,8 +582,22 @@ function escapeHtml(s: string): string {
  * are all measured from the office, and a link that quietly measured from
  * somewhere else would disagree with the card above it.
  */
-function directionsUrl(from: { lat: number; lon: number } | null | undefined, to: MapPoint): string {
-  const dest = `${to.lat},${to.lon}`;
+function directionsUrl(
+  from: { lat: number; lon: number; address?: string } | null | undefined,
+  to: MapPoint,
+): string {
+  // An address in words, not a coordinate, wherever we have one worth using.
+  //
+  // Handed 34.2570469,-119.2375578 for the office, Google answered "Sanbell,
+  // 1672 Donlon St" -- a neighbour. The coordinate is right (Nominatim put it
+  // on 1445 Donlon Street's roof); Google simply snaps a bare point to the
+  // nearest thing it knows, and what it knows there is somebody else. Given
+  // the address it finds the address. Coordinates stay the fallback, for a
+  // pin we only placed on a town centre and for a missing origin.
+  const place = (text: string | undefined, lat: number, lon: number, vague?: boolean) =>
+    !vague && text && text.trim() ? encodeURIComponent(text.trim()) : `${lat},${lon}`;
+
+  const dest = place(to.sublabel, to.lat, to.lon, to.vague);
   const apple =
     typeof navigator !== "undefined" &&
     /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
@@ -587,13 +606,16 @@ function directionsUrl(from: { lat: number; lon: number } | null | undefined, to
       ? `https://maps.apple.com/?daddr=${dest}&dirflg=d`
       : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
   }
-  const origin = `${from.lat},${from.lon}`;
+  const origin = place(from.address, from.lat, from.lon);
   return apple
     ? `https://maps.apple.com/?saddr=${origin}&daddr=${dest}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=driving`;
 }
 
-function popupHtml(p: MapPoint, origin?: { lat: number; lon: number } | null): string {
+function popupHtml(
+  p: MapPoint,
+  origin?: { lat: number; lon: number; address?: string } | null,
+): string {
   // Built as a string because MapLibre owns this node: it is created, moved
   // and destroyed outside React, so there is no component to render into it.
   // Every value therefore goes through escapeHtml -- a company name with an
