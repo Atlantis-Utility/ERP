@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
 import { useTheme } from "@/lib/theme-context";
+import { driveEstimate } from "@/lib/geocode";
 
 /**
  * The map itself, kept apart from the page so the page stays about customers.
@@ -239,7 +240,6 @@ export default function CustomerMap({
   const holder = useRef<HTMLDivElement | null>(null);
   const map = useRef<MapLibreMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
-  const openPopup = useRef<Popup | null>(null);
   const fitted = useRef(false);
   const { theme } = useTheme();
   const appliedTheme = useRef<string | null>(null);
@@ -259,7 +259,7 @@ export default function CustomerMap({
       // MapLibre 6 is pure ESM with named exports and no default export, so
       // this is `{ Map }` rather than the `maplibregl.Map` of the old UMD
       // bundle most examples still show.
-      const { Map, NavigationControl, ScaleControl, setWorkerUrl } = await import("maplibre-gl");
+      const { Map, NavigationControl, setWorkerUrl } = await import("maplibre-gl");
       if (cancelled || !holder.current) return;
 
       // MapLibre finds its tile-parsing worker with
@@ -288,7 +288,6 @@ export default function CustomerMap({
       });
       created = m;
       m.addControl(new NavigationControl({ showCompass: false }), "top-right");
-      m.addControl(new ScaleControl({ unit: "imperial" }), "bottom-left");
 
       // If the basemap cannot be reached, drop it and keep the pins. A blank
       // page would be the obvious outcome and the wrong one: the positions
@@ -359,6 +358,23 @@ export default function CustomerMap({
     // they survive this; the rings do not, and style.load puts them back.
     m.setStyle(theme === "dark" ? STYLE.dark : STYLE.light);
   }, [theme]);
+
+  /**
+   * One card at a time.
+   *
+   * Every marker owns its own popup, and MapLibre opens one without any
+   * regard for the others, so clicking around the map built a pile of
+   * overlapping cards with the earlier ones unreachable underneath. Walking
+   * the markers is deliberate: tracking "the open one" in a ref drifts out
+   * of step the moment anything closes a popup without going through us --
+   * the close button and a click on the map both do.
+   */
+  function keepOnly(keep: Popup | null) {
+    for (const mk of markers.current.values()) {
+      const pop = mk.getPopup();
+      if (pop && pop !== keep && pop.isOpen()) pop.remove();
+    }
+  }
 
   // ---- rings ---------------------------------------------------------------
   function drawRings(m: MapLibreMap) {
@@ -468,7 +484,8 @@ export default function CustomerMap({
 
         const popup = new Popup({
           offset: 14,
-          closeButton: false,
+          closeButton: true,
+          closeOnClick: true,
           maxWidth: "300px",
           className: "map-popup",
         }).setHTML(popupHtml(p, latest.current.origin));
@@ -478,8 +495,11 @@ export default function CustomerMap({
           .setPopup(popup)
           .addTo(m);
 
+        // MapLibre has already toggled this marker's own popup by the time
+        // this runs; what it does not do is close anybody else's, so three
+        // clicks left three cards stacked on top of one another.
         el.addEventListener("click", () => {
-          openPopup.current = popup;
+          keepOnly(popup.isOpen() ? popup : null);
           latest.current.onSelect?.(p.id);
         });
         markers.current.set(p.id, marker);
@@ -523,6 +543,8 @@ export default function CustomerMap({
     const marker = markers.current.get(focusId);
     if (!m || !marker) return;
     m.flyTo({ center: marker.getLngLat(), zoom: Math.max(m.getZoom(), 13), duration: 700 });
+    // The same card whether it was reached from the list or from the map.
+    keepOnly(marker.getPopup() ?? null);
     if (!marker.getPopup()?.isOpen()) marker.togglePopup();
   }, [focusId, focusNonce]);
 
@@ -540,34 +562,6 @@ function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
   );
-}
-
-/**
- * Roughly how long the drive is.
- *
- * This is an estimate and is labelled as one on the card. We have the
- * straight line between two points and nothing else: no routing service is
- * called, because one more paid dependency to answer "about twenty minutes"
- * is not worth it when the Directions link gives the real figure, with
- * traffic, in one tap.
- *
- * Both the detour the roads add and the speed they allow depend on how far
- * you are going: a two-mile trip across Ventura is all junctions and takes a
- * crooked route, a three-hundred-mile one is the 101 and nearly a straight
- * line. The bands below are calibrated against real routes -- Ventura to
- * Santa Barbara, to Camarillo, and to Walnut Creek, the furthest customer --
- * and land within a few minutes of each. Returned as null under a mile,
- * where any number would be noise.
- */
-function driveEstimate(miles: number): string | null {
-  if (miles < 1) return null;
-  const [detour, mph] =
-    miles < 5 ? [1.3, 24] : miles < 20 ? [1.25, 42] : miles < 60 ? [1.2, 50] : [1.15, 60];
-  const mins = Math.round(((miles * detour) / mph) * 60);
-  if (mins < 60) return `~${Math.max(mins, 3)} min drive`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m ? `~${h} hr ${m} min drive` : `~${h} hr drive`;
 }
 
 /**

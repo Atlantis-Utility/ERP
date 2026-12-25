@@ -758,6 +758,30 @@ html.dark .shadow-xl { box-shadow: var(--shadow-lg); }
   border-top-color: var(--surface);
   border-bottom-color: var(--surface);
 }
+/* MapLibre's own close button is a bare blue glyph in the corner padding.
+   The card's title sits under it, so it needs both room and a shape. */
+.map-popup .maplibregl-popup-close-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--fg-subtle);
+  font-size: 17px;
+  line-height: 1;
+  padding: 0;
+}
+.map-popup .maplibregl-popup-close-button:hover {
+  background: var(--surface-3);
+  color: var(--fg);
+}
+/* Room for it, so a long company name does not run underneath. */
+.map-popup .map-popup-head { padding-right: 22px; }
 
 .map-popup-head { display: flex; gap: 9px; align-items: flex-start; }
 .map-popup-logo {
@@ -856,8 +880,7 @@ html.dark .shadow-xl { box-shadow: var(--shadow-lg); }
   box-shadow: none;
 }
 .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
-.maplibregl-ctrl-attrib.maplibregl-compact,
-.maplibregl-ctrl-scale {
+.maplibregl-ctrl-attrib.maplibregl-compact {
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   color: var(--fg-muted);
   border-color: var(--line);

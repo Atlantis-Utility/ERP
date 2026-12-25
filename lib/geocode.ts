@@ -170,3 +170,32 @@ export function milesBetween(a: { lat: number; lon: number }, b: { lat: number; 
     Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
 }
+
+/**
+ * Roughly how long the drive is.
+ *
+ * This is an estimate and is labelled as one on the card. We have the
+ * straight line between two points and nothing else: no routing service is
+ * called, because one more paid dependency to answer "about twenty minutes"
+ * is not worth it when the Directions link gives the real figure, with
+ * traffic, in one tap.
+ *
+ * Both the detour the roads add and the speed they allow depend on how far
+ * you are going: a two-mile trip across Ventura is all junctions and takes a
+ * crooked route, a three-hundred-mile one is the 101 and nearly a straight
+ * line. The bands below are calibrated against real routes -- Ventura to
+ * Santa Barbara, to Camarillo, and to Walnut Creek, the furthest customer --
+ * and land within a few minutes of each. Returned as null under a mile,
+ * where any number would be noise.
+ */
+export function driveEstimate(miles: number): string | null {
+  if (miles < 1) return null;
+  const [detour, mph] =
+    miles < 5 ? [1.3, 24] : miles < 20 ? [1.25, 42] : miles < 60 ? [1.2, 50] : [1.15, 60];
+  const mins = Math.round(((miles * detour) / mph) * 60);
+  if (mins < 60) return `~${Math.max(mins, 3)} min drive`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m ? `~${h} hr ${m} min drive` : `~${h} hr drive`;
+}
+

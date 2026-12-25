@@ -12,9 +12,9 @@ import { listCustomerLocations, type CustomerLocation } from "@/lib/db/customer-
 import { customerStatusKey, balanceAmount, type CustomerStatusKey } from "@/lib/customer-status";
 import { customerMarkSrc } from "@/lib/customer-logos";
 import { formatPhone } from "@/lib/utils";
-import { milesBetween } from "@/lib/geocode";
+import { milesBetween, driveEstimate as drive } from "@/lib/geocode";
 import type { PortalCustomer } from "@/lib/ringlogix-portal";
-import { Search, MapPin, Crosshair, RefreshCw, AlertCircle, Building2 } from "lucide-react";
+import { Search, MapPin, Crosshair, RefreshCw, AlertCircle, Building2, Car } from "lucide-react";
 
 /**
  * Where our customers actually are.
@@ -315,6 +315,47 @@ export default function MapPage() {
         </div>
       )}
 
+      {/* The legend reads across the top rather than floating over the map:
+          as an overlay it sat on the north-west corner of the view, which on
+          this map is the sea off Ventura on some screens and three customers
+          in Santa Barbara on others. */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[12.5px] text-fg-muted">
+        <span className="flex items-center gap-1.5 font-semibold text-fg">
+          <Building2 className="w-3.5 h-3.5 text-brand-strong" />
+          Atlantis Utility
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-green)" }} />
+          Open
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-amber)" }} />
+          Suspended
+        </span>
+        <span className="flex items-center gap-1.5">
+          <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-slate)" }} />
+          Terminated
+        </span>
+        {stats.measured > 0 && (
+          <>
+            <span className="hidden sm:inline h-3.5 w-px bg-line" aria-hidden />
+            <span>
+              <span className="font-semibold text-fg tabular-nums">{stats.within25}</span> within 25
+              miles
+            </span>
+            {stats.furthest && (
+              <span>
+                Furthest{" "}
+                <span className="font-semibold text-fg tabular-nums">
+                  {Math.round(stats.furthest.miles!)} mi
+                </span>
+                , {stats.furthest.company}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+
       <div className="grid gap-3 lg:grid-cols-[320px_1fr] flex-1 min-h-0">
         {/* ── the list ─────────────────────────────────────────────────── */}
         <div className="card flex flex-col min-h-0 overflow-hidden">
@@ -372,6 +413,15 @@ export default function MapPage() {
                         <MapPin className="w-3 h-3 shrink-0" />
                         <span className="truncate">{p.address}</span>
                       </div>
+                      {/* The mileage is already in the column on the right, so
+                          this line carries only what that column cannot: how
+                          long the drive actually takes. */}
+                      {p.id !== HQ_CUSTOMER_ID && p.miles !== undefined && drive(p.miles) && (
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-fg-subtle">
+                          <Car className="w-3 h-3 shrink-0" />
+                          <span>{drive(p.miles)} from the office</span>
+                        </div>
+                      )}
                       {p.precision === "locality" && (
                         <span className="mt-1 inline-block badge badge-amber">
                           Town centre, not the street
@@ -411,45 +461,6 @@ export default function MapPage() {
             showRings={showRings}
             onSelect={(id) => setFocus((f) => ({ id, nonce: f.nonce + 1 }))}
           />
-
-          {/* A legend, and the two numbers the map is here to answer. */}
-          <div className="absolute left-3 top-3 z-10 rounded-xl border border-line bg-surface/92 backdrop-blur px-3 py-2.5 shadow-sm">
-            <div className="flex items-center gap-1.5 text-[12px] font-semibold text-fg">
-              <Building2 className="w-3.5 h-3.5 text-brand-strong" />
-              Atlantis Utility
-            </div>
-            <div className="mt-1.5 space-y-1 text-[12px] text-fg-muted">
-              <div className="flex items-center gap-1.5">
-                <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-green)" }} />
-                Open
-              </div>
-              <div className="flex items-center gap-1.5">
-                <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-amber)" }} />
-                Suspended
-              </div>
-              <div className="flex items-center gap-1.5">
-                <i className="w-2 h-2 rounded-full" style={{ background: "var(--ink-slate)" }} />
-                Terminated
-              </div>
-            </div>
-            {stats.measured > 0 && (
-              <div className="mt-2 pt-2 border-t border-line text-[12px] text-fg-muted">
-                <div>
-                  <span className="font-semibold text-fg tabular-nums">{stats.within25}</span> within
-                  25 miles
-                </div>
-                {stats.furthest && (
-                  <div className="mt-0.5">
-                    Furthest{" "}
-                    <span className="font-semibold text-fg tabular-nums">
-                      {Math.round(stats.furthest.miles!)} mi
-                    </span>
-                    , {stats.furthest.company}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>
