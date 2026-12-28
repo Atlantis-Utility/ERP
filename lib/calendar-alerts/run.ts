@@ -170,10 +170,21 @@ export interface RunResult {
   costUsd: number;
 }
 
-export async function runCalendarAlerts(opts: { dryRun?: boolean } = {}): Promise<RunResult> {
+export async function runCalendarAlerts(
+  opts: {
+    dryRun?: boolean;
+    /**
+     * Just these mailboxes. Set when a calendar change notification brings
+     * us here: one person's diary moved, and reading the other six would be
+     * work nobody asked for. Absent means everybody, which is the morning run.
+     */
+    only?: string[];
+  } = {},
+): Promise<RunResult> {
   const notes: string[] = [];
   const now = new Date();
-  const people = await recipients();
+  const wanted = opts.only?.map((m) => m.trim().toLowerCase());
+  const people = (await recipients()).filter((p) => !wanted || wanted.includes(p.email));
 
   if (people.length === 0) {
     return { checked: 0, texted: 0, notes: ["Nobody has the alert switched on."], costUsd: 0 };
