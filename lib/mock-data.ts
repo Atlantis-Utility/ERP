@@ -37,6 +37,15 @@ export interface Employee {
    */
   emailIntel?: boolean;
   /**
+   * Whether the morning job texts this person about their calendar.
+   *
+   * Like emailIntel this is something done TO them, not something they are
+   * shown, so absent counts as off: a phone is never texted because a field
+   * was missing. Unlike emailIntel it is not tied to the AI pages - being
+   * told about your own day does not require being given anything.
+   */
+  smsAlerts?: boolean;
+  /**
    * The face this person shows (lib/avatars.ts). Unset means the default
    * for `gender`, chosen by email so it stays the same everywhere.
    */

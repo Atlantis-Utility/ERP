@@ -21,6 +21,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       dashboard?: string[];
       pageOptions?: string[];
       emailIntel?: boolean;
+      smsAlerts?: boolean;
     };
 
     const supabase = createServiceRoleClient();
@@ -51,6 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // switch on the reading of a colleague's mail. Coerced rather than
       // trusted: a stray string here would be truthy for ever after.
       ...(body.emailIntel !== undefined ? { emailIntel: body.emailIntel === true } : {}),
+      ...(body.smsAlerts !== undefined ? { smsAlerts: body.smsAlerts === true } : {}),
     };
 
     const { error } = await supabase.from("employees").update({ data: merged }).eq("id", id);

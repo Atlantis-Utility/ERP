@@ -59,6 +59,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   const [pageOptions, setPageOptions] = useState<string[]>([]);
   // Not a grant: whether the nightly job reads this person's mailbox.
   const [emailIntel, setEmailIntel] = useState(false);
+  const [smsAlerts, setSmsAlerts] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [saving, setSaving]           = useState(false);
   const [saveError, setSaveError]     = useState("");
@@ -107,6 +108,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
     );
     // No default here, deliberately: absent means off, for everyone.
     setEmailIntel(employee.emailIntel === true);
+    setSmsAlerts(employee.smsAlerts === true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, employee.id]);
 
@@ -131,6 +133,13 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   // missing - a stale true would otherwise keep reading a mailbox the UI
   // shows as off.
   const mailboxOn = emailIntel && companyAddress && aiAccess;
+
+  // A US mobile, the same shape the PBX will accept. Checked here rather
+  // than imported from lib/calendar-alerts/sms so this client component
+  // doesn't drag the RingLogix module into the browser bundle.
+  const digits = form.phone.replace(/\D/g, "");
+  const hasMobile = digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
+  const smsOn = smsAlerts && hasMobile;
 
   function toggleAiAccess() {
     if (!isAdmin) return;
@@ -217,6 +226,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
             PAGE_OPTIONS.some((o) => o.key === key && access.includes(o.page)),
           ),
           emailIntel: mailboxOn,
+          smsAlerts: smsOn,
         });
       }
     } catch (err) {
@@ -669,6 +679,39 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
                         "summary on Tasks. Their subject lines stay theirs: administrators " +
                         "cannot read another person's review queue. Tell them before you " +
                         "switch this on."}
+                </span>
+              </span>
+            </label>
+
+            {/* Not nested under AI access, and deliberately so: being told
+                about your own day is not a page you are being given, and
+                tying it to the AI grant would mean granting somebody three
+                pages they never asked for just to text them. Its gate is
+                the mobile number, because that is the only thing that can
+                actually make it work. */}
+            <label
+              className={`flex items-start gap-2.5 px-3 py-2 rounded-lg border transition-colors ${
+                isAdmin && hasMobile ? "cursor-pointer hover:bg-[#fafafa]" : "cursor-not-allowed opacity-70"
+              } ${smsOn ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
+            >
+              <input
+                type="checkbox"
+                checked={smsOn}
+                disabled={!isAdmin || !hasMobile}
+                onChange={() => setSmsAlerts((prev) => !prev)}
+                className="mt-0.5 w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
+              />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-[#0a0a0a]">
+                  Text them about their calendar
+                </span>
+                <span className="block text-[11px] text-[#999]">
+                  {!hasMobile
+                    ? "Needs a US mobile number in the Phone field above."
+                    : "Each morning, one text to the Phone number above listing what is " +
+                      "coming up that they would miss while away. Routine and blocked-out " +
+                      "time is left out. At most one message a day, and nothing is sent on " +
+                      "a quiet day."}
                 </span>
               </span>
             </label>

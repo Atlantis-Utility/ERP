@@ -91,6 +91,7 @@ export async function updateEmployeeAccess(
     dashboard?: string[];
     pageOptions?: string[];
     emailIntel?: boolean;
+    smsAlerts?: boolean;
   },
 ): Promise<void> {
   const res = await fetch(`/api/employees/${id}/access`, {
