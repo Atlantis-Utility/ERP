@@ -313,8 +313,11 @@ as $$
   );
 $$;
 
+-- Definer rights on purpose: the read policy on vault_shares calls this, so with
+-- the caller's rights it would set itself off again until the stack ran out.
 create function vault_has_share(p_entry_id uuid) returns boolean
 language sql stable
+security definer set search_path = public
 as $$
   select exists (
     select 1 from vault_shares where entry_id = p_entry_id and grantee_uid = auth.uid()
