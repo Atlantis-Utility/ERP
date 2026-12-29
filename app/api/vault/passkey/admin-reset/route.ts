@@ -7,9 +7,9 @@ import { VAULT_PASSKEYS_TABLE, VAULT_AUDIT_TABLE } from "@/lib/vault-server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Last-resort recovery: an employee who can't even get through the
-// Microsoft re-verification (lost that account entirely) needs an admin to
-// clear their vault_passkeys row so they go through first-time setup again.
+// Last-resort recovery: clears an employee's vault_passkeys row so they go
+// through first-time setup again. Setup still emails a code, so someone who
+// has lost their inbox needs that login email sorted out first.
 // Does not touch their vault_entries/vault_shares, only the unlock gate.
 export async function POST(req: Request) {
   try {

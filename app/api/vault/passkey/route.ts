@@ -32,7 +32,7 @@ export async function GET() {
       isUnlocked: isFuture(data?.unlocked_until as string | null),
       unlockedUntil: (data?.unlocked_until as string) ?? undefined,
       lockedUntil: isFuture(data?.locked_until as string | null) ? (data!.locked_until as string) : undefined,
-      msVerified: isFuture(data?.ms_verified_until as string | null),
+      identityVerified: isFuture(data?.ms_verified_until as string | null),
     };
     return NextResponse.json(status);
   } catch (err) {
@@ -43,8 +43,8 @@ export async function GET() {
 }
 
 // Handles first-time setup, a normal change (knows the current passkey), and
-// the "forgot passkey" reset (proved via a fresh Microsoft re-verification
-// instead), whichever proof is present and valid is accepted.
+// the "forgot passkey" reset (proved via a code sent to their login
+// email instead, see ./verify-email), whichever proof is present and valid is accepted.
 export async function POST(req: Request) {
   try {
     const supabase = await createClient();
@@ -61,21 +61,21 @@ export async function POST(req: Request) {
       .eq("uid", actor.uid)
       .maybeSingle();
 
-    const msVerified = isFuture(existing?.ms_verified_until as string | null);
+    const identityVerified = isFuture(existing?.ms_verified_until as string | null);
 
     if (existing?.passkey_hash) {
       // Changing an existing passkey: either they know the current one, or
-      // they just proved identity via Microsoft (forgot-passkey path).
+      // they just proved identity by email code (forgot-passkey path).
       const currentValid = !!body.currentPasskey && verifyPasskey(body.currentPasskey, {
         hash: existing.passkey_hash as string,
         salt: existing.passkey_salt as string,
       });
-      if (!currentValid && !msVerified) {
+      if (!currentValid && !identityVerified) {
         return NextResponse.json({ error: "Current passkey is incorrect" }, { status: 401 });
       }
-    } else if (!msVerified) {
-      // First-time setup always requires the fresh Microsoft check.
-      return NextResponse.json({ error: "Please verify your Microsoft account first" }, { status: 401 });
+    } else if (!identityVerified) {
+      // First-time setup always requires the emailed code.
+      return NextResponse.json({ error: "Please verify your email first" }, { status: 401 });
     }
 
     const { hash, salt } = hashPasskey(body.newPasskey);

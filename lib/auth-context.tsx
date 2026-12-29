@@ -59,7 +59,6 @@ interface AuthContextValue {
   authError:             string | null;
   login:                 (email: string, password: string) => Promise<void>;
   loginWithMicrosoft:    () => Promise<void>;
-  reverifyMicrosoftForVault: () => Promise<void>;
   logout:                () => Promise<void>;
   resetPassword:         (email: string) => Promise<void>;
   updateDisplayName:     (name: string) => Promise<void>;
@@ -378,23 +377,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) throw error;
   }
 
-  // Vault "set up your passkey" (first time) and "forgot passkey" both
-  // require re-proving control of the employee's Microsoft account first —
-  // neither can be gated by "knows the current passkey". This leaves the
-  // page (full OAuth redirect, same as loginWithMicrosoft) and comes back to
-  // /vault; /auth/callback stamps a short-lived verification the passkey
-  // set/reset endpoint checks for.
-  async function reverifyMicrosoftForVault() {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "azure",
-      options: {
-        scopes: MS_USER_SCOPES,
-        redirectTo: `${window.location.origin}/auth/callback?vault_verify=1&next=${encodeURIComponent("/vault?ms_verified=1")}`,
-      },
-    });
-    if (error) throw error;
-  }
-
   async function logout() {
     localStorage.removeItem("current_user_id");
     localStorage.removeItem("current_user_name");
@@ -414,7 +396,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ authUser, loading, authError, login, loginWithMicrosoft, reverifyMicrosoftForVault, logout, resetPassword, updateDisplayName }}>
+    <AuthContext.Provider value={{ authUser, loading, authError, login, loginWithMicrosoft, logout, resetPassword, updateDisplayName }}>
       {children}
     </AuthContext.Provider>
   );

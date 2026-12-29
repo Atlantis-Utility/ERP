@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound, ShieldCheck, Lock } from "lucide-react";
 import FormField, { inputClass } from "@/components/ui/FormField";
 import { useAuth } from "@/lib/auth-context";
 import {
-  getVaultPasskeyStatus, setVaultPasskey, unlockVault,
+  getVaultPasskeyStatus, sendVaultCode, setVaultPasskey, unlockVault, verifyVaultCode,
 } from "@/lib/db/vault";
 import type { VaultPasskeyStatus } from "@/lib/vault-types";
 
@@ -16,19 +15,18 @@ interface Props {
 
 // Whole-screen gate that stands in for the vault's contents until the
 // employee's own passkey is unlocked for this session. Handles first-time
-// setup and the "forgot passkey" reset, both of which require a fresh
-// Microsoft re-verification (see reverifyMicrosoftForVault) since neither
-// can be gated by "knows the current passkey".
+// setup and the "forgot passkey" reset, both of which require a
+// one-time code sent to the employee's login email, since neither can be gated by "knows the current passkey".
 export default function VaultUnlockGate({ onUnlocked }: Props) {
-  const { reverifyMicrosoftForVault } = useAuth();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const { authUser } = useAuth();
 
   const [status, setStatus] = useState<VaultPasskeyStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [forgotMode, setForgotMode] = useState(false);
   const [passkey, setPasskey] = useState("");
   const [confirmPasskey, setConfirmPasskey] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -47,35 +45,44 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
 
   useEffect(() => {
     load();
-    // Coming back from a Microsoft re-verification redirect, clean the URL
-    // and re-check status so the UI reflects the just-stamped verification.
-    // A failure recording that verification server-side surfaces here
-    // instead of just silently landing back on the same screen.
-    const verifyErrorCode = searchParams.get("ms_verify_error");
-    if (verifyErrorCode) {
-      setError(
-        verifyErrorCode === "42P01"
-          ? "The vault database isn't fully set up yet (missing table), ask an admin to run the latest database migration."
-          : verifyErrorCode === "42501"
-          ? "The vault database rejected this write (permissions), ask an admin to check the database migration/policies."
-          : `Verification didn't go through (error ${verifyErrorCode}), please try again.`
-      );
-    }
-    if (searchParams.get("ms_verified") === "1" || verifyErrorCode) {
-      router.replace("/vault");
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleVerifyMicrosoft() {
+  async function handleSendCode() {
     setBusy(true);
     setError("");
     try {
-      await reverifyMicrosoftForVault();
+      await sendVaultCode();
+      setCode("");
+      setCodeSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to start Microsoft verification");
+      setError(err instanceof Error ? err.message : "Failed to send the code");
+    } finally {
       setBusy(false);
     }
+  }
+
+  async function handleVerifyCode() {
+    if (busy || !code.trim()) return;
+    setBusy(true);
+    setError("");
+    try {
+      await verifyVaultCode(code);
+      setCodeSent(false);
+      setCode("");
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to check the code");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function cancelReset() {
+    setForgotMode(false);
+    setCodeSent(false);
+    setCode("");
+    setError("");
   }
 
   async function handleCreatePasskey() {
@@ -88,6 +95,8 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
       onUnlocked();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to set passkey");
+      // The verification may have run out; this goes back to that step if so.
+      await load();
     } finally {
       setBusy(false);
     }
@@ -116,41 +125,54 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
     );
   }
 
-  // First-time setup or an explicit "forgot passkey" both need a fresh
-  // Microsoft re-verification before they can create/reset a passkey.
-  //
-  // The re-verify round trip is a full-page redirect (Microsoft, then
-  // /auth/callback, then back to /vault) — every in-memory React state
-  // value, including forgotMode, resets to its initial value when the page
-  // reloads. So showCreateForm can't depend on forgotMode still being true;
-  // status.msVerified alone (stamped server-side, read fresh on mount) is
-  // what actually survives the round trip, and it's only ever true right
-  // after that verification — safe to treat as sufficient on its own.
-  const needsMicrosoftVerify = !status.msVerified && (!status.hasPasskey || forgotMode);
-  const showCreateForm = status.msVerified;
+  // First-time setup or an explicit "forgot passkey" both need an emailed
+  // code before they can create/reset a passkey. The verification is stamped
+  // server-side and only true for a few minutes after a correct code, so
+  // status.identityVerified is sufficient on its own to show the form.
+  const needsVerify = !status.identityVerified && (!status.hasPasskey || forgotMode);
+  const showCreateForm = status.identityVerified;
 
-  if (needsMicrosoftVerify) {
+  if (needsVerify) {
     return (
       <div className="flex flex-col items-center justify-center text-center border border-dashed border-[#eaeaea] rounded-xl py-20 max-w-md mx-auto">
         <ShieldCheck className="w-8 h-8 text-[#0070f3] mb-3" />
         <p className="text-sm font-medium text-[#0a0a0a]">
-          {status.hasPasskey ? "Verify your Microsoft account to reset your passkey" : "Verify your Microsoft account to set up your vault"}
+          {status.hasPasskey ? "Verify your email to reset your passkey" : "Verify your email to set up your vault"}
         </p>
         <p className="text-[12.5px] text-[#999] mt-1 max-w-xs">
-          {status.hasPasskey
-            ? "Resetting a passkey without knowing the old one requires re-confirming it's really you."
-            : "Your passkey protects this vault, we confirm it's really you before you set the first one."}
+          {codeSent ? "Enter the code we sent to " : "To confirm it's really you, we'll send a code to "}
+          <span className="font-medium text-[#666]">{authUser?.email || "your login email"}</span>.
         </p>
+        {codeSent && (
+          <div className="w-full max-w-[240px] mt-4 text-left">
+            <FormField label="Verification code">
+              <input
+                className={inputClass}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") handleVerifyCode(); }}
+              />
+            </FormField>
+          </div>
+        )}
         {error && <p className="text-[12.5px] text-[#f31260] mt-3">{error}</p>}
         <button
-          onClick={handleVerifyMicrosoft}
-          disabled={busy}
+          onClick={codeSent ? handleVerifyCode : handleSendCode}
+          disabled={busy || (codeSent && !code.trim())}
           className="btn btn-primary btn-sm mt-4"
         >
-          Continue with Microsoft
+          {codeSent ? (busy ? "Please wait…" : "Verify") : (busy ? "Sending…" : "Email me a code")}
         </button>
+        {codeSent && (
+          <button onClick={handleSendCode} disabled={busy} className="mt-3 text-[12.5px] text-[#0070f3] hover:underline">
+            Send a new code
+          </button>
+        )}
         {forgotMode && (
-          <button onClick={() => setForgotMode(false)} className="mt-3 text-[12.5px] text-[#999] hover:text-[#666] underline">
+          <button onClick={cancelReset} className="mt-3 text-[12.5px] text-[#999] hover:text-[#666] underline">
             Cancel
           </button>
         )}
@@ -168,7 +190,7 @@ export default function VaultUnlockGate({ onUnlocked }: Props) {
         <p className="text-[12.5px] text-[#999] mb-4">
           {status.hasPasskey
             ? "This replaces your old passkey, you'll use it to unlock your vault from now on."
-            : "Only you know this, it unlocks your vault and can't be recovered by anyone else without re-verifying your Microsoft account."}
+            : "Only you know this, it unlocks your vault and can't be recovered by anyone else without verifying your email."}
         </p>
         <div className="space-y-3">
           <FormField label="New passkey">

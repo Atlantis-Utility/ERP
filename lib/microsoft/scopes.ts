@@ -9,8 +9,8 @@
  * One constant, used by every place that starts a Microsoft OAuth, because
  * the refresh token that comes back is only as broad as the grant that
  * produced it - and all of those grants write to the same `outlook_refresh`
- * cookie. If the Vault's step-up re-auth asked for less than the login
- * does, signing in would work, verifying for the Vault would quietly
+ * cookie. If the calendar connect flow asked for less than the login
+ * does, signing in would work, connecting the calendar would quietly
  * replace the token with a narrower one, and Teams would stop loading with
  * nothing to show why.
  *

@@ -72,6 +72,23 @@ export async function revealVaultPassword(id: string): Promise<{ password: strin
   return res.json();
 }
 
+// ── Identity check (before setting or resetting a passkey) ──────────────────
+
+/** Emails a one-time code to the address the caller signs in with. */
+export async function sendVaultCode(): Promise<void> {
+  const res = await fetch("/api/vault/passkey/verify-email", { method: "POST" });
+  if (!res.ok) return parseError(res, "Failed to send the code");
+}
+
+export async function verifyVaultCode(code: string): Promise<void> {
+  const res = await fetch("/api/vault/passkey/verify-email", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code }),
+  });
+  if (!res.ok) return parseError(res, "Failed to check the code");
+}
+
 // ── Folders ────────────────────────────────────────────────────────────────
 //
 // Personal: these only ever return the signed-in employee's own folders,

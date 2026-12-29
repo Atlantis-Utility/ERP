@@ -131,7 +131,7 @@ export interface VaultPasskeyStatus {
   isUnlocked: boolean;
   unlockedUntil?: string;
   lockedUntil?: string;
-  msVerified: boolean; // fresh Microsoft re-verification on file, valid for a set/reset action
+  identityVerified: boolean; // emailed code entered in the last few minutes, valid for a set/reset action
 }
 
 export interface VaultEntryInput {

@@ -200,8 +200,8 @@ create table vault_shares (
 -- Per-employee vault unlock gate, an app-level passkey distinct from their
 -- login, checked before the vault's contents render for that session.
 -- passkey_hash/passkey_salt: scrypt, nullable (no passkey set yet is valid).
--- ms_verified_until: stamped by /auth/callback right after a fresh Microsoft
--- sign-in, required to create a passkey for the first time or reset a
+-- ms_verified_until: stamped right after the employee enters a code sent to
+-- their login email (the name predates that), required to create a passkey for the first time or reset a
 -- forgotten one (neither can be gated by "knows the current passkey").
 create table vault_passkeys (
   uid                uuid primary key references auth.users(id) on delete cascade,
