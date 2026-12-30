@@ -387,7 +387,7 @@ export default function DashboardPage() {
       ? { key: "pastdue", label: "Customers past due", value: pastDue.length, href: "/billing", warn: true }
       : { key: "pastdue", label: "Customers owing", value: unpaidCustomers.length, href: "/customers", warn: true },
     { key: "offline", label: "Sites offline", value: unifi.offline, href: "/sites", warn: true },
-  ];
+  ].filter((f) => shows(`kpi-${f.key}`));
 
   const workCard = tabs.length > 0 && (
     <section className="card rounded-[18px] overflow-hidden flex flex-col min-h-96">
@@ -658,8 +658,8 @@ export default function DashboardPage() {
         {/* The day in four numbers. The label wears the same small-caps
             eyebrow as the date above it, so the card has one voice rather
             than two, and the number is the loudest thing in the strip. */}
-        {shows("kpis") && (
-          <div className="relative grid grid-cols-2 sm:grid-cols-4 rounded-[14px] bg-surface/[0.07] border border-surface/10 overflow-hidden">
+        {shows("kpis") && facts.length > 0 && (
+          <div className={`relative grid grid-cols-2 ${["sm:grid-cols-1", "sm:grid-cols-2", "sm:grid-cols-3", "sm:grid-cols-4"][facts.length - 1]} rounded-[14px] bg-surface/[0.07] border border-surface/10 overflow-hidden`}>
             {facts.map((f) => (
               <Link
                 key={f.key}

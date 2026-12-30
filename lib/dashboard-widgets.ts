@@ -23,6 +23,14 @@ export interface DashboardWidget {
    * is a window into something they can't open. Absent means "anyone".
    */
   requires?: string;
+  /** Listed under a heading in Edit Profile. */
+  group?: string;
+  /**
+   * On unless someone unticks it, stored as an opt-out ("-kpi-overdue"):
+   * these came after people already had a saved list, which would
+   * otherwise have lost them the day they shipped.
+   */
+  optOut?: boolean;
 }
 
 export const DASHBOARD_WIDGETS: DashboardWidget[] = [
@@ -58,6 +66,10 @@ export const DASHBOARD_WIDGETS: DashboardWidget[] = [
     hint: "Clocking in and out, and what their day and week add up to",
   },
   { key: "kpis", label: "Headline numbers", hint: "Overdue projects, deadlines this week, customers past due, sites offline" },
+  { key: "kpi-overdue", label: "Overdue projects", hint: "Shown with the headline numbers", group: "Headline numbers", optOut: true },
+  { key: "kpi-deadlines", label: "Due this week", hint: "Shown with the headline numbers", group: "Headline numbers", optOut: true },
+  { key: "kpi-pastdue", label: "Customers past due", hint: "Shown with the headline numbers", group: "Headline numbers", optOut: true },
+  { key: "kpi-offline", label: "Sites offline", hint: "Shown with the headline numbers", group: "Headline numbers", optOut: true },
   { key: "network", label: "Network", hint: "UniFi sites, offline counts and alerts", requires: "/sites" },
   {
     key: "billing",
@@ -136,7 +148,17 @@ export function isGrantOnly(key: string): boolean {
  */
 export function adminDashboardWidgets(saved: string[] | undefined): string[] {
   const granted = new Set(saved ?? []);
-  return DASHBOARD_WIDGET_KEYS.filter((key) => !GRANT_ONLY.has(key) || granted.has(key));
+  return [
+    ...DASHBOARD_WIDGET_KEYS.filter((key) => !GRANT_ONLY.has(key) || granted.has(key)),
+    // Unticked headline numbers stay unticked for administrators too.
+    ...(saved ?? []).filter((k) => k.startsWith("-")),
+  ];
+}
+
+const OPT_OUT = new Set(DASHBOARD_WIDGETS.filter((w) => w.optOut).map((w) => w.key));
+
+export function isOptOut(key: string): boolean {
+  return OPT_OUT.has(key);
 }
 
 /**
@@ -146,6 +168,7 @@ export function adminDashboardWidgets(saved: string[] | undefined): string[] {
  * unless the list names it.
  */
 export function canSeeWidget(key: string, widgets: string[] | undefined): boolean {
+  if (OPT_OUT.has(key)) return !widgets?.includes(`-${key}`);
   if (!widgets) return !GRANT_ONLY.has(key);
   return widgets.includes(key);
 }

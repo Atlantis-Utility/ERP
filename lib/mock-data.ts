@@ -27,6 +27,10 @@ export interface Employee {
    * means none of them.
    */
   pageOptions?: string[];
+  /** How much of Messages they see (lib/messages/scope.ts). Absent = everything. */
+  messagesScope?: { mode: "all" | "numbers" | "internal"; numbers: string[]; extension?: string };
+  /** What AI does for them (lib/ai-access.ts). Absent = everything. */
+  aiAccess?: string[];
   /**
    * Whether the nightly job reads this person's mailbox.
    *

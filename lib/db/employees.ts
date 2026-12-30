@@ -92,6 +92,8 @@ export async function updateEmployeeAccess(
     pageOptions?: string[];
     emailIntel?: boolean;
     smsAlerts?: boolean;
+    messagesScope?: Employee["messagesScope"];
+    aiAccess?: string[];
   },
 ): Promise<void> {
   const res = await fetch(`/api/employees/${id}/access`, {

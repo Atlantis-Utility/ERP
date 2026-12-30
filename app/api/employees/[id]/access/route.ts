@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { scopeOf } from "@/lib/messages/scope";
+import { aiAbilitiesOf } from "@/lib/ai-access";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin, ApiAuthError } from "@/lib/api-auth";
 import { isPageOption } from "@/lib/page-options";
@@ -22,6 +24,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       pageOptions?: string[];
       emailIntel?: boolean;
       smsAlerts?: boolean;
+      messagesScope?: unknown;
+      aiAccess?: unknown;
     };
 
     const supabase = createServiceRoleClient();
@@ -53,6 +57,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // trusted: a stray string here would be truthy for ever after.
       ...(body.emailIntel !== undefined ? { emailIntel: body.emailIntel === true } : {}),
       ...(body.smsAlerts !== undefined ? { smsAlerts: body.smsAlerts === true } : {}),
+      // How much of Messages they see (lib/messages/scope.ts) and what AI
+      // does for them (lib/ai-access.ts), cleaned up before storing.
+      ...(body.messagesScope !== undefined ? { messagesScope: scopeOf(body.messagesScope) } : {}),
+      ...(body.aiAccess !== undefined ? { aiAccess: aiAbilitiesOf(body.aiAccess) } : {}),
     };
 
     const { error } = await supabase.from("employees").update({ data: merged }).eq("id", id);

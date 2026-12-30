@@ -41,6 +41,35 @@ no nav link, and the URL renders the 404. Administrators are not exempt —
 only somebody with no list at all sees everything. After adding a page,
 tick it in Edit Profile for whoever needs it, or it ships unreachable.
 
+## What a person sees is set in Edit Profile, by administrators
+
+The same rules as the portal (`docs` there: its AGENTS.md), kept in step:
+
+- **Messages access** (`data.messagesScope`, `lib/messages/scope.ts`):
+  all, selected company numbers plus their own colleague chats, or
+  colleagues only. Enforced in every `/api/ringlogix/messages/*` route
+  through `lib/messages/scope-server.ts`; a limited person only ever sees
+  the company's own domain. Their extension is saved inside the scope
+  (it comes from the portal's `phone_extensions`), because colleague chats
+  are told apart by it.
+- **Texting number**: picking one routes the number's texts to their
+  extension in the phone system. The ERP has no phone-system writes, so
+  `/api/messages/numbers` forwards to the portal (`lib/portal-assistant.ts`),
+  which logs it and can undo it.
+- **AI** (`data.aiAccess`, `lib/ai-access.ts`): the Ask assistant's
+  abilities, sent to the portal on every pass-through as `x-ai-access` (the
+  portal only ever narrows), Marketing writing (checked by the Marketing
+  routes), and the AI Leads / Support Agent tickboxes, which are the page
+  grants themselves.
+- **Dashboard headline numbers** are opt-outs (`-kpi-overdue` in
+  `data.dashboard`).
+- **Notes** are readable only by their author and recipients, and the
+  **Vault** lists only your own and shared entries, administrators
+  included; "Recover a vault" shows someone else's and is written to the
+  vault audit log (`recover_view`).
+- `employees_guard_access_fields` (migration-private-and-scopes.sql) stops
+  anyone but an administrator changing these fields on their own row.
+
 ## Tasks are private, in two places that must agree
 
 A task is visible to you only if it is a **ticket card** (`ticket-*` id, or

@@ -12,6 +12,9 @@ import { logActivity } from "@/lib/activity-log";
 import { NAV_PAGES } from "@/lib/nav-pages";
 import { defaultPageOptions, optionsForPage, PAGE_OPTIONS } from "@/lib/page-options";
 import { availableWidgets, defaultDashboardWidgets, isGrantOnly } from "@/lib/dashboard-widgets";
+import { MessagesAccessField, TextingNumberField, AiAccessField, useTextingNumbers } from "@/components/employees/MessagingAccessFields";
+import { ALL_MESSAGES, scopeOf, type MessagesScope } from "@/lib/messages/scope";
+import { aiAbilitiesOf } from "@/lib/ai-access";
 import { Check, Lock, Mail } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { getErrorMessage } from "@/lib/utils";
@@ -57,6 +60,9 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   const [dashboard, setDashboard] = useState<string[]>([]);
   // Grants inside a page they hold - see lib/page-options.ts.
   const [pageOptions, setPageOptions] = useState<string[]>([]);
+  // How much of Messages they see, and what AI does for them.
+  const [messagesScope, setMessagesScope] = useState<MessagesScope>(ALL_MESSAGES);
+  const [aiAbilities, setAiAbilities] = useState<string[]>([]);
   // Not a grant: whether the nightly job reads this person's mailbox.
   const [emailIntel, setEmailIntel] = useState(false);
   const [smsAlerts, setSmsAlerts] = useState(false);
@@ -109,6 +115,8 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
     // No default here, deliberately: absent means off, for everyone.
     setEmailIntel(employee.emailIntel === true);
     setSmsAlerts(employee.smsAlerts === true);
+    setMessagesScope(scopeOf(employee.messagesScope));
+    setAiAbilities(aiAbilitiesOf(employee.aiAccess));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, employee.id]);
 
@@ -172,6 +180,11 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
   // this form rather than as they were saved: ticking Leads should make the
   // leads panels appear without saving first.
   const offerable = availableWidgets(access);
+  const panels = offerable.filter((w) => !w.optOut);
+  const headline = offerable.filter((w) => w.optOut);
+  const kpisOn = form.accessRole === "Administrator" || dashboard.includes("kpis");
+  const holdsMessages = access.includes("/messages");
+  const [numbers, setNumbers] = useTextingNumbers(form.email, open && isAdmin);
 
   async function sendInvite() {
     setInviting(true);
@@ -227,6 +240,10 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
           ),
           emailIntel: mailboxOn,
           smsAlerts: smsOn,
+          // The extension rides along so Messages can tell their own
+          // colleague chats apart without asking the portal each time.
+          messagesScope: { ...messagesScope, extension: numbers?.extension ?? undefined },
+          aiAccess: aiAbilities,
         });
       }
     } catch (err) {
@@ -444,7 +461,7 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
                 Grant a page below and its panels show up here. Today&apos;s schedule is always on.
               </p>
             )}
-            {offerable.map((w) => {
+            {panels.map((w) => {
               // An administrator holds every panel already, so the boxes
               // are ticked and fixed - except the clock, which is handed
               // out one person at a time whoever they are.
@@ -476,7 +493,63 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
               );
             })}
           </div>
+          {kpisOn && headline.length > 0 && (
+            <div className="mb-4">
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1.5">Headline numbers</p>
+              <div className="space-y-1.5 ml-3">
+                {headline.map((w) => {
+                  const on = !dashboard.includes(`-${w.key}`);
+                  return (
+                    <label
+                      key={w.key}
+                      className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg border transition-colors ${
+                        isAdmin ? "cursor-pointer hover:bg-[#fafafa]" : "cursor-not-allowed opacity-70"
+                      } ${on ? "border-[#0a0a0a] bg-[#fafafa]" : "border-[#eaeaea]"}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={on}
+                        disabled={!isAdmin}
+                        onChange={() =>
+                          setDashboard((prev) =>
+                            on ? [...prev, `-${w.key}`] : prev.filter((k) => k !== `-${w.key}`),
+                          )
+                        }
+                        className="w-3.5 h-3.5 accent-[#0a0a0a] cursor-pointer"
+                      />
+                      <span className="text-[13px] font-medium text-[#0a0a0a]">{w.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
+
+        {isAdmin && holdsMessages && (
+          <div className="border-t border-[#f7f7f7] pt-4 space-y-3">
+            <div>
+              <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-2">Messages access</p>
+              <MessagesAccessField
+                scope={messagesScope}
+                onChange={setMessagesScope}
+                numbers={numbers?.numbers ?? null}
+                disabled={!isAdmin}
+                isAdminRole={form.accessRole === "Administrator"}
+              />
+            </div>
+            <TextingNumberField
+              email={form.email.trim().toLowerCase()}
+              data={numbers}
+              onAssigned={(number, ext) =>
+                setNumbers((prev) =>
+                  prev ? { ...prev, numbers: prev.numbers.map((n) => (n.number === number ? { ...n, dest: ext, goesTo: `extension ${ext}` } : n)) } : prev,
+                )
+              }
+              onDone={(message, ok) => (ok ? success(message) : notifyError(message))}
+            />
+          </div>
+        )}
 
         <div className="border-t border-[#f7f7f7] pt-4">
           <p className="text-[11px] font-semibold text-[#999] uppercase tracking-widest mb-1">Page Access</p>
@@ -661,6 +734,17 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
                 </span>
               </span>
             </label>
+
+            <div className="ml-6">
+              <p className="text-[11px] text-[#999] mb-1.5">What AI does for them, one at a time:</p>
+              <AiAccessField
+                value={aiAbilities}
+                onChange={setAiAbilities}
+                disabled={!isAdmin}
+                access={access}
+                onTogglePage={togglePage}
+              />
+            </div>
 
             <label
               className={`flex items-start gap-2.5 px-3 py-2 ml-6 rounded-lg border transition-colors ${
