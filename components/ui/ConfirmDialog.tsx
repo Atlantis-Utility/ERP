@@ -51,22 +51,17 @@ export default function ConfirmDialog({
         <h2 className="text-base font-semibold text-[#0a0a0a] mb-1.5">{title}</h2>
         <p className="text-sm text-[#666] leading-relaxed mb-6">{description}</p>
 
+        {/* Both buttons are .btn, so they are the same height. They used not
+            to be: Cancel took btn-sm's 30px while confirm was hand-rolled
+            with py-2.5, which left one visibly smaller than the other. */}
         <div className="flex gap-2">
-          <button
-            onClick={onCancel}
-            disabled={loading}
-            className="btn btn-secondary btn-sm flex-1"
-          >
+          <button onClick={onCancel} disabled={loading} className="btn btn-secondary flex-1">
             Cancel
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className={`flex-1 text-white text-sm font-medium py-2.5 rounded-xl transition-colors disabled:opacity-50 ${
-              isDanger
-                ? "bg-[#dc2626] hover:bg-[#b91c1c]"
-                : "bg-[#b45309] hover:bg-[#92400e]"
-            }`}
+            className={`btn flex-1 ${isDanger ? "btn-danger" : "btn-tinted"}`}
           >
             {loading ? "Please wait…" : confirmLabel}
           </button>

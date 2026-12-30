@@ -268,6 +268,16 @@ export default function EditEmployeeDrawer({ open, onClose, employee }: Props) {
       router.push("/employees");
     } catch (err) {
       console.error("[EditEmployeeDrawer] Delete failed:", JSON.stringify(err, Object.getOwnPropertyNames(err ?? {})), err);
+      // This used to be console-only, so a refused delete looked like a
+      // delete that worked until the list refreshed and the person was
+      // still there. The commonest refusal by far is the foreign key from
+      // user_profiles, which is worth naming rather than showing raw.
+      const code = (err as { code?: string } | null)?.code;
+      notifyError(
+        code === "23503"
+          ? `${employee.name} still has a sign-in linked to this record. Run supabase/migration-employee-delete.sql, then try again.`
+          : getErrorMessage(err, "Could not delete this employee"),
+      );
       setDeleting(false);
       setConfirmDelete(false);
     }
