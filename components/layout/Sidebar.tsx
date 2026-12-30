@@ -33,6 +33,7 @@ import {
   Boxes,
   Sparkles,
   Bot,
+  Megaphone,
   Map,
 } from "lucide-react";
 
@@ -79,6 +80,7 @@ const navSections: { label: string; items: NavItem[] }[] = [
     items: [
       { label: "AI Leads",      href: "/ai/leads",   icon: Sparkles },
       { label: "Support Agent", href: "/ai/support", icon: Bot      },
+      { label: "Marketing",     href: "/marketing",  icon: Megaphone },
     ],
   },
   // Back after being switched off for the two months the API user had no

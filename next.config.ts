@@ -10,6 +10,14 @@ const nextConfig: NextConfig = {
   // and the portal side by side without their sessions piling up on one
   // host and overflowing the request header limit. Development only.
   allowedDevOrigins: ["127.0.0.1"],
+  // Marketing videos run a real ffmpeg binary, which has to stay a file on
+  // disk and has to be copied into the functions that use it. Same for the
+  // fonts and logo its graphics are drawn with.
+  serverExternalPackages: ["ffmpeg-static"],
+  outputFileTracingIncludes: {
+    "/api/marketing/posts/\\[id\\]/**": ["./node_modules/ffmpeg-static/ffmpeg*", "./lib/marketing/fonts/*", "./lib/marketing/brand/*"],
+    "/api/cron/marketing": ["./node_modules/ffmpeg-static/ffmpeg*", "./lib/marketing/fonts/*", "./lib/marketing/brand/*"],
+  },
   experimental: {
     optimizePackageImports: ["recharts"],
   },

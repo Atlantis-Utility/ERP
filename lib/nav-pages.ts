@@ -39,6 +39,9 @@ export const NAV_PAGES: NavPage[] = [
   // drafted replies without the contact-approval queue on /review.
   { href: "/ai/leads",      label: "AI Leads",      section: "AI" },
   { href: "/ai/support",    label: "Support Agent", section: "AI" },
+  // Administrators only at the API as well: approving here publishes in the
+  // company's name.
+  { href: "/marketing",     label: "Marketing",     section: "AI" },
 
   { href: "/customers",     label: "Customers",     section: "Customers"   },
   { href: "/billing",       label: "Billing",       section: "Customers"   },
