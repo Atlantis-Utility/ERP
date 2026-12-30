@@ -27,13 +27,15 @@ interface Data {
   voiceError: string | null;
   voices: Voice[];
   voice: string | null;
+  research: { text: string; sources: { title: string; url: string }[]; at: string; costUsd: number } | null;
 }
 
-type Tab = "posts" | "outreach" | "report";
+type Tab = "posts" | "outreach" | "report" | "research";
 const TABS: { key: Tab; label: string }[] = [
   { key: "posts", label: "Social posts" },
   { key: "outreach", label: "Lead emails" },
   { key: "report", label: "This week" },
+  { key: "research", label: "What's working" },
 ];
 
 async function call(url: string, body?: object) {
@@ -199,6 +201,69 @@ export default function MarketingPage() {
               </div>
             ))}
           </div>
+        </>
+      )}
+
+      {tab === "research" && (
+        <>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[13px] text-fg-muted">
+              {data.research
+                ? `Read from the live web on ${new Date(data.research.at).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}. It shapes how the posts are written - the opening, the shape, the pacing - and never what they claim.`
+                : "Nothing researched yet. The daily run does this once a week, or you can start it now."}
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              disabled={!!busy || !data.aiReady}
+              onClick={() => void act("research", "/api/marketing", { action: "research" })}
+            >
+              {busy === "research" ? "Reading…" : data.research ? "Read again" : "Research now"}
+            </button>
+          </div>
+
+          {data.research && (
+            <>
+              <div className="card p-4 sm:p-5">
+                {/* Prose with the model's own paragraph breaks and ** emphasis
+                    kept legible, rather than a markdown renderer for one page. */}
+                {data.research.text.split(/\n{2,}/).map((para, i) => (
+                  <p key={i} className="mb-3 text-[13px] leading-relaxed text-fg last:mb-0">
+                    {para.split(/\*\*(.+?)\*\*/g).map((bit, j) =>
+                      j % 2 === 1 ? <strong key={j} className="font-semibold">{bit}</strong> : bit,
+                    )}
+                  </p>
+                ))}
+              </div>
+
+              <p className="mt-4 mb-2 text-[13px] font-semibold text-fg">
+                Where it looked
+                <span className="ml-2 font-normal text-fg-subtle">
+                  {data.research.sources.length} sources · ${data.research.costUsd.toFixed(2)}
+                </span>
+              </p>
+              {data.research.sources.length === 0 ? (
+                <p className="text-[13px] text-fg-muted">
+                  It recorded no sources for this one, so take the brief as direction rather than evidence.
+                </p>
+              ) : (
+                <ul className="space-y-1">
+                  {data.research.sources.map((src) => (
+                    <li key={src.url}>
+                      <a
+                        href={src.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="text-[13px] text-brand-strong hover:underline"
+                      >
+                        {src.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
         </>
       )}
     </div>

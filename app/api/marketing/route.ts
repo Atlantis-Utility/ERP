@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireAiAbility } from "@/lib/ai-access-server";
+import { MARKETING_AI } from "@/lib/ai-access";
 import { requireAdmin } from "@/lib/api-auth";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isAnalysisConfigured } from "@/lib/email-intel/analyze";
@@ -8,6 +10,7 @@ import { MarketingError } from "@/lib/marketing/errors";
 import { chooseChannel, draftAhead, loadStarterWeek, syncDeliveries } from "@/lib/marketing/posts";
 import { marketingFailure } from "@/lib/marketing/respond";
 import { readSettings, saveSettings } from "@/lib/marketing/settings";
+import { readBrief, refreshBrief } from "@/lib/marketing/research";
 import { isVoiceConfigured, listVoices } from "@/lib/marketing/voice";
 import { addDays, officeDate } from "@/lib/marketing/time";
 import { PLATFORMS, type BufferChannel, type Platform, type Voice } from "@/lib/marketing/types";
@@ -44,6 +47,9 @@ export async function GET() {
       chosen: settings.channels ?? {}, report,
       voiceReady: isVoiceConfigured(), voices, voiceError, voice: settings.voice ?? null,
       bufferReady: isBufferConfigured(), aiReady: isAnalysisConfigured(),
+      // What the weekly research found. Shown so a person can read what is
+      // shaping the drafts rather than taking it on trust.
+      research: await readBrief().catch(() => null),
     });
   } catch (err) {
     return marketingFailure(err, "load");
@@ -57,11 +63,17 @@ export async function POST(req: Request) {
     switch (body.action) {
       case "start":    return NextResponse.json({ note: `${await loadStarterWeek()} posts added for you to approve` });
       case "draft": {
+        await requireAiAbility(MARKETING_AI, "AI writing");
         const n = await draftAhead();
         return NextResponse.json({ note: n ? `${n} posts drafted` : "The week ahead is already full" });
       }
       case "sync":     await syncDeliveries(); return NextResponse.json({ note: "Up to date" });
+      case "research": {
+        const b = await refreshBrief();
+        return NextResponse.json({ note: `Read ${b.sources.length} sources, $${b.costUsd.toFixed(2)}` });
+      }
       case "outreach": {
+        await requireAiAbility(MARKETING_AI, "AI writing");
         const r = await draftOutreach();
         if (!r.drafted && r.notes.length) throw new Error(r.notes[0]);
         return NextResponse.json({ note: r.drafted ? `${r.drafted} emails drafted` : "No new leads with an email address" });

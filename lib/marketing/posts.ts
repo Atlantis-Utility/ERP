@@ -8,6 +8,7 @@ import { renderSlide } from "./card";
 import { MarketingError } from "./errors";
 import { COMPANY_FACTS, PAGES, PAIN_POINTS } from "./facts";
 import { renderSlides, renderVideo, slidesToPdf } from "./media";
+import { briefForPrompt, isStale, readBrief, refreshBrief } from "./research";
 import { REVIEWS } from "./reviews";
 import { readSettings, saveSettings } from "./settings";
 import { STARTER_WEEK, starterCaptions } from "./starter";
@@ -216,6 +217,11 @@ async function draftDates(dates: string[]): Promise<number> {
     .from("marketing_posts").select("headline, theme, link").order("post_date", { ascending: false }).limit(30);
   if (error) throw error;
 
+  // What is working out there, read weekly. Never fatal: a failed or missing
+  // brief drafts exactly as this did before research existed, rather than
+  // costing a week of posts because a search was rate limited.
+  const brief = await readBrief().catch(() => null);
+
   const response = await client().messages.parse({
     model: MODEL,
     max_tokens: 20000,
@@ -232,6 +238,7 @@ async function draftDates(dates: string[]): Promise<number> {
         "",
         "Give each one a different audience, problem and page. Already posted or planned, so choose different ideas:",
         ...(recent ?? []).map((r) => `- ${r.theme}: ${r.headline} (${r.link})`),
+        briefForPrompt(brief),
       ].join("\n"),
     }],
   });
@@ -487,6 +494,21 @@ export async function runDaily() {
     }
   }
   try { out.synced = await syncDeliveries(); } catch (e) { out.notes.push(`sync: ${(e as Error).message}`); }
+
+  // Research before drafting, so the week being written is shaped by it.
+  // Weekly, because what makes a hook work does not turn over in a day and
+  // this runs every morning.
+  try {
+    const held = await readBrief();
+    if (isStale(held)) {
+      const fresh = await refreshBrief();
+      out.notes.push(`researched what is working (${fresh.sources.length} sources, $${fresh.costUsd.toFixed(2)})`);
+    }
+  } catch (e) {
+    // Drafting still runs. A week-old brief, or none, beats no posts.
+    out.notes.push(`research: ${(e as Error).message}`);
+  }
+
   try { out.drafted = await draftAhead(); } catch (e) { out.notes.push(`drafting: ${(e as Error).message}`); }
   return out;
 }
