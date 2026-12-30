@@ -1,4 +1,5 @@
 import { escapeHtml } from "./escape-html";
+import { EMAIL, emailButton, emailHero, emailShell, emailText } from "./theme";
 
 /**
  * "Login details for X, from Y at Atlantis Utility", to someone outside the
@@ -11,7 +12,7 @@ import { escapeHtml } from "./escape-html";
  * details, in the app's own look.
  *
  * Laid out with tables and inline styles, which is what Outlook and Gmail
- * actually render; no SVG (Gmail strips it), so the mark is a character.
+ * actually render, in the shared Atlantis email look (lib/email/theme.ts).
  */
 export function buildVaultExternalShareEmail(opts: {
   entryName: string;
@@ -41,89 +42,28 @@ export function buildVaultExternalShareEmail(opts: {
 
   const limits =
     opts.maxViews === null
-      ? `This link stops working on <strong style="color:#0a0a0a;">${expires}</strong>.`
+      ? `This link stops working on <strong style="color:${EMAIL.ink};">${expires}</strong>.`
       : opts.maxViews === 1
-        ? `This link can be opened <strong style="color:#0a0a0a;">once</strong>, and stops working on <strong style="color:#0a0a0a;">${expires}</strong> either way.`
-        : `This link can be opened <strong style="color:#0a0a0a;">${opts.maxViews} times</strong>, and stops working on <strong style="color:#0a0a0a;">${expires}</strong> either way.`;
+        ? `This link can be opened <strong style="color:${EMAIL.ink};">once</strong>, and stops working on <strong style="color:${EMAIL.ink};">${expires}</strong> either way.`
+        : `This link can be opened <strong style="color:${EMAIL.ink};">${opts.maxViews} times</strong>, and stops working on <strong style="color:${EMAIL.ink};">${expires}</strong> either way.`;
 
-  const html = `
-<!doctype html>
-<html>
-  <body style="margin:0;padding:0;background:#fafafa;">
-    <span style="display:none;max-height:0;overflow:hidden;opacity:0;">Secure link to the login details for ${entry}. It expires ${expires}.</span>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;">
-      <tr>
-        <td align="center" style="padding:40px 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;">
-            <tr>
-              <td align="center" style="padding-bottom:24px;">
-                <table role="presentation" cellpadding="0" cellspacing="0">
-                  <tr>
-                    <td width="32" height="32" align="center" valign="middle" style="background:#0a0a0a;border-radius:9px;color:#ffffff;font-size:13px;line-height:32px;">&#9650;</td>
-                    <td style="padding-left:10px;font-size:17px;font-weight:600;letter-spacing:-0.2px;color:#0a0a0a;">Atlantis Utility</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td style="background:#ffffff;border:1px solid #eaeaea;border-radius:16px;padding:32px;">
-                <p style="margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:#999;">Secure share</p>
-                <h1 style="margin:0 0 20px;font-size:20px;line-height:1.3;font-weight:600;color:#0a0a0a;">Login details for ${entry}</h1>
-                <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#333;">${to ? `Hi ${to},` : "Hello,"}</p>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#333;">
-                  ${sender} at Atlantis Utility has shared the login details for <strong style="color:#0a0a0a;">${entry}</strong> with you.
-                  Open the secure link below to view them.
-                </p>
-                ${
-                  message
-                    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-                  <tr>
-                    <td style="border-left:3px solid #0a0a0a;background:#fafafa;border-radius:0 8px 8px 0;padding:12px 16px;font-size:14px;line-height:1.55;color:#444;">
-                      <span style="display:block;font-size:11px;font-weight:600;letter-spacing:0.6px;text-transform:uppercase;color:#999;margin-bottom:4px;">Message from ${sender}</span>
-                      ${message}
-                    </td>
-                  </tr>
-                </table>`
-                    : ""
-                }
-                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;">
-                  <tr>
-                    <td style="background:#0a0a0a;border-radius:10px;">
-                      <a href="${url}" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">View login details</a>
-                    </td>
-                  </tr>
-                </table>
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                  <tr>
-                    <td style="border-top:1px solid #f0f0f0;padding-top:18px;font-size:13px;line-height:1.55;color:#666;">
-                      ${limits}
-                      The details aren&rsquo;t in this email, only behind the link, so please don&rsquo;t forward it.
-                    </td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:20px 8px 0;font-size:12px;line-height:1.55;color:#999;">
-                If the button doesn&rsquo;t work, paste this into your browser:<br>
-                <span style="color:#0070f3;word-break:break-all;">${url}</span>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:16px 8px 0;font-size:12px;line-height:1.55;color:#999;">
-                Not expecting this? You can ignore it, or reply to ${sender} at <a href="mailto:${senderEmail}" style="color:#999;">${senderEmail}</a>.
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:24px 8px 0;font-size:12px;color:#bbb;">Atlantis Utility</td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-    ${pixel}
-  </body>
-</html>`;
+  const C = EMAIL;
+  const note = (html: string) => emailText([`<span style="font-size:13px;line-height:22px;color:${C.subtle};">${html}</span>`]);
+  const html = emailShell({
+    label: "Secure share",
+    preheader: `Secure link to the login details for ${entry}. It expires ${expires}.`,
+    rows: [
+      emailHero({ eyebrow: to ? `Hi ${to}` : "Hello", title: `Login details for ${entry}`, lead: `${sender} at Atlantis Utility has shared these with you. Open the secure link to view them.` }),
+      message
+        ? `<tr><td style="padding:0 44px 22px 44px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border:1px solid ${C.line};border-left:4px solid ${C.brand};border-radius:16px;"><tr><td style="padding:16px 22px;font-size:15px;line-height:25px;color:${C.body};"><span style="display:block;font-size:13px;font-weight:700;color:${C.brandInk};margin-bottom:4px;">Message from ${sender}</span>${message}</td></tr></table></td></tr>`
+        : "",
+      emailButton(url, "View login details"),
+      emailText([`<span style="font-size:15px;line-height:25px;">${limits} The details aren&rsquo;t in this email, only behind the link, so please don&rsquo;t forward it.</span>`]),
+      note(`If the button doesn&rsquo;t work, paste this into your browser:<br><span style="word-break:break-all;">${url}</span>`),
+      note(`Not expecting this? You can ignore it, or reply to ${sender} at <a href="mailto:${senderEmail}" style="color:${C.subtle};">${senderEmail}</a>.`),
+    ].join(""),
+    footer: "",
+  }).replace("</body>", `${pixel}</body>`);
 
   return { subject, html };
 }
@@ -154,67 +94,22 @@ export function buildVaultShareViewedEmail(opts: {
 
   const subject = `${opts.recipientName || opts.recipientEmail} opened the login details for ${opts.entryName}`;
 
-  const row = (label: string, value: string) => `
-                  <tr>
-                    <td style="padding:6px 0;font-size:13px;color:#999;width:90px;vertical-align:top;">${label}</td>
-                    <td style="padding:6px 0;font-size:13px;color:#0a0a0a;">${value}</td>
-                  </tr>`;
+  const C = EMAIL;
+  const rows: Array<[string, string]> = [["Entry", entry], ["Viewed by", who], ["When", when]];
+  if (device) rows.push(["Device", device]);
+  const table = `<tr><td style="padding:0 44px 16px 44px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border:1px solid ${C.line};border-radius:16px;">${rows.map(([k, v], i) => `<tr><td style="padding:14px 22px;width:100px;font-size:14px;color:${C.subtle};vertical-align:top;${i ? `border-top:1px solid ${C.soft};` : ""}">${k}</td><td style="padding:14px 22px 14px 0;font-size:15px;font-weight:600;color:${C.ink};${i ? `border-top:1px solid ${C.soft};` : ""}">${v}</td></tr>`).join("")}</table></td></tr>`;
 
-  const html = `
-<!doctype html>
-<html>
-  <body style="margin:0;padding:0;background:#fafafa;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;">
-      <tr>
-        <td align="center" style="padding:40px 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;">
-            <tr>
-              <td align="center" style="padding-bottom:24px;">
-                <table role="presentation" cellpadding="0" cellspacing="0">
-                  <tr>
-                    <td width="32" height="32" align="center" valign="middle" style="background:#0a0a0a;border-radius:9px;color:#ffffff;font-size:13px;line-height:32px;">&#9650;</td>
-                    <td style="padding-left:10px;font-size:17px;font-weight:600;letter-spacing:-0.2px;color:#0a0a0a;">Atlantis Utility</td>
-                  </tr>
-                </table>
-              </td>
-            </tr>
-            <tr>
-              <td style="background:#ffffff;border:1px solid #eaeaea;border-radius:16px;padding:32px;">
-                <p style="margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:#17a34a;">&#10003; Opened</p>
-                <h1 style="margin:0 0 20px;font-size:20px;line-height:1.3;font-weight:600;color:#0a0a0a;">Your secure link was opened</h1>
-                <p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#333;">${hi}</p>
-                <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#333;">
-                  ${who} has viewed the login details for <strong style="color:#0a0a0a;">${entry}</strong> that you shared.
-                </p>
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #f0f0f0;border-bottom:1px solid #f0f0f0;margin:0 0 24px;padding:8px 0;">
-                  ${row("Entry", entry)}
-                  ${row("Viewed by", who)}
-                  ${row("When", when)}
-                  ${device ? row("Device", device) : ""}
-                </table>
-                <table role="presentation" cellpadding="0" cellspacing="0">
-                  <tr>
-                    <td style="background:#0a0a0a;border-radius:10px;">
-                      <a href="${vaultUrl}" style="display:inline-block;padding:12px 22px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">Open the vault</a>
-                    </td>
-                  </tr>
-                </table>
-                <p style="margin:20px 0 0;font-size:13px;line-height:1.55;color:#666;">
-                  Not expected? Revoke the link from the entry&rsquo;s Manage Access, under Outside the organization, and change the password.
-                </p>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:20px 8px 0;font-size:12px;line-height:1.55;color:#999;">
-                You asked to be told when this link was first opened. You won&rsquo;t get another email for it; every later view is listed in the vault.
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`;
+  const html = emailShell({
+    label: "Secure share",
+    preheader: `${opts.recipientName || opts.recipientEmail} opened the login details for ${opts.entryName}.`,
+    rows: [
+      emailHero({ eyebrow: hi.replace(/,$/, ""), title: "Your secure link was opened", lead: `${who} has viewed the login details for <strong style="color:${C.ink};">${entry}</strong> that you shared.` }),
+      table,
+      emailButton(vaultUrl, "Open the vault"),
+      emailText([`<span style="font-size:14px;line-height:23px;color:${C.muted};">Not expected? Revoke the link from the entry&rsquo;s Manage Access, under Outside the organization, and change the password.</span>`]),
+    ].join(""),
+    footer: "You asked to be told when this link was first opened. You won't get another email for it; every later view is listed in the vault.",
+  });
 
   return { subject, html };
 }

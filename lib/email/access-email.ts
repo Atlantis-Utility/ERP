@@ -1,4 +1,5 @@
 import { escapeHtml } from "./escape-html";
+import { EMAIL, emailButton, emailHero, emailShell, emailText } from "./theme";
 
 /** The kinds of thing one person can hand to another. */
 export type SharedKind = "note" | "campaign" | "lead" | "vault";
@@ -32,6 +33,7 @@ export function buildAccessEmail(opts: {
   level?: string | null;
   url: string;
 }): { subject: string; html: string } {
+  const C = EMAIL;
   const what = WHAT[opts.kind];
   const name = escapeHtml(opts.name || `a ${what.noun}`);
   const to = opts.toName ? escapeHtml(opts.toName.split(" ")[0]) : null;
@@ -41,28 +43,16 @@ export function buildAccessEmail(opts: {
 
   const subject = `${from} shared ${opts.name || `a ${what.noun}`} with you`;
 
-  const html = `
-    <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;color:#0a0a0a;">
-      <p style="font-size:15px;line-height:1.5;">${to ? `Hi ${to},` : "Hello,"}</p>
-      <p style="font-size:15px;line-height:1.5;">
-        ${from} has ${what.verb} on the Atlantis Utility app:
-        <strong>${name}</strong>${level ? ` <span style="color:#666;">(${level})</span>` : ""}.
-      </p>
-      <p style="margin:28px 0;">
-        <a href="${url}"
-           style="background:#0a0a0a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px;display:inline-block;">
-          Open the ${what.noun}
-        </a>
-      </p>
-      <p style="font-size:13px;line-height:1.5;color:#666;">
-        You'll need to be signed in. If the link doesn't open, copy this into your browser:<br>
-        <span style="color:#0070f3;word-break:break-all;">${url}</span>
-      </p>
-      <p style="font-size:12px;line-height:1.5;color:#999;margin-top:28px;">
-        Sent by the Atlantis Utility app because something was shared with you.
-      </p>
-    </div>
-  `;
+  const html = emailShell({
+    label: "Shared with you",
+    preheader: `${from} has ${what.verb}.`,
+    rows: [
+      emailHero({ eyebrow: to ? `Hi ${to}` : "Hello", title: name, lead: `${from} has ${what.verb}${level ? ` (${level})` : ""}.` }),
+      emailButton(url, `Open the ${what.noun}`),
+      emailText([`<span style="font-size:13px;line-height:22px;color:${C.subtle};word-break:break-all;">You'll need to be signed in. If the button doesn't open it, copy this into your browser:<br>${url}</span>`]),
+    ].join(""),
+    footer: "Sent by the Atlantis Utility app because something was shared with you.",
+  });
 
   return { subject, html };
 }

@@ -1,4 +1,5 @@
 import { escapeHtml } from "./escape-html";
+import { EMAIL, emailButton, emailHero, emailShell, emailText } from "./theme";
 
 /**
  * "This ticket is yours now", and a link straight to it.
@@ -24,8 +25,8 @@ const PRIORITY_LABEL: Record<string, string> = {
 
 /** Urgent earns a red chip; the rest are grey. A page of red says nothing. */
 const PRIORITY_COLOR: Record<string, string> = {
-  urgent: "#d93025",
-  high: "#b26b00",
+  urgent: "#be123c",
+  high: "#a8620f",
 };
 
 export function buildTicketAssignedEmail(opts: {
@@ -61,48 +62,31 @@ export function buildTicketAssignedEmail(opts: {
   const url = escapeHtml(opts.url);
   const customer = opts.customerName?.trim() ? escapeHtml(opts.customerName.trim()) : null;
   const priorityLabel = PRIORITY_LABEL[priority] ?? null;
-  const priorityColor = PRIORITY_COLOR[priority] ?? "#666";
   const previous = opts.previousAssigneeName?.trim()
     ? escapeHtml(opts.previousAssigneeName.trim())
     : null;
 
-  const rows: string[] = [];
-  if (ref) rows.push(`<tr><td style="padding:2px 12px 2px 0;color:#888;">Ticket</td><td style="padding:2px 0;">${escapeHtml(ref)}</td></tr>`);
-  if (customer) rows.push(`<tr><td style="padding:2px 12px 2px 0;color:#888;">Customer</td><td style="padding:2px 0;">${customer}</td></tr>`);
-  if (priorityLabel) {
-    rows.push(
-      `<tr><td style="padding:2px 12px 2px 0;color:#888;">Priority</td><td style="padding:2px 0;color:${priorityColor};font-weight:600;">${priorityLabel}</td></tr>`,
-    );
-  }
-  if (previous) {
-    rows.push(
-      `<tr><td style="padding:2px 12px 2px 0;color:#888;">Was with</td><td style="padding:2px 0;">${previous}</td></tr>`,
-    );
-  }
+  const C = EMAIL;
+  const facts: Array<[string, string]> = [];
+  if (ref) facts.push(["Ticket", escapeHtml(ref)]);
+  if (customer) facts.push(["Customer", customer]);
+  if (priorityLabel) facts.push(["Priority", `<span style="color:${PRIORITY_COLOR[priority] ?? C.ink};">${priorityLabel}</span>`]);
+  if (previous) facts.push(["Was with", previous]);
+  const table = facts.length
+    ? `<tr><td style="padding:0 44px 16px 44px;"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border:1px solid ${C.line};border-radius:16px;">${facts.map(([k, v], i) => `<tr><td style="padding:14px 22px;width:110px;font-size:14px;color:${C.subtle};${i ? `border-top:1px solid ${C.soft};` : ""}">${k}</td><td style="padding:14px 22px 14px 0;font-size:15px;font-weight:600;color:${C.ink};${i ? `border-top:1px solid ${C.soft};` : ""}">${v}</td></tr>`).join("")}</table></td></tr>`
+    : "";
 
-  const html = `
-    <div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;color:#0a0a0a;">
-      <p style="font-size:15px;line-height:1.5;">${to ? `Hi ${to},` : "Hello,"}</p>
-      <p style="font-size:15px;line-height:1.5;">
-        ${from} has assigned a support ticket to you on the Atlantis Utility app:
-      </p>
-      <p style="font-size:15px;line-height:1.5;font-weight:600;margin:0 0 14px;">${safeSubject}</p>
-      ${rows.length ? `<table style="font-size:13px;line-height:1.6;border-collapse:collapse;margin:0 0 4px;">${rows.join("")}</table>` : ""}
-      <p style="margin:28px 0;">
-        <a href="${url}"
-           style="background:#0a0a0a;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px;display:inline-block;">
-          Open the ticket
-        </a>
-      </p>
-      <p style="font-size:13px;line-height:1.5;color:#666;">
-        You'll need to be signed in. If the link doesn't open, copy this into your browser:<br>
-        <span style="color:#0070f3;word-break:break-all;">${url}</span>
-      </p>
-      <p style="font-size:12px;line-height:1.5;color:#999;margin-top:28px;">
-        Sent by the Atlantis Utility app because a ticket was assigned to you.
-      </p>
-    </div>
-  `;
+  const html = emailShell({
+    label: urgent ? "Urgent ticket" : "Support ticket",
+    preheader: `${from} assigned you a ticket: ${safeSubject}`,
+    rows: [
+      emailHero({ eyebrow: to ? `Hi ${to}` : "Hello", title: safeSubject, lead: `${from} has assigned this support ticket to you.` }),
+      table,
+      emailButton(url, "Open the ticket"),
+      emailText([`<span style="font-size:13px;line-height:22px;color:${C.subtle};word-break:break-all;">You'll need to be signed in. If the button doesn't open it, copy this into your browser:<br>${url}</span>`]),
+    ].join(""),
+    footer: "Sent by the Atlantis Utility app because a ticket was assigned to you.",
+  });
 
   return { subject, html };
 }

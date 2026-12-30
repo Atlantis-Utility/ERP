@@ -1,3 +1,4 @@
+import { EMAIL, emailButton, emailHero, emailSection, emailShell } from "@/lib/email/theme";
 import {
   getInvoices,
   arrearsByCustomer,
@@ -148,8 +149,11 @@ export function reportEmailHtml(report: InvoiceReport, appUrl?: string): string 
     month: "long", day: "numeric", year: "numeric",
   });
 
-  const cell = "padding:8px 10px;border-bottom:1px solid #eaeaea;font-size:13px;";
-  const head = "padding:8px 10px;border-bottom:2px solid #eaeaea;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#666;text-align:left;";
+  const C = EMAIL;
+  const cell = `padding:9px 10px;border-top:1px solid ${C.soft};font-size:13px;line-height:19px;color:${C.ink};`;
+  const head = `padding:10px 10px;font-size:12px;font-weight:700;color:${C.subtle};text-align:left;`;
+  const box = (inner: string) =>
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#ffffff;border:1px solid ${C.line};border-radius:16px;border-collapse:separate;">${inner}</table>`;
 
   const bucketRows = report.buckets
     .map(
@@ -169,11 +173,11 @@ export function reportEmailHtml(report: InvoiceReport, appUrl?: string): string 
             <td style="${cell}text-align:right;font-weight:600;">${usd(a.owed)}</td>
             <td style="${cell}text-align:right;">${a.daysOverdue > 0 ? `${a.daysOverdue}d` : "not due"}</td>
             <td style="${cell}">${esc(a.status)}</td>
-            <td style="${cell}color:#b91c1c;">${esc(a.reasons.join("; "))}</td>
+            <td style="${cell}color:${C.bad};">${esc(a.reasons.join("; "))}</td>
           </tr>`,
         )
         .join("")
-    : `<tr><td colspan="5" style="${cell}color:#666;">Nobody is past the thresholds this month.</td></tr>`;
+    : `<tr><td colspan="5" style="${cell}color:${C.muted};">Nobody is past the thresholds this month.</td></tr>`;
 
   const owingRows = report.owing
     .slice(0, 40)
@@ -190,56 +194,35 @@ export function reportEmailHtml(report: InvoiceReport, appUrl?: string): string 
 
   const more =
     report.owing.length > 40
-      ? `<p style="font-size:12px;color:#666;margin:8px 0 0;">${report.owing.length - 40} more not shown. The full list is on the billing page.</p>`
+      ? `<p style="font-size:13px;color:${C.subtle};margin:10px 0 0;">${report.owing.length - 40} more not shown. The full list is on the billing page.</p>`
       : "";
 
-  const link = appUrl
-    ? `<p style="font-size:13px;margin:24px 0 0;"><a href="${esc(appUrl)}/billing" style="color:#0070f3;">Open the billing page</a></p>`
-    : "";
+  const link = appUrl ? emailButton(`${esc(appUrl)}/billing`, "Open the billing page") : "";
 
-  return `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#fafafa;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#0a0a0a;">
-<div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #eaeaea;border-radius:12px;padding:28px;">
-
-  <h1 style="font-size:18px;margin:0 0 4px;">Receivables — ${esc(when)}</h1>
-  <p style="font-size:13px;color:#666;margin:0 0 24px;">
-    ${report.invoiceCount} invoices from ${esc(report.from)} to ${esc(report.to)}.
-    ${usd(report.billed)} billed, <strong>${usd(report.outstanding)} still outstanding</strong>.
-  </p>
-
-  <h2 style="font-size:14px;margin:0 0 8px;">How old the money is</h2>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:28px;">
-    <tr><th style="${head}">Age</th><th style="${head}text-align:right;">Invoices</th><th style="${head}text-align:right;">Amount</th></tr>
-    ${bucketRows}
-  </table>
-
-  <h2 style="font-size:14px;margin:0 0 4px;">Worth a phone call</h2>
-  <p style="font-size:12px;color:#666;margin:0 0 8px;">
-    Our own rule, not RingLogix's: an account is flagged when its oldest unpaid invoice is
-    more than ${RISK_DAYS} days past due, or its balance has reached ${Math.round(RISK_LIMIT_RATIO * 100)}%
-    of its credit limit. RingLogix does not publish what triggers a suspension, and the accounts
-    it has actually suspended do not match either measure — so treat this as our judgement about
-    who to chase, not a prediction that service is about to stop.
-  </p>
-  <table style="width:100%;border-collapse:collapse;margin-bottom:28px;">
-    <tr><th style="${head}">Customer</th><th style="${head}text-align:right;">Owed</th><th style="${head}text-align:right;">Oldest</th><th style="${head}">Status</th><th style="${head}">Why</th></tr>
-    ${flaggedRows}
-  </table>
-
-  <h2 style="font-size:14px;margin:0 0 8px;">Everyone with money outstanding</h2>
-  <table style="width:100%;border-collapse:collapse;">
-    <tr><th style="${head}">Customer</th><th style="${head}text-align:right;">Invoices</th><th style="${head}text-align:right;">Owed</th><th style="${head}text-align:right;">Oldest</th><th style="${head}">Status</th></tr>
-    ${owingRows}
-  </table>
-  ${more}
-  ${link}
-
-  <p style="font-size:11px;color:#999;margin:28px 0 0;border-top:1px solid #eaeaea;padding-top:12px;">
-    Invoice totals and payment status come from the RingLogix reseller portal. Line items are not
-    available from RingLogix, so this reports what is owed, not what it is for.
-  </p>
-</div>
-</body></html>`;
+  const intro = `<span style="font-size:13px;line-height:21px;color:${C.muted};">`;
+  return emailShell({
+    label: "Receivables",
+    preheader: `${usd(report.outstanding)} outstanding across ${report.owing.length} accounts.`,
+    rows: [
+      emailHero({
+        eyebrow: esc(when),
+        title: `${usd(report.outstanding)} outstanding`,
+        lead: `${report.invoiceCount} invoices from ${esc(report.from)} to ${esc(report.to)}, ${usd(report.billed)} billed.`,
+      }),
+      emailSection("How old the money is", box(`<tr><th style="${head}">Age</th><th style="${head}text-align:right;">Invoices</th><th style="${head}text-align:right;">Amount</th></tr>${bucketRows}`)),
+      emailSection(
+        "Worth a phone call",
+        `${intro}Our own rule: an account is flagged when its oldest unpaid invoice is more than ${RISK_DAYS} days past due, or its balance has reached ${Math.round(RISK_LIMIT_RATIO * 100)}% of its credit limit. The phone-system provider doesn't publish what triggers a suspension, so treat this as our judgement about who to chase, not a prediction that service is about to stop.</span><div style="height:12px;line-height:12px;">&nbsp;</div>` +
+          box(`<tr><th style="${head}">Customer</th><th style="${head}text-align:right;">Owed</th><th style="${head}text-align:right;">Oldest</th><th style="${head}">Status</th><th style="${head}">Why</th></tr>${flaggedRows}`),
+      ),
+      emailSection(
+        "Everyone with money outstanding",
+        box(`<tr><th style="${head}">Customer</th><th style="${head}text-align:right;">Invoices</th><th style="${head}text-align:right;">Owed</th><th style="${head}text-align:right;">Oldest</th><th style="${head}">Status</th></tr>${owingRows}`) + more,
+      ),
+      link,
+    ].join(""),
+    footer: "Invoice totals and payment status come from the reseller billing portal. Line items aren't available there, so this reports what is owed, not what it is for.",
+  });
 }
 
 /** Pull everything the report needs and assemble it. */
