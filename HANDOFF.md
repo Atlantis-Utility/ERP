@@ -108,9 +108,12 @@ and making a video on Vercel.
    the first was requested, so check whether it ran. The second is safe to
    repeat.
 3. In the live Vercel project, set `BUFFER_API_KEY` (the owner says an API key
-   was added; check it's this one), `GOOGLE_TTS_API_KEY`, `ANTHROPIC_API_KEY`
-   and `CRON_SECRET`. Google needs billing on and the Cloud Text-to-Speech API
-   enabled. Without its key, videos are silent and the rest works.
+   was added; check it's this one), `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`,
+   `ANTHROPIC_API_KEY` and `CRON_SECRET`. The speech key comes from an Azure
+   AI Speech resource; the free F0 tier covers half a million characters a
+   month and a week of videos uses about one per cent of that. The region is
+   the resource's own, like `westus`. Without them, videos are silent and the
+   rest works.
 4. Connect the social profiles in Buffer. The free plan covers three, so start
    with LinkedIn, Facebook and Google Business Profile.
 5. Tick **Marketing** on the Employees page for whoever needs it.

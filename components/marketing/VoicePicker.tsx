@@ -44,7 +44,7 @@ export default function VoicePicker({ ready, voices, chosen, busy, onChoose }: P
     <div className="card mb-4 p-4 text-[13px]">
       <p className="font-medium text-fg">Video voice</p>
       {!ready ? (
-        <p className="mt-0.5 text-fg-muted">Videos are silent for now. Add GOOGLE_TTS_API_KEY to the site&apos;s settings to give them a voice.</p>
+        <p className="mt-0.5 text-fg-muted">Videos are silent for now. Add AZURE_SPEECH_KEY and AZURE_SPEECH_REGION to the site&apos;s settings to give them a voice.</p>
       ) : voices.length === 0 ? (
         <p className="mt-0.5 text-fg-muted">Google didn&apos;t list any voices. Refresh to try again.</p>
       ) : (
