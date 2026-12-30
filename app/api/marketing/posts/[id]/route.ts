@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireAiAbility } from "@/lib/ai-access-server";
+import { MARKETING_AI } from "@/lib/ai-access";
 import { requireAdmin } from "@/lib/api-auth";
 import { MarketingError } from "@/lib/marketing/errors";
 import { approvePost, movePost, publish, rewritePost, savePost, skipPost, unschedule } from "@/lib/marketing/posts";
@@ -39,6 +41,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       case "rewrite": {
         const instruction = (body.instruction ?? "").trim().slice(0, 1000);
         if (!instruction) throw new MarketingError("Say what you want changed");
+        await requireAiAbility(MARKETING_AI, "AI writing");
         await rewritePost(id, instruction);
         return NextResponse.json({ note: "Rewritten" });
       }

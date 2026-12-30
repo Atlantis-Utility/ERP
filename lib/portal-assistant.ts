@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { ApiAuthError, requireAdmin } from "@/lib/api-auth";
+import { myAiAbilities } from "@/lib/ai-access-server";
+import { ASSISTANT_ABILITIES } from "@/lib/ai-access";
 
 /**
  * The assistant lives in the Atlantis portal (its lib/ai/*); the ERP shows the
@@ -12,7 +14,7 @@ import { ApiAuthError, requireAdmin } from "@/lib/api-auth";
 const portal = () => (process.env.PORTAL_URL ?? "").trim().replace(/\/+$/, "");
 const token = () => (process.env.PBX_SERVICE_TOKEN ?? "").trim();
 
-const PATHS = { chat: "/api/ai/chat", act: "/api/ai/act", setting: "/api/settings/ai", chats: "/api/ai/chats" } as const;
+const PATHS = { chat: "/api/ai/chat", act: "/api/ai/act", setting: "/api/settings/ai", chats: "/api/ai/chats", numbers: "/api/messages/numbers" } as const;
 const CHAT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
@@ -33,9 +35,13 @@ export async function forward(req: Request, path: keyof typeof PATHS, id?: strin
   if (!portal() || token().length < 32) {
     return NextResponse.json({ error: "The assistant isn't connected to the portal yet (PORTAL_URL and PBX_SERVICE_TOKEN)." }, { status: 503 });
   }
-  const res = await fetch(`${portal()}${PATHS[path]}${id ? `/${id}` : ""}`, {
+  // What this person's ERP profile lets the assistant do; the portal narrows to it.
+  const abilities = (await myAiAbilities()).filter((k) => ASSISTANT_ABILITIES.some((a) => a.key === k));
+  // Texting numbers (Edit Profile) ask about one person: ?email= goes along.
+  const query = path === "numbers" ? new URL(req.url).search : "";
+  const res = await fetch(`${portal()}${PATHS[path]}${id ? `/${id}` : ""}${query}`, {
     method: req.method,
-    headers: { authorization: `Bearer ${token()}`, "x-acting-as": email, "Content-Type": "application/json" },
+    headers: { authorization: `Bearer ${token()}`, "x-acting-as": email, "x-ai-access": abilities.join(",") || "none", "Content-Type": "application/json" },
     body: req.method === "GET" || req.method === "DELETE" ? undefined : await req.text(),
     cache: "no-store",
   }).catch(() => null);
