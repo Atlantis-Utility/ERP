@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { messagesViewer, requireConversation } from "@/lib/messages/scope-server";
 import { requireEmployee, ApiAuthError } from "@/lib/api-auth";
 import { getMessageSessions, sendMessage, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
@@ -45,6 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: `That's ${text.length} characters; the limit is ${MAX_LENGTH}.` }, { status: 400 });
     }
     if (!sessionId) return NextResponse.json({ error: "Which conversation?" }, { status: 400 });
+    await requireConversation(await messagesViewer(), domain, sessionId);
 
     // The destination comes from the conversation, never from the caller.
     const sessions = ((await getMessageSessions(domain, user || "*")) ?? []) as RawMessageSession[];

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { messagesViewer, requireConversation } from "@/lib/messages/scope-server";
 import { requireEmployee, ApiAuthError } from "@/lib/api-auth";
 import { getMessages, isConfigured, ourDomain, ringlogixAuthHeader } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
@@ -35,6 +36,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Which attachment?" }, { status: 400 });
     }
 
+    await requireConversation(await messagesViewer(), domain, session);
     const rows = ((await getMessages(domain, user, session)) ?? []) as RawMessage[];
     const message = rows.find((m) => m.id === id);
     const path = (message?.remotepath ?? "").trim();

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { messagesViewer, requireConversation } from "@/lib/messages/scope-server";
 import { requireEmployee, ApiAuthError } from "@/lib/api-auth";
 import { getMessageSessions, setMessageSessionStatus, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
     const domain = (body.domain ?? "").trim() || ourDomain();
     const read = Boolean(body.read);
     if (!sessionId) return NextResponse.json({ error: "Which conversation?" }, { status: 400 });
+    await requireConversation(await messagesViewer(), domain, sessionId);
 
     const sessions = ((await getMessageSessions(domain, body.user?.trim() || "*")) ?? []) as RawMessageSession[];
     const session = sessions.find((s) => s.session_id === sessionId);

@@ -1,4 +1,6 @@
+import { ApiAuthError } from "@/lib/api-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { messagesViewer, requireConversation } from "@/lib/messages/scope-server";
 import { getMessages, getSubscribers, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import {
@@ -38,6 +40,13 @@ export async function GET(req: NextRequest) {
       { error: "A thread belongs to one extension; the wildcard only lists sessions" },
       { status: 400 },
     );
+  }
+
+  try {
+    await requireConversation(await messagesViewer(), domain, session);
+  } catch (err) {
+    if (err instanceof ApiAuthError) return NextResponse.json({ error: err.message }, { status: err.status });
+    throw err;
   }
 
   try {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { messagesViewer, requireConversation } from "@/lib/messages/scope-server";
 import { requireEmployee, ApiAuthError } from "@/lib/api-auth";
 import { getMessageSessions, setMessageSessionName, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
     const name = (body.name ?? "").replace(/\s+/g, " ").trim();
 
     if (!sessionId) return NextResponse.json({ error: "Which conversation?" }, { status: 400 });
+    await requireConversation(await messagesViewer(), domain, sessionId);
     if (name.length > MAX_NAME) {
       return NextResponse.json(
         { error: `That's ${name.length} characters; keep it under ${MAX_NAME}.` },

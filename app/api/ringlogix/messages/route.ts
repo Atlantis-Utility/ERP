@@ -1,4 +1,6 @@
+import { ApiAuthError } from "@/lib/api-auth";
 import { NextRequest, NextResponse } from "next/server";
+import { maySend, messagesViewer, requireDomain, sees, limited } from "@/lib/messages/scope-server";
 import { getContacts, getMessageSessions, getSubscribers, isConfigured, ourDomain } from "@/lib/ringlogix";
 import { ringlogixFailure } from "@/lib/ringlogix-response";
 import {
@@ -67,6 +69,14 @@ export async function GET(req: NextRequest) {
   if (!domain) {
     return NextResponse.json({ error: "No domain to read messages for" }, { status: 400 });
   }
+  let viewer: Awaited<ReturnType<typeof messagesViewer>>;
+  try {
+    viewer = await messagesViewer();
+    requireDomain(viewer, domain);
+  } catch (err) {
+    if (err instanceof ApiAuthError) return NextResponse.json({ error: err.message }, { status: err.status });
+    throw err;
+  }
 
   try {
     let rows: RawMessageSession[];
@@ -84,7 +94,8 @@ export async function GET(req: NextRequest) {
       .map(normalizeSession)
       .filter((c) => c.sessionId && (c.lastMessage || c.hasMedia));
 
-    const conversations = sortConversations(dedupeConversations(real));
+    // Someone limited in Edit Profile sees only their numbers or their own chats.
+    const conversations = sortConversations(dedupeConversations(real)).filter((c) => sees(viewer, c));
     // Colleagues text each other too, and those conversations carry an
     // extension where a customer's would carry a phone number. Sent along
     // so the list can say "Cyril Obishai" rather than "104".
@@ -129,7 +140,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       domain,
       via,
-      senders,
+      senders: limited(viewer) ? senders.filter((x) => maySend(viewer, x.number)) : senders,
       conversations,
       names: namesByExtension(subscribers ?? []),
       contacts,

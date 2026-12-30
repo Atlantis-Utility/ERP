@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { maySend, messagesViewer, requireDomain } from "@/lib/messages/scope-server";
 import { requireEmployee, ApiAuthError } from "@/lib/api-auth";
 import {
   getMessageSessions, getSubscribers, sendMessage, setMessageSessionName, isConfigured, ourDomain,
@@ -41,6 +42,9 @@ export async function POST(req: NextRequest) {
     };
 
     const domain = (body.domain ?? "").trim() || ourDomain();
+    // How much of Messages they hold decides what they may start.
+    const viewer = await messagesViewer();
+    requireDomain(viewer, domain);
     const text = (body.text ?? "").trim();
     // One number, or several for a group - the PBX addresses a group by
     // listing them, comma separated. A short number is an extension: a
@@ -161,6 +165,12 @@ export async function POST(req: NextRequest) {
     for (const s of sessions) {
       const ani = digitsOf(s.smsani);
       if (ani && s.user && !ours.has(ani)) ours.set(ani, s.user);
+    }
+    if (!maySend(viewer, fromNumber)) {
+      return NextResponse.json(
+        { error: viewer.scope.mode === "internal" ? "You can message colleagues only." : "You can't text from that number." },
+        { status: 403 },
+      );
     }
     const user = ours.get(fromNumber);
     if (!user) {
