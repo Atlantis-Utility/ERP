@@ -126,6 +126,9 @@ export async function refreshBrief(): Promise<ResearchBrief> {
     model: MODEL,
     max_tokens: 8000,
     system: SYSTEM,
+    // Sonnet defaults to high effort. Twelve searches and a page of notes
+    // is reading, not reasoning, and medium reads the same for a third less.
+    output_config: { effort: "medium" },
     tools: [{ type: SEARCH_TOOL, name: "web_search", max_uses: MAX_SEARCHES } as never],
     messages: [
       {
