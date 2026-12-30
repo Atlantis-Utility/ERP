@@ -222,6 +222,13 @@ async function draftDates(dates: string[]): Promise<number> {
   // costing a week of posts because a search was rate limited.
   const brief = await readBrief().catch(() => null);
 
+  // Shown what is already planned, the model writes it again anyway: a week
+  // drafted in two goes came back four ideas across seven days. Naming the
+  // pages as off limits is what it actually obeys. Six are always left free,
+  // so a long history can never rule every page out.
+  const spent = [...new Set((recent ?? []).map((r) => String(r.link)))];
+  const offLimits = spent.slice(0, Math.max(0, Object.keys(PAGES).length - 6));
+
   const response = await client().messages.parse({
     model: MODEL,
     max_tokens: 20000,
@@ -238,6 +245,9 @@ async function draftDates(dates: string[]): Promise<number> {
         "",
         "Give each one a different audience, problem and page. Already posted or planned, so choose different ideas:",
         ...(recent ?? []).map((r) => `- ${r.theme}: ${r.headline} (${r.link})`),
+        ...(offLimits.length
+          ? ["", `Do not write about these pages again: ${offLimits.join(", ")}. Choose from the other pages above.`]
+          : []),
         briefForPrompt(brief),
       ].join("\n"),
     }],
