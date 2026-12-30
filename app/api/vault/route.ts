@@ -87,20 +87,58 @@ async function enrichEntries(
   });
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const supabase = await createClient();
     const actor = await requireVaultSession(supabase);
+    const params = new URL(req.url).searchParams;
+    const recover = (params.get("recover") ?? "").trim();
 
-    // Admins see everything (recovery/offboarding override) without needing
-    // their own vault unlocked, everyone else only sees what RLS returns
-    // for their uid (owned + shared-with-them), and only once unlocked.
+    // Everyone, administrators included, sees their own entries and the
+    // ones shared with them. An administrator can still open somebody
+    // else's vault on purpose ("Recover someone's vault", for when they
+    // leave): ?owners lists whose there are, ?recover=<uid> opens one, and
+    // every opening is written to the vault audit log.
+    if (params.has("owners")) {
+      if (!actor.isAdmin) return NextResponse.json({ error: "Only administrators can recover a vault." }, { status: 403 });
+      const { data, error } = await supabase.from(VAULT_TABLE).select("owner_uid");
+      if (error) throw error;
+      const counts = new Map<string, number>();
+      for (const r of data ?? []) {
+        const uid = r.owner_uid as string | null;
+        if (uid && uid !== actor.uid) counts.set(uid, (counts.get(uid) ?? 0) + 1);
+      }
+      const { data: profiles } = counts.size
+        ? await supabase.from("user_profiles").select("uid, display_name, email").in("uid", [...counts.keys()])
+        : { data: [] as Array<Record<string, unknown>> };
+      const name = new Map((profiles ?? []).map((p) => [p.uid as string, (p.display_name as string) || (p.email as string) || ""]));
+      const owners = [...counts].map(([uid, entries]) => ({ uid, name: name.get(uid) || "Former employee", entries }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      return NextResponse.json({ owners });
+    }
+
+    if (recover) {
+      if (!actor.isAdmin) return NextResponse.json({ error: "Only administrators can recover a vault." }, { status: 403 });
+      const { data, error } = await supabase.from(VAULT_TABLE).select("*").eq("owner_uid", recover).order("name");
+      if (error) throw error;
+      await logVaultAudit(supabase, {
+        action: "recover_view", entryId: recover, entryName: `(recovered vault, ${(data ?? []).length} entries)`,
+        actorUid: actor.uid, actorEmail: actor.email,
+      });
+      const entries = await enrichEntries(supabase, data ?? [], actor);
+      return NextResponse.json({ entries, recovering: recover });
+    }
+
+    // Admins don't need their own vault unlocked to list (they may have
+    // none); everyone else only sees what RLS returns once unlocked.
     if (!actor.isAdmin) await requireVaultUnlocked(supabase, actor.uid);
 
     const { data, error } = await supabase.from(VAULT_TABLE).select("*").order("name");
     if (error) throw error;
 
-    const entries = await enrichEntries(supabase, data ?? [], actor);
+    // Somebody else's entry that nobody shared with them stays out of an
+    // administrator's own vault.
+    const entries = (await enrichEntries(supabase, data ?? [], actor)).filter((e) => !e.isAdminView);
     return NextResponse.json({ entries });
   } catch (err) {
     if (err instanceof ApiAuthError) return NextResponse.json({ error: err.message }, { status: err.status });

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2, Folder, GripVertical } from "lucide-react";
+import { KeyRound, Plus, Search, ShieldCheck, Lock, Users, Share2, Building2, Folder, GripVertical, LifeBuoy, ArrowLeft } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import { useAuth } from "@/lib/auth-context";
 import Header from "@/components/layout/Header";
 import {
   listVaultEntries, createVaultEntry, updateVaultEntry, deleteVaultEntry,
@@ -54,6 +56,13 @@ export default function VaultPage() {
   const [selectedEntry, setSelectedEntry] = useState<VaultEntryMeta | null>(null);
   const [sharingEntry, setSharingEntry] = useState<VaultEntryMeta | null>(null);
   const [sharingTab, setSharingTab] = useState<VaultShareTab>("team");
+  // An administrator opening someone else's vault on purpose (they left,
+  // or are away): logged on the server every time.
+  const { authUser } = useAuth();
+  const isAdmin = authUser?.isAdmin ?? false;
+  const [recovering, setRecovering] = useState<{ uid: string; name: string } | null>(null);
+  const [owners, setOwners] = useState<Array<{ uid: string; name: string; entries: number }> | null>(null);
+  const [pickingOwner, setPickingOwner] = useState(false);
 
   // `silent` keeps a background refresh from throwing the whole list back
   // into its spinner every minute.
@@ -64,7 +73,13 @@ export default function VaultPage() {
       // Together, because a rail whose counts disagree with the list it is
       // filtering is worse than no counts at all.
       const [nextEntries, nextFolders] = await Promise.all([
-        listVaultEntries(),
+        recovering
+          ? fetch(`/api/vault?recover=${encodeURIComponent(recovering.uid)}`, { cache: "no-store" }).then(async (r) => {
+              const b = await r.json().catch(() => ({}));
+              if (!r.ok) throw new Error(b.error ?? "Couldn't open that vault");
+              return b.entries as VaultEntryMeta[];
+            })
+          : listVaultEntries(),
         listVaultFolders(),
       ]);
       setEntries(nextEntries);
@@ -75,7 +90,7 @@ export default function VaultPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [recovering]);
 
   /**
    * Ask again, on a minute's beat and whenever the tab comes back.
@@ -324,6 +339,22 @@ export default function VaultPage() {
               <Lock className="w-3.5 h-3.5" />
               Lock
             </button>
+            {isAdmin && !recovering && (
+              <button
+                onClick={() => {
+                  setPickingOwner(true);
+                  fetch("/api/vault?owners=1", { cache: "no-store" })
+                    .then((r) => r.json())
+                    .then((b) => setOwners(b.owners ?? []))
+                    .catch(() => setOwners([]));
+                }}
+                className="btn btn-secondary btn-sm"
+                data-tip="Open someone else's vault, for when they leave or are away. Every opening is logged."
+              >
+                <LifeBuoy className="w-3.5 h-3.5" />
+                Recover a vault
+              </button>
+            )}
             <button
               onClick={() => setShowAdd(true)}
               className="btn btn-primary"
@@ -335,10 +366,51 @@ export default function VaultPage() {
         }
       />
 
-      <div className="flex items-center gap-2 mb-4 text-[11px] text-[#999]">
-        <ShieldCheck className="w-3.5 h-3.5 text-[#17c964]" />
-        Encrypted at rest. Each entry is only visible to its owner, an admin, and anyone it&rsquo;s been explicitly shared with.
-      </div>
+      {recovering ? (
+        <div className="card flex items-center gap-3 px-4 py-3 mb-4 border-brand/40 bg-brand-tint">
+          <LifeBuoy className="w-4 h-4 text-brand-strong shrink-0" />
+          <p className="text-[13px] text-fg flex-1 min-w-0">
+            You&rsquo;re viewing <span className="font-semibold">{recovering.name}</span>&rsquo;s vault to recover it. This opening has been logged.
+          </p>
+          <button className="btn btn-secondary btn-sm" onClick={() => setRecovering(null)}>
+            <ArrowLeft className="w-3.5 h-3.5" /> Back to my vault
+          </button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 mb-4 text-[11px] text-fg-subtle">
+          <ShieldCheck className="w-3.5 h-3.5 text-ink-green" />
+          Encrypted at rest. Each entry is visible only to its owner and anyone it&rsquo;s been shared with.
+        </div>
+      )}
+
+      {pickingOwner && (
+        <Modal
+          onClose={() => setPickingOwner(false)}
+          title="Recover a vault"
+          subtitle="Open someone's entries, for when they leave or are away. Each opening is written to the vault's audit log."
+          icon={<LifeBuoy className="w-4 h-4" />}
+        >
+          {owners === null ? (
+            <p className="text-[13px] text-fg-muted">Loading…</p>
+          ) : owners.length === 0 ? (
+            <p className="text-[13px] text-fg-muted">Nobody else has saved anything in the vault.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {owners.map((o) => (
+                <li key={o.uid}>
+                  <button
+                    className="w-full flex items-center justify-between gap-3 py-2.5 text-left hover:bg-surface-2 px-2 rounded-lg"
+                    onClick={() => { setPickingOwner(false); setRecovering({ uid: o.uid, name: o.name }); }}
+                  >
+                    <span className="text-[13px] font-medium text-fg">{o.name}</span>
+                    <span className="text-[12px] text-fg-muted tabular-nums">{o.entries} entr{o.entries === 1 ? "y" : "ies"}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Modal>
+      )}
 
       {/* The rail is a sidebar once there is room for one, and a
           horizontally scrolling strip of the same rows before that. Two

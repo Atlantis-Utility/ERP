@@ -65,7 +65,8 @@ export async function logVaultAudit(
       | "share_grant" | "share_revoke"
       | "external_share" | "external_revoke" | "external_view"
       | "unlock" | "unlock_failed"
-      | "passkey_set" | "passkey_reset";
+      | "passkey_set" | "passkey_reset"
+      | "recover_view";
     entryId: string;
     entryName: string;
     actorUid: string;
