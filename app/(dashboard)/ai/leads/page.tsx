@@ -81,7 +81,7 @@ function dayKey(iso: string): string {
   return isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
 }
 
-/** 8056086403 -> (805) 608-6403, and anything else left as written. */
+/** 8055550143 -> (805) 555-0143, and anything else left as written. */
 function prettyPhone(raw: string | undefined): string {
   const d = String(raw ?? "").replace(/\D/g, "");
   const ten = d.length === 11 && d.startsWith("1") ? d.slice(1) : d;

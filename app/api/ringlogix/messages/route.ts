@@ -107,7 +107,7 @@ export async function GET(req: NextRequest) {
         if (!name) continue;
         for (const field of ["cell_phone", "work_phone", "home_phone"]) {
           const digits = (entry[field] ?? "").replace(/\D/g, "").slice(-10);
-          // Last ten digits, so "805-816-8896" and "18058168896" are one
+          // Last ten digits, so "805-555-0196" and "18055550196" are one
           // number rather than two.
           if (digits.length === 10 && !contacts[digits]) {
             contacts[digits] = { name, company: (entry.company ?? "").trim() };

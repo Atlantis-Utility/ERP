@@ -80,7 +80,7 @@ export function formatNumber(amount: number): string {
 /**
  * US numbers as +1 XXX-XXX-XXXX, everywhere in the app, so a list of them
  * lines up instead of showing every format a CSV or a person happened to
- * type: "(805)948-2830", "805 653-6794", "18059482830" and "8059482830" all
+ * type: "(805)555-0130", "805 555-0194", "18055550130" and "8055550130" all
  * read the same way here.
  *
  * Anything that isn't a plain 10-digit number is returned untouched rather

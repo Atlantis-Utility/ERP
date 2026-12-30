@@ -11,10 +11,10 @@ import { formatPhone } from "@/lib/utils";
  * Searching by phone number.
  *
  * A number is never written the same way twice: the customer list has
- * "714-285-2626", a lead imported from a licence list has "805 487-8050",
- * another has "(818)723-9403". Comparing what was typed against what was
+ * "714-555-0126", a lead imported from a licence list has "805 555-0150",
+ * another has "(818)555-0103". Comparing what was typed against what was
  * stored only works on digits, so both sides are reduced to digits and
- * matched on the end of the string, which is what makes "2626" find the
+ * matched on the end of the string, which is what makes "0126" find the
  * number you have the last four of.
  */
 const digitsOf = (s: string) => s.replace(/\D/g, "");
