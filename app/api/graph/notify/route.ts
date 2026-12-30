@@ -4,6 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import { heldSubscriptions, clientStateFor, type Kind } from "@/lib/graph-subscriptions/subscribe";
 import { runSupport } from "@/lib/email-intel/support";
 import { runCalendarAlerts } from "@/lib/calendar-alerts/run";
+import { runDetect } from "@/lib/port-out/detect";
+import { runLnpSweep } from "@/lib/port-out/lnp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -134,6 +136,19 @@ export async function POST(req: NextRequest) {
             `[graph-notify] ${key}: considered ${r.considered}, drafted ${r.drafted}, ` +
               `holding ${r.holding}, skipped ${r.skipped}`,
           );
+
+          // The two things that are expensive to miss: a customer asking to
+          // leave, and the carrier answering with the PIN. Both are keyed on
+          // the thread, so looking twice cannot raise a second request or
+          // store a second PIN.
+          const found = await runDetect(mailbox, { lookbackHours: 2 });
+          const carrier = await runLnpSweep(mailbox, { lookbackHours: 48 });
+          if (found.raised || carrier.matched || found.notes.length || carrier.notes.length) {
+            console.log(
+              `[graph-notify] ${key}: port-out raised ${found.raised}, PINs ${carrier.matched}` +
+                [...found.notes, ...carrier.notes].map((n) => ` | ${n}`).join(""),
+            );
+          }
         }
       } catch (err) {
         console.error(`[graph-notify] ${key} failed`, err);

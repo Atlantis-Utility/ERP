@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { requireAdmin, ApiAuthError } from "@/lib/api-auth";
 import { syncSubscriptions, heldSubscriptions, type Kind } from "@/lib/graph-subscriptions/subscribe";
+import { sharedMailboxes } from "@/lib/port-out/mailboxes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,6 +57,15 @@ async function wanted(): Promise<{ mailbox: string; kinds: Kind[] }[]> {
     if (extra.emailIntel === true) for (const k of MAIL_KINDS) kinds.add(k);
     if (extra.smsAlerts === true) kinds.add("events");
     if (kinds.size) out.set(email, kinds);
+  }
+
+  // The shared support addresses, which have no employee record and so can
+  // never appear above. Inbox only: nothing is drafted or sent from them, and
+  // the one thing we need to hear about is a customer writing in.
+  for (const box of sharedMailboxes()) {
+    const kinds = out.get(box) ?? new Set<Kind>();
+    kinds.add("inbox");
+    out.set(box, kinds);
   }
 
   return [...out.entries()]

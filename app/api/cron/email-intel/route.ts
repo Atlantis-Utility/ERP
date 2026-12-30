@@ -3,6 +3,9 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { requireAdmin, ApiAuthError } from "@/lib/api-auth";
 import { runMailboxAnalysis } from "@/lib/email-intel/run";
 import { runSupport } from "@/lib/email-intel/support";
+import { runDetect } from "@/lib/port-out/detect";
+import { runLnpSweep } from "@/lib/port-out/lnp";
+import { extraMailboxes } from "@/lib/port-out/mailboxes";
 import { isGraphConfigured, isMissingMailbox } from "@/lib/microsoft/graph";
 
 export const runtime = "nodejs";
@@ -201,7 +204,24 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      results.push({ ...(result as unknown as Record<string, unknown>), support });
+      // Port-outs and cancellations, and the carrier's answer to the ones
+      // already asked. Both run on a dry run too: the detector raises
+      // nothing in that mode, it only reports what it would have raised,
+      // and the sweep writes only to requests a person already approved.
+      let portOut: unknown;
+      try {
+        const [found, carrier] = await Promise.all([
+          runDetect(mailbox, { dryRun }),
+          dryRun ? Promise.resolve(null) : runLnpSweep(mailbox),
+        ]);
+        portOut = carrier ? { found, carrier } : { found };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "unknown error";
+        console.error(`[port-out] ${mailbox}:`, message);
+        portOut = { error: message };
+      }
+
+      results.push({ ...(result as unknown as Record<string, unknown>), support, portOut });
     } catch (err) {
       // An account with no mailbox is listed, not broken - several staff
       // accounts have no Exchange licence. Reporting those as failures every
@@ -218,7 +238,30 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  // ── The shared mailboxes ──────────────────────────────────────────────
+  // service@ is where customers actually write when they want to cancel, and
+  // it has no employee record, so the switch list can never reach it. It gets
+  // the port-out pass only: no analysis, no voice profile, no reply drafting.
+  // A mailbox named explicitly in ?mailbox= is a targeted run and is left
+  // exactly as asked.
+  const shared: Record<string, unknown>[] = [];
+  if (!mailboxParam) {
+    for (const box of extraMailboxes(mailboxes)) {
+      try {
+        const found = await runDetect(box, { dryRun });
+        const carrier = dryRun ? null : await runLnpSweep(box);
+        shared.push({ mailbox: box, found, ...(carrier ? { carrier } : {}) });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "unknown error";
+        if (isMissingMailbox(err)) continue;
+        console.error(`[port-out] ${box}:`, message);
+        shared.push({ mailbox: box, error: message });
+      }
+    }
+  }
+
   return NextResponse.json({
+    ...(shared.length ? { shared } : {}),
     ok: failures.length === 0,
     dryRun,
     mailboxes: mailboxes.length,

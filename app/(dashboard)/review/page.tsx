@@ -5,6 +5,7 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import LiveIndicator from "@/components/ui/LiveIndicator";
 import Select from "@/components/ui/Select";
+import PortOutQueue from "@/components/review/PortOutQueue";
 import { useLiveRefresh } from "@/lib/use-live-refresh";
 import { useToast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/utils";
@@ -195,6 +196,12 @@ export default function ReviewPage() {
           </div>
         }
       />
+
+      {/* Port-outs and cancellations first: a customer asking to leave
+          outranks a proposed contact, and the clock on one of these is the
+          customer's, not ours. Renders nothing when the queue is empty or
+          the viewer is not an administrator. */}
+      <PortOutQueue />
 
       {loadError && (
         <div className="mb-4 flex items-start gap-2 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5">

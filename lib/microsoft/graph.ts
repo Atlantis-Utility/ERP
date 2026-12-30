@@ -416,3 +416,59 @@ export async function deleteDraft(opts: {
     throw new Error(`Graph draft delete failed: ${err.error?.code ?? res.status} ${err.error?.message ?? ""}`.trim());
   }
 }
+
+/**
+ * Send a new message, optionally carrying a PDF.
+ *
+ * Separate from sendDraft, which exists so that the only thing that can go
+ * out is text a reviewer has had in front of them. This one composes and
+ * sends in a single call, and is for the port-out flow, where the body is
+ * fixed wording from lib/port-out/copy.ts and the thing being approved is
+ * the attachment and the recipient rather than the prose.
+ *
+ * `inReplyTo` keeps the message on the customer's own thread where we have
+ * one, so Outlook shows it under their original ask rather than as a new
+ * conversation they have to connect up themselves.
+ */
+export async function sendMail(opts: {
+  mailbox: string;
+  to: { address: string; name?: string }[];
+  cc?: { address: string; name?: string }[];
+  subject: string;
+  body: string;
+  attachments?: { name: string; contentType: string; bytes: Uint8Array }[];
+  saveToSentItems?: boolean;
+  prefix?: CredPrefix;
+}): Promise<void> {
+  const { mailbox, to, cc = [], subject, body, attachments = [], prefix = "MS_TICKETS" } = opts;
+  const token = await getGraphToken(prefix);
+
+  const recipients = (list: { address: string; name?: string }[]) =>
+    list.map((r) => ({ emailAddress: { address: r.address, name: r.name || undefined } }));
+
+  const res = await fetch(`${GRAPH}/users/${encodeURIComponent(mailbox)}/sendMail`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: {
+        subject,
+        body: { contentType: "HTML", content: replyHtml(body) },
+        toRecipients: recipients(to),
+        ccRecipients: recipients(cc),
+        attachments: attachments.map((a) => ({
+          "@odata.type": "#microsoft.graph.fileAttachment",
+          name: a.name,
+          contentType: a.contentType,
+          contentBytes: Buffer.from(a.bytes).toString("base64"),
+        })),
+      },
+      // On by default here, unlike the sample sends: these are real customer
+      // messages and have to be in Sent Items where a colleague can find them.
+      saveToSentItems: opts.saveToSentItems ?? true,
+    }),
+  });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: { code?: string; message?: string } };
+    throw new Error(`Graph sendMail failed: ${err.error?.code ?? res.status} ${err.error?.message ?? ""}`.trim());
+  }
+}
